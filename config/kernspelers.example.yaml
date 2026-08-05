@@ -1,0 +1,37 @@
+# Kernspelers per positie — rangorde voor concrete wisseladviezen (en straks
+# de wissels zelf). Kopieer naar config/kernspelers-<team>.yaml en koppel het
+# bestand in settings.yaml onder game.teams.
+#
+# Schema (Richard, 2026-07-21): elke positie is een LIJST van rangordes, zodat
+# posities met meerdere gelijkwaardige starters (bv. twee AM (C)'s die samen
+# spelen) elk hun eigen eerste_keus/tweede_keus/talent-keten hebben. De
+# resolver kiest de keten waar de uitgaande speler zelf in staat, anders de
+# eerste keten met een passende positie. Posities die je niet speelt: weglaten.
+#
+# * Positie-sleutels in FM-notatie; "familie-match": "D (C)" dekt ook "D (RLC)".
+# * Achternaam is genoeg ("Ballack" matcht "M. Ballack"); accenten mogen weg.
+# * Beleid bij voorsprong pakt eerst het talent, anders eerst de eerste keus.
+# * Bijwerken: bij elk transferraam — daar stopt de bot toch voor jou.
+
+"GK":
+  - eerste_keus: ""
+    tweede_keus: ""
+    talent: ""
+
+"D (C)":
+  - eerste_keus: ""       # eerste centrale verdediger
+    tweede_keus: ""
+    talent: ""
+  - eerste_keus: ""       # tweede centrale verdediger, eigen keten
+    tweede_keus: ""
+    talent: ""
+
+"AM (C)":
+  - eerste_keus: ""
+    tweede_keus: ""
+    talent: ""
+
+"ST (C)":
+  - eerste_keus: ""
+    tweede_keus: ""
+    talent: ""

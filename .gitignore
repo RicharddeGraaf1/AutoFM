@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+
+# AutoFM lokaal
+config/settings.yaml
+logs/
+assets/templates/*.png
+assets/screens_raw/
+*.fm
+*.fmf
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db

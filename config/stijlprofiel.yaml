@@ -1,0 +1,156 @@
+# ── Stijlprofiel van Richard ──────────────────────────────────────────────
+# Dit IS de "jij" in de bot. Beslissingslaag leest dit als parameters + als
+# context voor LLM-oordeel. Uitleg in docs/STIJLPROFIEL.md.
+
+filosofie: >
+  Ik wil domineren met de bal: veel balbezit, korte opbouw van achteruit en een
+  hoge verdedigingslijn met agressief pressen om de bal hoog te heroveren. Het
+  spel speelt zich het liefst af op de helft van de tegenstander. Tegen sterkere
+  ploegen mag het iets behoudender, maar de identiteit — balbezit + druk —
+  blijft staan. Liever de wedstrijd controleren dan reactief verdedigen.
+
+formatie:
+  default: "4-2-3-1"
+  alternatief: "4-2-4"          # bij jagen op een doelpunt (extra spits, zie mentaliteit)
+  rollen: "overnemen_van_huidige_opstelling"   # bot leest de ingestelde tactiek/opstelling
+                                                # en dwingt niets op — jouw opstelling = de waarheid
+
+mentaliteit:
+  default: "Positive"           # balbezit-dominant: Positive als basis
+  bij_voorsprong: "Balanced"    # iets behouden, maar bal blijven houden
+  bij_achterstand: "Positive"
+  laatste_15_min_achterstand: "Attacking"
+  # Extra aanvaller / omschakeling naar 'alternatief': pas vanaf deze minuut,
+  # en ALLEEN als we niet voor staan (achter of gelijk).
+  extra_aanvaller_vanaf_minuut: 60
+  extra_aanvaller_alleen_als: "achter_of_gelijk"
+
+wissels:
+  beleid: "datagedreven_conditie"
+  max_per_wedstrijd: 5          # FM staat 5 toe; benutten waar nuttig
+  vermoeidheid_drempel: 70      # veldspeler onder dit conditie% mag eruit ...
+  niet_voor_minuut: 60          # ... maar niet vóór deze minuut (tenzij blessure)
+  blessure_direct: true         # bij blessure ALTIJD meteen wisselen (override minuut)
+  nooit_wisselen: ["keeper"]    # tenzij geblesseerd (guardrail)
+
+  # Wie breng je in, afhankelijk van de stand?
+  talentenbeleid:
+    bij_voorsprong: "talenten_minuten_geven"   # jonge spelers inbrengen als we leiden
+    bij_gelijk:     "beste_spelers"            # we willen winnen
+    bij_achterstand: "beste_spelers"           # kwaliteit boven ontwikkeling
+
+# ── Autonomie ─────────────────────────────────────────────────────────────
+# De bot runt de hele club zelf en geeft de besturing pas terug bij het
+# transferraam. Bij twijfel: zelf de beste keuze maken in jouw stijl, niet wachten.
+autonomie:
+  niveau: "volledig"                # beslist alles zelf in jouw stijl
+  stopt_alleen_bij: ["transferraam"]
+  # Technische uitzondering (geen beslis-twijfel maar veiligheid): een scherm dat
+  # de bot niet herként pauzeert tijdens de testfase, zodat hij niet blind klikt.
+  # Zet op false zodra de schermherkenning betrouwbaar is.
+  pauzeer_bij_onbekend_scherm: true
+
+# ── Management buiten de wedstrijd ────────────────────────────────────────
+management:
+  squad_geluk: "iedereen_tevreden_houden"          # algemene prioriteit in beslissingen
+  tevredenheid_prioriteit: ["belangrijke_spelers", "talenten"]  # deze EERST tevreden houden
+  beloften: "nooit"                                 # NOOIT promises maken (zie ook guardrails)
+  talentontwikkeling: "hoog_potentieel_veel_minuten"  # talenten die veel beter kunnen → veel speeltijd
+                                                       # (geldt seizoensbreed, niet alleen in-match)
+  contractverlengingen: "toegestaan"                # bot mag bestaande spelers/staf bijtekenen ...
+  salarishuis:
+    bewaken: true                                   # ... maar houd het loonhuis in de gaten
+    geen_contract_dat_structuur_opblaast: true      # geen uitschieters die de loonstructuur scheeftrekken
+    # TODO: optioneel een hard plafond, bv. max_weekloon of % van wage budget
+
+team_talk:
+  principe: "iedereen uitdagen om het maximale uit zichzelf te halen"
+  adaptief: true                 # leer per speler wat motiveert en pas de toon aan op wat werkt
+  # Onderstaande zijn startpunten zolang er nog niets geleerd is:
+  toon_voor: "uitdagend-vertrouwen"
+  toon_rust_voorsprong: "scherp-blijven"
+  toon_rust_achterstand: "geloof-tonen"
+  # Concrete optie-keuze (Richard, 2026-07-20) — de autopilot zoekt deze
+  # trefwoorden in de team-talk-opties (OCR) en klikt de eerste treffer.
+  # Bugfix 2026-07-21: kale woorden als "pleased" matchten ook de negatieve
+  # optie "I'm far from pleased with what I just saw from this team." (die
+  # bovenaan staat en dus als eerste gevonden werd) — nu volledige uitdrukkingen
+  # zodat alleen de echt tevreden variant matcht:
+  optie_bij_voorsprong_2plus: ["i'm pleased", "i'm delighted", "i'm satisfied", "keep it up"]  # tevreden bij 2+ voor
+  # "faith"/"show what you can do" bestaan alleen pre-match; rust-/post-match-
+  # varianten in dezelfde geest (geloof tonen, blijven uitdagen):
+  optie_anders: ["faith", "show what you can do", "show me what you can do",
+                 "done nothing wrong", "keep working hard"]
+
+persconferentie:
+  toon_tegenstander: "altijd respectvol"           # respect voor andere teams en tegenstanders
+  toon_eigen_team: "vol zelfvertrouwen"            # zelfverzekerd richting eigen spelers
+  vermijd: ["uitspraken over scheidsrechters", "beloften"]
+  # Machine-vertaling van bovenstaande toon (autopilot kiest antwoordopties
+  # via OCR-keywords, net als bij team-talk; volgorde = voorkeursvolgorde):
+  voorkeur_keywords: ["confident", "confidence", "believe", "belief", "respect",
+                      "credit", "quality", "proud", "pleased", "delighted",
+                      "focus", "happy"]
+  vermijd_keywords: ["referee", "official", "promise", "guarantee"]
+
+# ── Individuele training: periodiek prijzen ───────────────────────────────
+# Richard (2026-07-24): "om de week of om de maand bij individual training
+# alle spelers met meer dan een 8 praisen". Strikt groter dan (8.00 → niet).
+individuele_training:
+  # Drempel 8.0 -> 7.9 op Richards verzoek (2026-07-27).
+  praise_drempel: 7.9        # prijs alleen spelers met rating > deze waarde
+  # Per-speler-geheugen (Richard 27/7, persistent in logs/laatste_praise.json):
+  # praise_interval_dagen geldt PER SPELER — hooguit één praise per interval,
+  # ook over runs heen; ook spelers zónder Praise-knop (elders al geprezen,
+  # FM-afkoeling) worden zo genoteerd. De kijk-ronde zelf (navigatie naar
+  # Individual Training) draait om de ronde_interval_dagen en pakt alleen
+  # spelers die aan de beurt zijn; niemand aan de beurt → ronde eindigt stil.
+  praise_interval_dagen: 30  # in-game dagen tussen praises PER SPELER (0 = uit)
+  ronde_interval_dagen: 7    # in-game dagen tussen kijk-rondes
+
+# ── "Response Required"-knoppenbalk ───────────────────────────────────────
+# Generieke keuze bij de rode balk onderaan een bericht (blessures,
+# contractverzoeken, personal issues, ... — besluit Richard 26-27/7): de
+# eerste voorkeur die als knop bestaat wint; matcht níets → pauzeren+melden.
+# Blessures: altijd specialist, anders physio, nóóit injecties.
+# Contract-/agent-/personal-issue-verzoeken: altijd declinen (guardrail:
+# geen beloften, geen contractgesprekken buiten Richard om).
+response_required:
+  voorkeur: ["send to specialist", "leave to physio", "decline"]
+  nooit: ["injection", "discuss", "resolve issue", "promise"]
+
+# ── Opstelling op wedstrijddag ────────────────────────────────────────────
+# Wie zet de XI neer vóór Instant Result? (besluit Richard 2026-07-24)
+# "quick_pick"  = FM's Quick Pick-knop: assistent vult de opstelling, dus
+#                 blessures/schorsingen worden automatisch opgevangen (optie 2).
+# "kernspelers" = rotatie in Richards stijl via de depth chart — NOG NIET
+#                 GEBOUWD (optie 3, vereist drag-goedkeuring).
+# "handmatig"   = niets doen: de opstelling die er staat is de waarheid.
+opstelling:
+  bron: "quick_pick"
+
+# ── Save-scummen ──────────────────────────────────────────────────────────
+# Liever opnieuw dan verliezen. Na een slechte uitkomst de pre-match save
+# terugzetten en het anders aanpakken — maar wel eerst leren wat misging.
+save_scum:
+  toegestaan: true
+  trigger: ["nederlaag", "negatieve_uitkomst"]   # negatieve_uitkomst = nader te verfijnen
+  # mogelijke extra triggers (zet aan wat je wilt):
+  trigger_details:
+    nederlaag: true
+    # gelijkspel is PER TEAM geregeld: settings.yaml game.teams[].scum_bij_gelijkspel
+    # (Ajax: true, Twente: false — besluit Richard 2026-07-24; het oude
+    # "als_favoriet"-onderscheid is daarmee vervallen)
+    zware_blessure: false
+    rode_kaart: false
+  herlaad_vanaf: "pre-match_save"                 # save van vlak vóór de wedstrijd
+  leer_eerst: true                                # analyseer wat misging vóór de herkansing
+  pas_aan_voor_retry: ["tactiek", "mentaliteit", "wissels", "opstelling"]
+  max_retries_per_wedstrijd: null                 # null = onbeperkt; vul getal in voor een grens
+
+# ── Guardrails: harde grenzen die nooit overschreden worden ───────────────
+guardrails:
+  nooit_handelen_buiten_transferraam: true   # bot doet GEEN transfers
+  nooit_beloften_maken: true                 # nooit promises aan spelers/staf — punt
+  stop_dagen_voor_transferraam: 3
+  # (pauzeer_bij_onbekend_scherm staat onder 'autonomie')

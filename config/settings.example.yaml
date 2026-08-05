@@ -1,0 +1,42 @@
+# Kopieer naar config/settings.yaml en vul in. settings.yaml staat in .gitignore.
+
+game:
+  window_title: "Football Manager 2026"
+  resolution: [2560, 1440]      # draai FM gevensterd op deze vaste resolutie
+  highlight_mode: "extended"    # match-highlightniveau dat de autopilot verwacht
+  # Eén of meer careers; de bot herkent via de scorebalk (teamcodes) welk
+  # team speelt en pakt daar de juiste kernspelers bij.
+  teams:
+    - naam: "Ajax"
+      team_code: "AJX"          # code zoals in de score-balk
+      kernspelers: "config/kernspelers-ajax.yaml"
+  # team_code: "AJX"            # (oud, enkel team — werkt nog als fallback)
+
+safety:
+  # Let op: FM2026's mapnaam is "Football Manager 26" (niet 2026).
+  save_dir:   "C:/Users/<USER>/Documents/Sports Interactive/Football Manager 26/games"
+  backup_dir: "C:/Users/<USER>/Documents/Sports Interactive/Football Manager 26/games/_autofm_backups"
+  save_glob: "*.fm"
+  ignore_saves: ["last save overwrite backup.fm"]   # FM's eigen overwrite-backup overslaan
+  kill_switch_hotkey: "f12"
+  screenshot_log_dir: "logs/screens"
+  backup_before_every_action: true
+
+llm:
+  model: "claude-opus-4-8"      # oordeelsmomenten; klein/snel model kan ook
+  # api_key komt uit env: ANTHROPIC_API_KEY  (NOOIT in dit bestand)
+  # vision_model: "claude-opus-4-8"  # override voor schermherkenning; default = model
+  vision_max_calls: 60          # kostenrem per sessie (± centen per call)
+
+perception:
+  templates_dir: "assets/templates"   # zelfvullende anker-cache (vision-distillatie)
+  match_threshold: 0.85               # template-match drempel (TM_CCOEFF_NORMED)
+  ocr_engine: "rapid"                 # "rapid" (aanrader) | "paddle" | "tesseract" | "" = uit
+  auto_distill: true                  # vision-herkenning slaat zelf ankers op (aanrader)
+
+notify:
+  kanaal: ""                    # "telegram" | "" = uit
+  # bot_token komt uit env: AUTOFM_TELEGRAM_TOKEN  (NOOIT in dit bestand)
+  telegram:
+    chat_id: ""                 # achterhalen met: autofm notify-setup
+  vraag_timeout_s: 900          # keuze-vraag zonder antwoord na 15 min → veilige default

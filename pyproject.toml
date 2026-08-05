@@ -1,0 +1,26 @@
+[project]
+name = "autofm"
+version = "0.0.1"
+description = "Bot die Football Manager 2026 in jouw stijl speelt en stopt bij het transferraam"
+requires-python = ">=3.11"
+dependencies = [
+    "mss",              # schermcapture
+    "opencv-python",    # template-matching / ankers
+    "numpy",
+    "pydirectinput",    # muis/toets-simulatie voor games
+    "keyboard",         # kill-switch hotkey
+    "pyyaml",           # config
+    "anthropic",        # LLM-oordeel
+    "rapidocr-onnxruntime",  # OCR: PP-OCR-modellen via ONNX (stabiel op Windows)
+    # alternatieven: "paddleocr" (kapot op Windows-CPU, jul 2026) of "pytesseract"
+]
+
+[project.scripts]
+autofm = "autofm.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["autofm*"]

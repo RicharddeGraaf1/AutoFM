@@ -1,0 +1,81 @@
+# Kernspelers per positie — rangorde voor concrete wisseladviezen (en straks
+# de wissels zelf).
+#
+# Schema (Richard, 2026-07-21): elke positie is een LIJST van rangordes, zodat
+# posities met meerdere gelijkwaardige starters (bv. AM (C): Aimar én Juninho
+# spelen tegelijk) allebei hun eigen eerste_keus/tweede_keus/talent-keten
+# kunnen hebben. De resolver kiest de keten waar de uitgaande speler in staat
+# (eerste_keus/tweede_keus/talent), of anders gewoon de eerste keten in de lijst.
+#
+# * Positie-sleutels in FM-notatie, "familie-match": "D (C)" dekt ook "D (RLC)".
+# * Achternaam is genoeg ("Ballack" matcht "M. Ballack"); accenten mogen weg.
+# * Beleid bij voorsprong pakt eerst het talent, anders eerst de eerste keus.
+# * Bijwerken: bij elk transferraam — daar stopt de bot toch voor jou.
+# * Laat leeg ("") wat niet van toepassing is.
+#
+# EERSTE AANZET (Sonnet, 2026-07-21) op basis van line-ups/bank uit deze
+# sessie (Super Cup, UEFA Super Cup, Eredivisie vs Fortuna Sittard) + de
+# B-team/hiërarchie-schermen; door Richard gecorrigeerd op 2026-07-21.
+
+"GK":
+  - eerste_keus: "Van der Sar"
+    tweede_keus: "Grim"
+    talent: "Stekelenburg"
+
+"D (R)":
+  - eerste_keus: "Lahm"       # Lahm is zelf ook de 16-jarige wonderkid —
+    tweede_keus: "Källström"  # daarom staat hij ook als "talent" hieronder
+    talent: "Lahm"
+
+"D (C)":
+  - eerste_keus: "Córdoba"
+    tweede_keus: "Milito"     # Gabriel Milito
+    talent: "Vidic"           # Nemanja Vidic, 18
+
+"D (L)":
+  - eerste_keus: "Serginho"
+    tweede_keus: "Chivu"
+    talent: "Chivu"
+
+"WB (R)":
+  - eerste_keus: "Lahm"
+    tweede_keus: "Källström"
+    talent: ""
+
+"WB (L)":
+  - eerste_keus: "Serginho"
+    tweede_keus: "Chivu"
+    talent: ""
+
+"DM":
+  - eerste_keus: "Ballack"
+    tweede_keus: "Pereyra"    # zat op de bank (S6); Dunga (36) is het veteranenalternatief
+    talent: "Rochemback"
+
+"M (C)":
+  - eerste_keus: ""           # overlapt sterk met AM (C) in dit team
+    tweede_keus: "Källström"
+    talent: ""
+
+"AM (R)":
+  - eerste_keus: "Saviola"    # rouleert met Ronaldinho (soms R, soms L)
+    tweede_keus: "Rosicky"
+    talent: "Saviola"
+
+"AM (C)":
+  - eerste_keus: "Aimar"
+    tweede_keus: "van der Vaart"
+    talent: "van der Vaart"
+  - eerste_keus: "Juninho"
+    tweede_keus: "Litmanen"
+    talent: "van der Vaart"
+
+"AM (L)":
+  - eerste_keus: "Ronaldinho"       # rouleert met Saviola
+    tweede_keus: "Youssouf Hersi"
+    talent: "Youssouf Hersi"
+
+"ST (C)":
+  - eerste_keus: "Kezman"
+    tweede_keus: "Carew"       # John Carew, recent binnengehaald
+    talent: "Torres"           # Fernando Torres, 16
