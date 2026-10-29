@@ -96,6 +96,38 @@ def ratings(mod: Mod) -> dict[str, float]:
     return uit
 
 
+CATEGORIEEN27 = ["Attacking Tactical", "Attacking Technical", "Defending Tactical", "Defending Technical",
+                 "Possession Tactical", "Possession Technical", "Goalkeeping", "Fitness", "Set Pieces"]
+
+
+def coaches_verdelen(mod: Mod, log=print) -> dict[str, float]:
+    """FM27: Training › Coach Assignments › 'Ask Assistant to Assign' (nieuwe coaches over de categorieën), daarna de
+    'Lead Coach Rating' per categorie lezen (sterren, /sterren: onderste rij). Richard: zo dicht mogelijk bij 5★."""
+    mod.klik("TRAINING"); time.sleep(2.5)
+    mod.klik_muis("Coach Assignments"); time.sleep(3)
+    r = mod.klik_zeker("Ask Assistant to Assign"); time.sleep(2.5)
+    vk = mod.voorste_laag()[0]
+    for ja in ("Yes", "Confirm", "OK", "Ok"):
+        if ja in vk:
+            mod.klik_zeker(ja); time.sleep(2)
+            break
+    sterren = mod._vraag("/sterren")
+    uit = {}
+    if isinstance(sterren, list) and sterren:
+        rijen = {}
+        for s in sterren:
+            rijen.setdefault(s["y"], []).append(s)
+        # Lead Coach Rating = de onderste rij met een ster per categorie (9)
+        onder = max((y for y, r in rijen.items() if len(r) >= len(CATEGORIEEN27)), default=None)
+        rij = sorted(rijen.get(onder, []), key=lambda s: s["x"])
+        # m_minValue in halve sterren (1 = ½★); 10 = 5★
+        uit = {c: s["min"] / 2 for c, s in zip(CATEGORIEEN27, rij)}
+    log(f"🧑‍🏫 coaches verdeeld ({'ok' if r.get('ok') else 'knop niet gevonden'}): "
+        + ", ".join(f"{c} {v:g}★" for c, v in uit.items()))
+    mod.klik("PORTAL"); time.sleep(2)
+    return uit
+
+
 def ratings27(mod: Mod) -> dict[str, float]:
     """FM27 Training › Individual Training: teksten per regel naam, rol (of uitlenende club), positie, rating."""
     uit = {}

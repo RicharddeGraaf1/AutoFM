@@ -505,6 +505,10 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             for naam, r in transfers.verkoop_ronde(mod, d):
                 log(soort="verkoop", datum=d, speler=naam, inhoud=r, reden="verkooplijst: actief aanbieden")
             vorige, stil = None, 0
+        elif d and aan("coaches") and s.get("knop") in ("CanContinue", "Messages") and routines.maandelijks("coaches", d):
+            sterren = routines.coaches_verdelen(mod)
+            log(soort="staf", datum=d, wat="coaches verdeeld", sterren=sterren)
+            vorige, stil = None, 0
         elif d and aan("praise") and s.get("knop") in ("CanContinue", "Messages") and routines.praise_nodig(d):
             # eens per maand, op een rustig moment: spelers met trainingsrating > 8.0 prijzen
             geprezen = routines.praise(mod, d)

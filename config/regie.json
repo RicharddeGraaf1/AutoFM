@@ -9,7 +9,8 @@
  "benchmark": false,
  "routines": [
   "praise",
-  "biedingen"
+  "biedingen",
+  "coaches"
  ],
  "ook_gelijk": true
 }
