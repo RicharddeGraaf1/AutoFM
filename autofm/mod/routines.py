@@ -129,8 +129,12 @@ def coaches_verdelen(mod: Mod, log=print) -> dict[str, float]:
         rijen = {}
         for s in sterren:
             rijen.setdefault(s["y"], []).append(s)
-        # Lead Coach Rating = de onderste rij met een ster per categorie (9)
-        onder = max((y for y, r in rijen.items() if len(r) >= len(CATEGORIEEN27)), default=None)
+        # Lead Coach Rating: de rij met 9 sterren die het dichtst bij het label 'Lead Coach Rating' ligt
+        w = mod._vraag("/waar", t="Lead Coach Rating")
+        kand = [y for y, r in rijen.items() if len(r) >= len(CATEGORIEEN27)]
+        # /sterren geeft UI-eenheden (panel 1679 breed), /waar schermpixels (1920): omrekenen
+        doel = w["y"] * 1679 / w["breed"] if w.get("ok") else None
+        onder = (min(kand, key=lambda y: abs(y - doel)) if doel is not None and kand else max(kand, default=None))
         rij = sorted(rijen.get(onder, []), key=lambda s: s["x"])
         # m_minValue in halve sterren (1 = ½★); 10 = 5★
         uit = {c: s["min"] / 2 for c, s in zip(CATEGORIEEN27, rij)}

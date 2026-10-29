@@ -174,7 +174,7 @@ def verleng(mod, naam: str, log=print, max_jaren: int | None = None, min_jaren_:
         time.sleep(1.5)
         m = routines._menu(mod)
         # FM26: menu begint met de naam; FM27: soms een losse teller ervoor ('0')
-        if m and naam in m[:3]:
+        if m and naam in m:
             return m[m.index(naam):]
         return None
 
