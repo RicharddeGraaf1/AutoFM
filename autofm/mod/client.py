@@ -9,6 +9,7 @@ import urllib.request
 # FM-versie: AUTOFM_FM=26 voor de bevroren FM26-opzet (git tag fm26), standaard 27
 FM = os.environ.get("AUTOFM_FM", "27")
 VENSTER = f"Football Manager {FM}"
+STEAM_ID = {"26": "3551340", "27": "4530370"}.get(FM, "4530370")
 
 TAG = re.compile(r"<[^>]+>")
 
@@ -221,27 +222,33 @@ class Mod:
 
     def opslaan(self, wacht: float = 120) -> bool:
         """Opslaan via het FM-menu (rechtsboven) → 'Save Game'; wacht tot FM klaar is met schrijven.
-        (De Ctrl+S-handler direct aanroepen faalt: OnSaveGameInput wil een echt input-event.)"""
+        (De Ctrl+S-handler direct aanroepen faalt: OnSaveGameInput wil een echt input-event.)
+        Klaar = vlag 'Saving' gezien en weer weg, of (FM27, slaat zo snel op dat de vlag tussen twee metingen valt)
+        een save-bestand dat ná de klik geschreven is. 29 okt: de save van vlak vóór de wedstrijd gold eerst ten
+        onrechte als bewijs, waardoor de uitslag uit een oude save werd gelezen."""
+        import pathlib
         import time
+        games = pathlib.Path.home() / "Documents" / "Sports Interactive" / VENSTER / "games"
+
+        def nieuw_bestand():
+            return any(f.stat().st_mtime >= t_klik - 1 for f in games.glob("*.fm")
+                       if "backup" not in f.stem and "voor wedstrijd" not in f.stem)
+
+        t_klik = time.time()
         if not self.fm_menu("Save Game"):
             return False
-        t0, gezien = time.time(), False
+        t0, vlag = time.time(), False
         while time.time() - t0 < wacht:
             time.sleep(1)
             s = self.staat()
-            if s.get("knop") == "Saving" or "Saving" in s.get("vlaggen", []):
-                gezien = True
-            elif gezien:
+            bezig = s.get("knop") == "Saving" or "Saving" in s.get("vlaggen", [])
+            vlag = vlag or bezig
+            if (vlag and not bezig) or (not bezig and nieuw_bestand()):
+                time.sleep(1.5)                       # schrijven afronden
                 break
         if FM == "26" and "Save Game" in self.knoppen():          # menu nog open: dichtklikken
             self.klik("#dashboard-hud-fm-button")
-        if not gezien:
-            # FM27 slaat zo snel op dat de vlag 'Saving' tussen twee metingen valt: kijk naar het bestand
-            import pathlib
-            games = pathlib.Path.home() / "Documents" / "Sports Interactive" / VENSTER / "games"
-            gezien = any(time.time() - f.stat().st_mtime < wacht + 5 for f in games.glob("*.fm")
-                         if "backup" not in f.stem)
-        return gezien
+        return vlag or nieuw_bestand()
 
 
 def speeldatum(staat: dict):
@@ -309,7 +316,7 @@ def fm_starten(mod: "Mod", save: str, wacht: float = 600) -> bool:
                 pass
 
     if not fm_draait():
-        subprocess.run(["powershell", "-NoProfile", "-Command", "Start-Process 'steam://rungameid/3551340'"])
+        subprocess.run(["powershell", "-NoProfile", "-Command", "Start-Process 'steam://rungameid/" + STEAM_ID + "'"])
     t0 = time.time()
     while not mod.bereikbaar():
         if time.time() - t0 > wacht:

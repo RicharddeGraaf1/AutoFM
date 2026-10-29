@@ -49,7 +49,8 @@ def doel_datum(duur: str, nu: datetime.date) -> datetime.date:
         return nu + datetime.timedelta(days=int(duur))
     return datetime.date.fromisoformat(duur)
 
-CLUBS = {761: "Ajax", 604: "Nederland"}          # interne clubindex → naam (zie fm_uitslagen.py)
+from autofm.mod import club as _club
+CLUBS = {_club.AJAX: "Ajax", **({_club.NEDERLAND: "Nederland"} if _club.NEDERLAND else {})}          # interne clubindex → naam (zie fm_uitslagen.py)
 
 # FM's toestand van de knop rechtsboven, in gewone taal
 TOESTAND = {
@@ -125,6 +126,7 @@ label.schakel input{width:22px;height:22px}
   <h2>Bezig</h2>
   <div id="doel" style="font-size:18px;font-weight:600"></div>
   <div class="balk"><div id="voortgang"></div></div>
+  <button class="hoofd" id="pauzeknop" onclick="post('pauze')">⏸ Pauze (ik neem over)</button>
   <button class="hoofd stop" onclick="post('stop')">Stop</button>
 </div>
 
@@ -181,6 +183,7 @@ async function ververs(){
  if(!instGezet){const i=s.instellingen;$('opnieuw').checked=i.opnieuw;$('opslaan').checked=i.opslaan;
   $('afsluiten').checked=i.afsluiten;$('telegram').checked=i.telegram;$('save').value=i.save||'';instGezet=true}
  $('kaart-start').style.display=s.loopt?'none':'block';$('kaart-loopt').style.display=s.loopt?'block':'none';
+ $('pauzeknop').textContent=s.pauze?'▶ Hervat bot':'⏸ Pauze (ik neem over)';
  if(s.loopt){if(s.tot&&nu){const tot=new Date(s.tot),van=new Date(s.van||s.datum);$('doel').textContent='Tot '+fmt(tot);
   $('voortgang').style.width=(Math.max(0,Math.min(1,(nu-van)/Math.max(1,tot-van)))*100)+'%'}else $('doel').textContent=s.toestand}
  else{tekenChips(nu);knoptekst(nu)}
@@ -434,7 +437,8 @@ class Regie:
                 self._snapshot(save)                        # stand aan het begin
             self.tot, self.van, self.fase = doel_datum(duur, nu), nu, "spelen"
             meld(f"▶ Speelt door tot {self.tot:%d-%m-%Y}.")
-            scum = {"save": save, "clubs": set(CLUBS), "max": 50} if ins["opnieuw"] else None   # tot winst/gelijk (Richard)
+            scum = ({"save": save, "clubs": set(CLUBS), "max": 50, "gelijk": ins.get("ook_gelijk", True)}
+                    if ins["opnieuw"] else None)   # tot winst (Richard 29 okt: "we moeten alles winnen")
             for herstart in range(4):
                 reden = speel(self.mod, self.tot, self.model, ins["opslaan"] or ins["afsluiten"],
                               stop=self.stop, scum=scum, transferstop=ins["transferstop"])
@@ -482,7 +486,9 @@ class Regie:
             melding = {"🏁": "klaar", "🛑": "gestopt: transferperiode", "✋": "vastgelopen — zie hieronder",
                        "💤": "klaar, FM afgesloten"}.get(gebeurd[0]["icoon"], "")
         toestand = self.fase or (TOESTAND.get(staat.get("knop", ""), staat.get("knop", "")) if aan else "FM is dicht")
-        return {"datum": datum, "toestand": toestand, "loopt": loopt, "aan": aan,
+        from autofm.mod import pauze as pauzeknop
+        return {"datum": datum, "toestand": "gepauzeerd: jij speelt" if pauzeknop.gepauzeerd() else toestand,
+                "loopt": loopt, "aan": aan, "pauze": pauzeknop.gepauzeerd(),
                 "tot": str(self.tot or ""), "van": str(self.van or ""),
                 "raam": (lambda r: r if r and r > datum else "")(volgend_raam(datetime.date.fromisoformat(datum))) if datum else "",
                 "instellingen": {**instellingen(), "save": instellingen()["save"] or laatste_save()},
@@ -530,6 +536,9 @@ def main():
                 regie.start(q.get("duur", "7"))
             elif u.path == "/instellingen":
                 bewaar_instellingen(**{k: (v == "1" if k != "save" else v) for k, v in q.items() if k != "k"})
+            elif u.path == "/pauze":
+                from autofm.mod import pauze as pauzeknop
+                pauzeknop.zet(not pauzeknop.gepauzeerd())
             elif u.path == "/stop":
                 regie.stop.set()
             elif u.path == "/hoek":

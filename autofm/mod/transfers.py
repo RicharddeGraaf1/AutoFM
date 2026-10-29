@@ -17,7 +17,8 @@ import time
 from autofm.mod.client import Mod, fm_voor
 
 GEHEUGEN = pathlib.Path(__file__).resolve().parents[2] / "logs" / "mod_transfers.json"
-AJAX = {761, 4976, 775, 762, 30669}
+from autofm.mod import club as _club
+AJAX = {_club.AJAX} | _club.JEUGD
 MAX_PER_RAAM = 6                      # Richard 27 okt: hij koopt per transferperiode meer dan 1-2 spelers
 MAX_TOTAAL_DEEL = 0.6                 # incl. termijnen/bonussen, als deel van het transferbudget
 MAX_BOD_DEEL = 0.35                  # hoogstens dit deel van het beschikbare transferbudget per speler

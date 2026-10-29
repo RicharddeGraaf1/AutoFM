@@ -21,7 +21,8 @@ create table if not exists besluiten (tijd text, datum text, seizoen text, soort
 create table if not exists snapshots (datum text primary key, seizoen text, json text);
 create table if not exists benchmarks (datum text primary key, seizoen text, save text, meting text, vergelijking text);
 """
-TEAMS = {761: "Ajax", 604: "Nederland"}
+from autofm.mod import club as _club
+TEAMS = {_club.AJAX: "Ajax", **({_club.NEDERLAND: "Nederland"} if _club.NEDERLAND else {})}
 
 
 def seizoen(d) -> str:

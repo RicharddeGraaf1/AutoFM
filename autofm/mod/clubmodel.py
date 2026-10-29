@@ -262,8 +262,9 @@ ATTR_OFFSET = {  # t.o.v. de CA in het spelerrecord; schaal 1-100 (in beeld roun
 # verborgen persoonlijkheid, 1-20, t.o.v. het einde van de naam in het persoonsrecord
 PERS_OFFSET = {"Adaptability": 21, "Ambition": 22, "Loyalty": 23, "Pressure": 24, "Professionalism": 25,
                "Sportsmanship": 26, "Temperament": 27, "Controversy": 28}
-CLUBTEAMS = {761: "Ajax"}            # clubindex (u16 op CA+16) → team; jeugdteams: 4976, 775, 762, 30669
-JEUGDTEAMS = {4976, 775, 762, 30669}
+from autofm.mod import club as _club
+CLUBTEAMS = {_club.AJAX: "Ajax"}            # clubindex (u16 op CA+16) → team; jeugdteams: 4976, 775, 762, 30669
+JEUGDTEAMS = _club.JEUGD
 # positiebeheersing 1-20 op CA+24..38 (geijkt 21 okt 2026 op 28 profielen: ≥ 15 = staat in het profiel)
 POSITIES = ["GK", "SW", "DL", "DC", "DR", "DM", "ML", "MC", "MR", "AML", "AMC", "AMR", "ST", "WBL", "WBR"]
 # drempels uit docs/RESEARCH_FM26.md §8.1 (FMScout 2022, niet FM26-specifiek); eerste match wint
@@ -366,11 +367,11 @@ def uit_save(save: str, teams=None, nu: datetime.date | None = None, db: bytes |
         if geb and not (nu.year - 60 <= geb.year <= nu.year - 10):
             continue                                       # geen geldige speler (leeftijd −25 e.d.)
         attr = {a: round(db[p + off] / 5) for a, off in ATTR_OFFSET.items()}
-        pers = {a: db[e + off] for a, off in PERS_OFFSET.items()}
+        pers = {a: db[e + off + _club.PERS_SCHUIF] for a, off in PERS_OFFSET.items()}
         uit.append({
             "naam": roep or f"{vn} {an}", "volledig": f"{vn} {an}", "geboren": geb.isoformat() if geb else "",
             "leeftijd": (nu.year - geb.year - ((nu.month, nu.day) < (geb.month, geb.day))) if geb else None,
-            "nationaliteit_code": db[e + 13], "clubindex": club, "team": CLUBTEAMS.get(club, f"jeugd {club}"),
+            "nationaliteit_code": db[e + 13 + _club.PERS_SCHUIF], "clubindex": club, "team": CLUBTEAMS.get(club, f"jeugd {club}"),
             "ca": ca, "pa": pa, "positie_code": db[p + 5],
             "posities": {k: db[p + 24 + i] for i, k in enumerate(POSITIES) if db[p + 24 + i] >= 10},
             "attributen": attr, "verborgen": pers,
@@ -407,7 +408,7 @@ def staf_uit_save(save: str, namen=None, db: bytes | None = None) -> dict[str, d
             if not (db[p + 1] == 0 and db[p + 3] == 0 and 1 <= ca <= 200 and ca <= pa <= 200) or p in spelers:
                 continue
             if all(1 <= x <= 10000 for x in struct.unpack_from("<HHH", db, p - 6)):
-                pers = {a: db[e + off] for a, off in PERS_OFFSET.items()}
+                pers = {a: db[e + off + _club.PERS_SCHUIF] for a, off in PERS_OFFSET.items()}
                 uit[naam] = {"naam": naam, "volledig": full, "ca": ca, "pa": pa, "nationaliteit_code": nat,
                              "verborgen": pers}
                 break

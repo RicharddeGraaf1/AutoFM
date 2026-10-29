@@ -15,7 +15,8 @@ import sys
 
 sys.path.insert(0, r"D:\FootballManager\tools")
 
-CLUB, NED = 761, 158                         # clubindex Ajax (A-selectie), nationaliteit Nederland
+from autofm.mod import club as _club
+CLUB, NED = _club.AJAX, _club.NAT_NL                         # clubindex Ajax (A-selectie), nationaliteit Nederland
 HALFJAAR = datetime.timedelta(days=182)
 RUIS = 0.5                                   # verschil in een gemiddelde kleiner dan dit telt als gelijk
 TELLINGEN = {"overtollig", "aanwinsten", "gewonnen", "doelsaldo", "herladen", "model_citizens", "zeer_close", "ongelukkig", "training_5ster",

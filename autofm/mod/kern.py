@@ -33,7 +33,14 @@ def speeldatum(save: str):
         if 1990 <= jaar <= 2100 and 1 <= (v & 0x1FF) <= 366:
             return datetime.date(jaar, 1, 1) + datetime.timedelta(days=(v & 0x1FF) - 1)
         i += 1
-    raise ValueError("speldatum niet gevonden in game_info.dat")
+    # FM27: niet meer in game_info.dat; in save_game_summary.dat is de eerste geldige datum de speldatum
+    # (FM26 en FM27 gecontroleerd op 29 okt 2026, direct na de landnaam en 'e0 03 00 00')
+    s = fc.lees(data, *lijst["save_game_summary.dat"])
+    for i in range(len(s) - 4):
+        v, jaar = struct.unpack_from("<HH", s, i)
+        if 2000 <= jaar <= 2100 and 1 <= (v & 0x1FF) <= 366:
+            return datetime.date(jaar, 1, 1) + datetime.timedelta(days=(v & 0x1FF) - 1)
+    raise ValueError("speldatum niet gevonden in game_info.dat of save_game_summary.dat")
 
 
 def kernspelers(save: str, club: int, drempel: int = 160, talent_pa: int = 150, talent_leeftijd: int = 21) -> list[dict]:

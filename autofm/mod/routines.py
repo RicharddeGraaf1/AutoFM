@@ -70,7 +70,8 @@ def _wacht_klik(mod: Mod, tekst: str, wacht: float = 8) -> bool:
     """Klik zodra de knop in beeld is (schermen bouwen soms even op)."""
     t0 = time.time()
     while time.time() - t0 < wacht:
-        if tekst in mod.knoppen() and mod.klik(tekst).get("ok"):
+        # hoofdletterongevoelig: FM27 heeft de menu's in hoofdletters (SQUAD, TRAINING)
+        if tekst.lower() in {k.lower() for k in mod.knoppen()} and mod.klik(tekst).get("ok"):
             return True
         time.sleep(1)
     return False
@@ -466,7 +467,7 @@ def huur_zonder_koop(details: list[dict]) -> bool:
 
 
 def kern(spelers: dict[str, dict]) -> set[str]:
-    a = sorted((s for s in spelers.values() if s.get("clubindex") == 761), key=lambda s: -s["ca"])
+    a = sorted((s for s in spelers.values() if s.get("clubindex") == _club().AJAX), key=lambda s: -s["ca"])
     return {s["naam"] for s in a[:KERN]}
 
 
@@ -495,6 +496,11 @@ def verkoopgrens(speler: dict | None, waarde: float | None, spelers: dict | None
 
 
 _EIGEN = {}
+
+
+def _club():
+    from autofm.mod import club
+    return club
 
 
 def eigen_spelers(save_pad: str | None) -> dict[str, dict]:
@@ -678,7 +684,12 @@ def teambijeenkomst(mod: Mod, log=print) -> str:
             # verplichte openingszin van FM (voorseizoen: "...chance of winning the title...") — geen keus
             gekozen.append(opties[0][:60]); mod.klik_zeker(opties[0]); time.sleep(3.5); continue
         goed = [k for k in opties if not any(v in k.lower() for v in VERBODEN_PRAAT + ("approach",))]
-        keuze = (next((k for k in goed if "club vision" in k.lower()), None)
+        # FM27 'Expectations and Promises Meeting': gedragscode bevestigen; uitstellen ('not the right time') pas
+        # als niets anders kan (anders blijft de taak terugkomen)
+        uitstel = [k for k in goed if "right time" in k.lower() or "wasting" in k.lower()]
+        goed = [k for k in goed if k not in uitstel] or uitstel
+        keuze = (next((k for k in goed if "code of conduct" in k.lower()), None)
+                 or next((k for k in goed if "club vision" in k.lower()), None)
                  or next((k for k in goed if "reaction i was after" in k.lower()), None)
                  or next((k for k in goed if "respect" in k.lower() and "happy" in k.lower()), None)
                  or next((k for k in goed if "pleased" in k.lower() or "thank" in k.lower()), None)
@@ -864,7 +875,7 @@ def verkoop_nodig(d: datetime.date) -> bool:
 def selectie_meting(save_pad: str, d: datetime.date, n: int = 25) -> dict:
     """Gemiddelde CA en PA van het eerste team (de n beste spelers op CA van Ajax, clubindex 761)."""
     from autofm.mod.clubmodel import uit_save
-    a = sorted([s for s in uit_save(save_pad, teams={761}, nu=d)], key=lambda s: -s["ca"])[:n]
+    a = sorted([s for s in uit_save(save_pad, teams={_club().AJAX}, nu=d)], key=lambda s: -s["ca"])[:n]
     if not a:
         return {}
     return {"spelers": len(a), "ca": round(sum(s["ca"] for s in a) / len(a), 1),

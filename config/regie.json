@@ -1,10 +1,12 @@
 {
- "save": "Autonoom transfer v2",
+ "save": "Richard de Graaf - Ajax - Netherlands - Claude",
  "opnieuw": true,
  "opslaan": true,
  "afsluiten": false,
  "transferstop": false,
- "carriere": "Autonoom transfer v2",
+ "carriere": "FM27 Claude",
  "telegram": false,
- "benchmark": true
+ "benchmark": false,
+ "routines": [],
+ "ook_gelijk": true
 }
