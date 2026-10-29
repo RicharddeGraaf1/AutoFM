@@ -219,6 +219,11 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             return
         beeld = (s.get("knop"), s.get("datum"), tuple(knoppen))
         stil = stil + 1 if beeld == vorige else 0
+        if s.get("knop") == "Processing" or "Processing" in s.get("vlaggen", []):
+            # FM verwerkt (kan in FM27 minutenlang duren op wedstrijddagen): niets doen, niet als 'vast' tellen;
+            # de klok-bewaking (2 min stil) vangt een echte hang
+            stil, vorige = 0, None
+            time.sleep(2); continue
         if laatste:                                   # effect van de vorige modelkeuze vastleggen
             geschiedenis.append((laatste[1], beeld != laatste[0]))
             # per scherm elke knop maar één keer: voorkomt heen-en-weer tussen twee tabs

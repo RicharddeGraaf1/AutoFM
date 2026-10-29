@@ -1,12 +1,47 @@
 # Dagboek — FM27 Claude
 
-*Bijgewerkt 29-10-2026 23:48. Nieuwste maand bovenaan. Gemaakt uit het archief; uitleg bij de benchmark: docs/BENCHMARK.md.*
+*Bijgewerkt 30-10-2026 00:07. Nieuwste maand bovenaan. Gemaakt uit het archief; uitleg bij de benchmark: docs/BENCHMARK.md.*
 
-**Laatste benchmark (2026-08-31, Richard de Graaf - Ajax - Netherlands - Claude): totaal 22** — prestatie 25 · ontwikkeling 28 · toekomst 24 · management 9
+**Laatste benchmark (2026-09-14, Richard de Graaf - Ajax - Netherlands - Claude): totaal 19** — prestatie 20 · ontwikkeling 22 · toekomst 24 · management 9
+
+## september 2026
+
+**Staf**
+- 2026-09-14 · : 
+
+*Praise: 10× (Davy Klaassen, Jorthy Mokio, Kasper Dolberg, Marcos Leonardo, Oscar Gloukh, Sofyan Amrabat, Steven Berghuis, Toluwalase Arokodare, Viktor Tsygankov, Yves Bissouma).*
+
+### Benchmark 2026-09-14 (Richard de Graaf - Ajax - Netherlands - Claude)
+
+Totaal **19** (dekking 70%): prestatie 20 · ontwikkeling 22 · toekomst 24 · management 9
+
+**Plan tot de volgende meting** (doel totaal ≥ 22):
+
+- basis RB (CA): 131 → >= 134
+- basis LB (CA): 134 → >= 137
+- kwaliteitsaanwinsten in de periode: 0 → >= 2
+- gem. PA beste 30: 153.2 → >= 154.2
+- gem. PA beste 20 Nederlanders: 148.2 → >= 149.2
+- Model Citizens: 1 → >= 2
+- CA × contractjaren (beste 25): 320.8 → >= 320.8
+- gem. CA basis-11: 138.4 → >= 139.4
+- overtollige spelers: 37 → <= 34
+- simulaties per wedstrijd tot winst/gelijk: 1.8 → <= 1.3
+
+Acties:
+1. Wervingsronde elke maand (2 kandidaten via de zaakwaarnemer) + koopronde in de transferperiode; doel: aanwinsten met CA ≥ 129 of PA ≥ 153
+2. basis RB: speler kopen die natuurlijk is op DR/WBR met CA ≥ 134 en PA ≥ 175 (nu Thilo Kehrer, 131)
+3. basis LB: speler kopen die natuurlijk is op DL/WBL met CA ≥ 137 en PA ≥ 175 (nu Caio Henrique, 134)
+4. Talenten ≤ 21 jaar met PA ≥ 153 halen of houden; youth intake: PA > 110 en Model Citizens tekenen
+5. Werving: Model Citizens en Professionalism ≥ 15 zwaarder wegen; HoYD met hoge Professionalism
+6. Verlengronde: Daley Blind (CA 137, tot 2027-06-30), Yves Bissouma (CA 134, tot 2027-06-30), Davy Klaassen (CA 132, tot 2027-06-30), Steven Berghuis (CA 126, tot 2027-06-30), Owen Wijndal (CA 125, tot 2027-06-30)
+7. Selectie opschonen: overtollige spelers (buiten beste 30 CA én PA, ≥ 18 jr) verkopen, verhuren of laten gaan
+8. Stafronde: coaches 'Very Good'+ in -; daarna de assistent laten verdelen
+9. Rotatie zoals nu; topduels en interlands beste elf
 
 ## augustus 2026
 
-**Ajax:** 3 wedstrijden, 3W 0G 0V, doelsaldo +6; 2× opnieuw gespeeld
+**Ajax:** 4 wedstrijden, 4W 0G 0V, doelsaldo +9; 3× opnieuw gespeeld
 
 **Verhuur**
 - 2026-08-01 · Steven Berghuis: geannuleerd (uitgaand) — *vaste regel bevestiging*

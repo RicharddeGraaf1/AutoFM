@@ -1,5 +1,5 @@
 {
- "datum": "2026-08-30",
+ "datum": "2026-09-14",
  "save": "Richard de Graaf - Ajax - Netherlands - Claude",
  "werving_posities": {
   "rechtsback": [
@@ -19,12 +19,13 @@
    "naam": "Thilo Kehrer",
    "ca": 131
   },
-  "AM": {
+  "LB": {
    "codes": [
-    "AMC"
+    "DL",
+    "WBL"
    ],
-   "naam": "Oscar Gloukh",
-   "ca": 133
+   "naam": "Caio Henrique",
+   "ca": 134
   }
  },
  "opvolgers": {},
@@ -35,33 +36,33 @@
  "kort_contract": [
   "Daley Blind (CA 137, tot 2027-06-30)",
   "Yves Bissouma (CA 134, tot 2027-06-30)",
-  "Davy Klaassen (CA 133, tot 2027-06-30)",
-  "Steven Berghuis (CA 127, tot 2027-06-30)",
+  "Davy Klaassen (CA 132, tot 2027-06-30)",
+  "Steven Berghuis (CA 126, tot 2027-06-30)",
   "Owen Wijndal (CA 125, tot 2027-06-30)"
  ],
  "niveau": {
   "per_metriek": {
-   "pogingen_pw": 25,
+   "pogingen_pw": 20,
    "ca_positie_gem": 22,
    "ca_top15": 27,
    "basis11": 0,
    "diepte": 15,
    "ca_top10_ned": 8,
-   "ca_contract": 25,
+   "ca_contract": 24,
    "pa_min_ca": 41,
-   "karakter": 100,
+   "karakter": 53,
    "model_citizens": 12,
    "pa_top30": 29,
    "pa_top20_ned": 18,
    "overtollig": 9
   },
   "categorieen": {
-   "prestatie": 25,
-   "ontwikkeling": 28,
+   "prestatie": 20,
+   "ontwikkeling": 22,
    "toekomst": 24,
    "management": 9
   },
-  "totaal": 22,
+  "totaal": 19,
   "dekking": 70
  },
  "plan": [
@@ -78,8 +79,8 @@
    "waarom": "zwakste plekken basis-11"
   },
   {
-   "id": "basis-AM",
-   "wat": "basis AM: speler kopen die natuurlijk is op AMC met CA ≥ 136 en PA ≥ 175 (nu Oscar Gloukh, 133)",
+   "id": "basis-LB",
+   "wat": "basis LB: speler kopen die natuurlijk is op DL/WBL met CA ≥ 137 en PA ≥ 175 (nu Caio Henrique, 134)",
    "routine": "transfers.kandidaten (versterking uit acties.json)",
    "waarom": "zwakste plekken basis-11"
   },
@@ -97,7 +98,7 @@
   },
   {
    "id": "verlengen",
-   "wat": "Verlengronde: Daley Blind (CA 137, tot 2027-06-30), Yves Bissouma (CA 134, tot 2027-06-30), Davy Klaassen (CA 133, tot 2027-06-30), Steven Berghuis (CA 127, tot 2027-06-30), Owen Wijndal (CA 125, tot 2027-06-30)",
+   "wat": "Verlengronde: Daley Blind (CA 137, tot 2027-06-30), Yves Bissouma (CA 134, tot 2027-06-30), Davy Klaassen (CA 132, tot 2027-06-30), Steven Berghuis (CA 126, tot 2027-06-30), Owen Wijndal (CA 125, tot 2027-06-30)",
    "routine": "contract.verleng_ronde",
    "waarom": "CA × contractjaren"
   },
