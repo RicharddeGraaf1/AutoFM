@@ -264,3 +264,21 @@ uitnodigingen (accepteren/afwijzen) → regel in de instructies.
   herstart + laatste save lost het op. Volgende stap: automatisch herstarten bij zo'n toestand.
 - Instructies: oefenwedstrijden accepteren; beloften alleen aan kernspelers/talenten.
 - Talenten: via een match plan in FM (keuzelijst in het Instant Result-venster) — naam van het plan nodig.
+
+## 11. FM27 overgezet (29 okt 2026, Launch Preview 27.0.0)
+FM26-stand bevroren als git-tag `fm26` (hier en in `D:\FootballManager`, dat nu ook een repo is); verder op branch `fm27`.
+- **Mod**: BepInEx be.789 laadt in FM27 (Unity 6000.3.18, metadata v39). FMAfstand gebouwd tegen de FM27-interop.
+  Wijzigingen: veldoffsets van ContinueManagerModule bij het draaien opgezocht (FM27: m_gameStateFlags 0xA0,
+  m_continueState 0x100; FM26 0x58/0xB8); datum uit de bovenbalk in laag 3, formaat "6/7/2026" → /staat geeft
+  nog steeds "2026-7-6"; `/kies` (rij selecteren) werkt nog niet: TableRowNavigatable bestaat niet meer
+  (tabellen = SI.Bindable.StreamedListView), de regie valt terug op een muisklik.
+- **Regie**: `AUTOFM_FM` (standaard 27) bepaalt venstertitel en savemap. FM-menu = keuzelijst `FMMenuDropdown`
+  (tandwiel), items als tekst → `Mod.fm_menu()`; opslaan herkent snelle saves aan het bestand; herladen werkt.
+- **Beslisser**: menu's in hoofdletters (SQUAD, RECRUITMENT) en widgetkoppen gefilterd; verboden: TransferRoom-
+  wensen ("requirement"), trainingssessies. Eerste tests: het model maakte in de introductie een TransferRoom-wens
+  aan en ging het trainingsschema omgooien → gestopt, save herladen.
+- **Save-lezer**: game_db en namen lezen werkt; CA/PA kloppen (Haaland 187/195). Ajax = clubindex 796, maar het
+  veld op p+16 wijkt voor ±40% van de selectie af (Šutalo 921, Godts 707); contractblokken uit FM26
+  ('ff ff ff ff <team> <datums>') niet gevonden → clubveld/contract opnieuw ijken vóór transfers/benchmark.
+- **Nog te doen**: introductietaken (rondleidingen) eenmalig zonder model; alle routines (rotatie, contracten,
+  transfers, staf, praise: 'Squad' heet nu 'SQUAD') op de nieuwe schermen nalopen; Ajax-index 761 → instelbaar.

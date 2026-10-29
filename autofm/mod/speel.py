@@ -17,7 +17,7 @@ import time
 from autofm.mod import routines
 from autofm.mod.beslisser import HOEK, kies
 from autofm.mod.contract import in_onderhandeling, onderhandel
-from autofm.mod.client import Mod, speeldatum
+from autofm.mod.client import VENSTER, Mod, speeldatum
 
 LOG = pathlib.Path(__file__).resolve().parents[2] / "logs" / "mod_beslissingen.jsonl"
 
@@ -93,7 +93,7 @@ def in_transferraam(d: datetime.date) -> bool:
     return any((a <= (d.month, d.day) <= b) for a, b in TRANSFERRAMEN)
 
 
-GAMES = pathlib.Path(r"C:\Users\RdG2\Documents\Sports Interactive\Football Manager 26\games")
+GAMES = pathlib.Path.home() / "Documents" / "Sports Interactive" / VENSTER / "games"
 
 
 def uitslagen_op(save: str, datum: datetime.date, clubs: set) -> list:

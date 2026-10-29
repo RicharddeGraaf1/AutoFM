@@ -11,7 +11,9 @@ import urllib.request
 INSTRUCTIES = pathlib.Path(__file__).resolve().parents[2] / "config" / "llm_instructies.md"
 
 # knoppen die nooit door de bot gedrukt worden, ongeacht wat het model wil (kleine letters, 'bevat')
-VERBODEN = ["promise", "target", "withdraw", "delay transfer", "holiday", "quit", "resign", "delete", "apply for job", "attend", "go to match", "watch", "retire"]
+VERBODEN = ["promise", "target", "withdraw", "delay transfer", "holiday", "quit", "resign", "delete", "apply for job", "attend", "go to match", "watch", "retire",
+            # FM27 (29 okt 2026): het model maakte in de introductie een TransferRoom-wens aan
+            "requirement", "transferroom", "scouting assignment"]
 
 
 # navigatie/menu-knoppen die bij een beslissing niet relevant zijn
@@ -22,12 +24,21 @@ MENU = {"Portal", "Squad", "Recruitment", "Match Day", "Club", "Career", "Search
         "Training", "General", "Fixtures", "Today", "Tactics", "Set Pieces", "Pens", "Opposition"}
 
 
+MENU_KLEIN = {m.lower() for m in MENU} | {"player database", "transfer activity", "competitions", "first team",
+                                         "data hub", "news", "portal", "dynamics", "loans", "youth setup",
+                                         # FM27 (29 okt): het model ging in de introductie het trainingsschema omgooien
+                                         "rest", "travel", "initial pre-season schedule", "copy", "paste", "clear"}
+# trainingssessies (FM27-namen): nooit door het model
+TRAINING = ("conditioning", "ball work", "possession shape", "pressing", "build up", "chance creation",
+            "line of engagement", "passing style", "individual development", "schedule", "intensity")
+
 FILTER = re.compile(r"^((Tasks|Unread|New|All)( \(\d+\))?|Calendar \d{4})$")   # inbox-filtertabs, kalenderwidget: navigatie
 
 
 def kandidaten(knoppen: list[str]) -> list[str]:
-    return [k for k in knoppen if k not in MENU and not FILTER.match(k) and (len(k) > 2 or k in ('No', 'Ok', 'OK')) and len(k) <= 60 and not k.isdigit()
-            and not any(v in k.lower() for v in VERBODEN)]
+    # FM27: menu's in hoofdletters (SQUAD, RECRUITMENT) en widgetkoppen in hoofdletters (NEXT OPPOSITION REPORT)
+    return [k for k in knoppen if k.lower() not in MENU_KLEIN and not (k.isupper() and len(k) > 3) and not FILTER.match(k) and (len(k) > 2 or k in ('No', 'Ok', 'OK')) and len(k) <= 60 and not k.isdigit()
+            and not any(v in k.lower() for v in VERBODEN + list(TRAINING))]
 
 
 HOEK = "CORNER BUTTON"          # pseudo-knop: de hoekknop rechtsboven (FM brengt je zelf naar de taak)

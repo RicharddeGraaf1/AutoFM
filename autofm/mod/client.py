@@ -1,9 +1,14 @@
 """Dunne client voor de FMAfstand-mod (D:\\FootballManager\\mod\\FMAfstand). Alleen stdlib."""
 import datetime
 import json
+import os
 import re
 import urllib.parse
 import urllib.request
+
+# FM-versie: AUTOFM_FM=26 voor de bevroren FM26-opzet (git tag fm26), standaard 27
+FM = os.environ.get("AUTOFM_FM", "27")
+VENSTER = f"Football Manager {FM}"
 
 TAG = re.compile(r"<[^>]+>")
 
@@ -103,7 +108,7 @@ class Mod:
         # tekst buiten beeld (weggescrolde lijstregel): niet klikken, anders raak je iets buiten FM
         if not (0 <= w["x"] < w["breed"] and 0 <= w["y"] < w["hoog"]):
             return False
-        hwnd = ctypes.windll.user32.FindWindowW(None, "Football Manager 26")
+        hwnd = ctypes.windll.user32.FindWindowW(None, VENSTER)
         if not hwnd:
             return False
         if not fm_voor(hwnd):                               # nooit klikken in een ander programma
@@ -120,7 +125,7 @@ class Mod:
         """Muis naar punt (x, y) in het FM-venster (client-pixels, zoals /waar ze geeft) en klikken."""
         import ctypes, ctypes.wintypes as wt, time
         import pyautogui
-        hwnd = ctypes.windll.user32.FindWindowW(None, "Football Manager 26")
+        hwnd = ctypes.windll.user32.FindWindowW(None, VENSTER)
         if not hwnd:
             return False
         if not fm_voor(hwnd):
@@ -144,8 +149,7 @@ class Mod:
     def herlaad(self, naam: str, wacht: float = 300) -> bool:
         """In het spel: FM-menu → Load Game → save op naam → Load; wacht tot het spel weer klaar is."""
         import time
-        self.klik("#dashboard-hud-fm-button"); time.sleep(1.5)
-        self.klik_zeker("Load Game"); time.sleep(2)
+        self.fm_menu("Load Game"); time.sleep(2)
         vk, vt = self.voorste_laag()                 # eventueel: 'wil je eerst opslaan?' → niet opslaan
         for nee in ("Don't Save", "Do Not Save", "Continue Without Saving", "No"):
             if nee in vk and any("save" in t.lower() for t in vt):
@@ -176,13 +180,35 @@ class Mod:
         except Exception:
             return False
 
+    def fm_menu(self, item: str) -> bool:
+        """FM-menu (opslaan/laden/afsluiten) openen en 'item' kiezen.
+        FM26: knop #dashboard-hud-fm-button, items zijn knoppen. FM27: een keuzelijst (FMMenuDropdown, tandwiel
+        rechtsboven) zonder tekst; openen met een muisklik op zijn plek, items zijn tekst (dus ook muis)."""
+        import time
+        if FM == "26":
+            self.klik("#dashboard-hud-fm-button"); time.sleep(1.5)
+            return bool(self.klik_zeker(item).get("ok"))
+        for laag in range(1, 9):
+            b = self._vraag("/boom", t=f"0:{laag}")
+            if not isinstance(b, list) or not b:
+                continue
+            el = next((e for e in b if e.get("naam") == "FMMenuDropdown"), None)
+            if el:
+                schaal = 1920 / max(e["w"] for e in b)          # UI-eenheden → clientpixels (venster 1920 breed)
+                w = self._vraag("/waar", t="Search")             # echte schaal: breedte uit /waar
+                if w.get("ok"):
+                    schaal = w["breed"] / max(e["w"] for e in b)
+                self.klik_xy(int((el["x"] + el["w"] / 2) * schaal), int((el["y"] + 16) * schaal))
+                time.sleep(1.5)
+                return self.klik_muis(item)
+        return False
+
     def afsluiten(self, wacht: float = 180) -> bool:
         """FM-menu → Quit Game and Exit → 'Save Before You Quit?' → Yes (opslaan + afsluiten).
         Wacht tot fm.exe weg is; lukt dat niet binnen 'wacht' seconden, dan wordt FM hard gestopt
         (alleen als er net is opgeslagen)."""
         import subprocess, time
-        self.klik("#dashboard-hud-fm-button"); time.sleep(1.5)
-        self.klik_zeker("Quit Game and Exit"); time.sleep(2)
+        self.fm_menu("Quit Game and Exit"); time.sleep(2)
         if "Yes" in self.voorste_laag()[0]:
             self.klik_zeker("Yes")
         t0 = time.time()
@@ -197,8 +223,7 @@ class Mod:
         """Opslaan via het FM-menu (rechtsboven) → 'Save Game'; wacht tot FM klaar is met schrijven.
         (De Ctrl+S-handler direct aanroepen faalt: OnSaveGameInput wil een echt input-event.)"""
         import time
-        self.klik("#dashboard-hud-fm-button"); time.sleep(1.5)
-        if not self.klik("Save Game").get("ok"):
+        if not self.fm_menu("Save Game"):
             return False
         t0, gezien = time.time(), False
         while time.time() - t0 < wacht:
@@ -208,8 +233,14 @@ class Mod:
                 gezien = True
             elif gezien:
                 break
-        if "Save Game" in self.knoppen():          # menu nog open: dichtklikken
+        if FM == "26" and "Save Game" in self.knoppen():          # menu nog open: dichtklikken
             self.klik("#dashboard-hud-fm-button")
+        if not gezien:
+            # FM27 slaat zo snel op dat de vlag 'Saving' tussen twee metingen valt: kijk naar het bestand
+            import pathlib
+            games = pathlib.Path.home() / "Documents" / "Sports Interactive" / VENSTER / "games"
+            gezien = any(time.time() - f.stat().st_mtime < wacht + 5 for f in games.glob("*.fm")
+                         if "backup" not in f.stem)
         return gezien
 
 
@@ -227,7 +258,7 @@ def fm_voor(hwnd=None) -> bool:
     Windows staat focus stelen alleen toe na een toetsaanslag: eerst een losse Alt (doet niets in FM)."""
     import ctypes, time
     u = ctypes.windll.user32
-    hwnd = hwnd or u.FindWindowW(None, "Football Manager 26")
+    hwnd = hwnd or u.FindWindowW(None, VENSTER)
     if not hwnd:
         return False
     if u.GetForegroundWindow() == hwnd:
@@ -270,7 +301,7 @@ def fm_starten(mod: "Mod", save: str, wacht: float = 600) -> bool:
         for x in gw.getAllWindows():
             if x.title.startswith("BepInEx"):
                 x.minimize()
-        w = [x for x in gw.getAllWindows() if x.title == "Football Manager 26"]
+        w = [x for x in gw.getAllWindows() if x.title == VENSTER]
         if w:
             try:
                 w[0].minimize(); time.sleep(0.4); w[0].restore(); time.sleep(0.4); w[0].maximize()
