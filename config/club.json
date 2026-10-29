@@ -1,5 +1,23 @@
 {
- "_uitleg": "Interne clubindexen per FM-versie (u16 op CA+16 in het spelersrecord); per save/database anders. Ijken: namen uit het Squad-scherm opzoeken in de save (FM27_PLAN §11).",
- "26": {"ajax": 761, "jeugd": [4976, 775, 762, 30669], "nederland": 604, "nat_nl": 158},
- "27": {"ajax": 796, "jeugd": [5336, 25956], "nederland": null, "nat_nl": 158}
+ "_uitleg": "Interne clubindexen per FM-versie (u16 op CA+16 in het spelersrecord); per save/database anders. Ijken: namen uit het Squad-scherm opzoeken in de save (FM27_PLAN §11). Nederland (FM27) gevonden via het managernummer in de uitslagenrecords (fm_uitslagen.py).",
+ "26": {
+  "ajax": 761,
+  "jeugd": [
+   4976,
+   775,
+   762,
+   30669
+  ],
+  "nederland": 604,
+  "nat_nl": 158
+ },
+ "27": {
+  "ajax": 796,
+  "jeugd": [
+   5336,
+   25956
+  ],
+  "nederland": 637,
+  "nat_nl": 158
+ }
 }
