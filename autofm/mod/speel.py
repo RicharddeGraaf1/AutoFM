@@ -249,6 +249,13 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
                 time.sleep(0.15)
             # opnieuw kiezen volgens de rotatieregel (een kale Quick Pick zette altijd de beste elf neer)
             keuze = routines.rotatie(mod) if "Quick Pick" in mod.knoppen() else "geen Quick Pick"
+            # FM27: 'Use Suggested Team' bevestigen (anders blijft de geschorste/geblesseerde speler staan → lus, 30 okt)
+            for _ in range(3):
+                vk2, vt2 = mod.voorste_laag()
+                if "Yes" in vk2 and any("suggested team" in x.lower() for x in vt2):
+                    mod.klik_zeker("Yes"); time.sleep(2); keuze = f"{keuze} + voorgestelde elf"
+                else:
+                    break
             ir_pogingen = 0; log(soort="opstelling", datum=d, reden=[t for t in vt if "match" in t][:1], keuze=keuze)
             print("🩹 onbeschikbare speler in de opstelling → Quick Pick")
         elif "Captain to be selected" in vt or ("Confirm Captain" in vk and "Review Captaincy" in vk):
@@ -389,6 +396,9 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             bod_gezien[next(x for x in vt if " offer for " in x.lower())] = d
             r = routines.bod27(mod, vt, vk, str(GAMES / f"{scum['save']}.fm") if scum else None)
             log(soort="transfer", datum=d, inhoud=r)
+            vorige, stil = None, 0
+        elif "Yes" in vk and any(x.startswith("Are you sure you wish to use") and "suggested team" in x for x in vt):
+            mod.klik_zeker("Yes"); log(soort="vangnet", datum=d, wat="voorgestelde elf bevestigd")
             vorige, stil = None, 0
         elif "Yes" in vk and any(x.startswith("Are you sure you want to delegate") for x in vt):
             mod.klik_zeker("Yes"); log(soort="vangnet", datum=d, wat="delegeren bevestigd")
