@@ -203,7 +203,15 @@ class Mod:
                     schaal = w["breed"] / max(e["w"] for e in b)
                 self.klik_xy(int((el["x"] + el["w"] / 2) * schaal), int((el["y"] + 16) * schaal))
                 time.sleep(1.5)
-                return self.klik_muis(item)
+                if self.klik_muis(item):
+                    return True
+                break
+        # terugval (29 okt): in een laag met >2500 elementen (kalender) kapt /boom af; het tandwiel staat altijd
+        # ±125 px rechts van de tekst 'Search' in de bovenbalk
+        w = self._vraag("/waar", t="Search")
+        if w.get("ok") and w["y"] < 80:
+            self.klik_xy(w["x"] + 125, w["y"]); time.sleep(1.5)
+            return self.klik_muis(item)
         return False
 
     def afsluiten(self, wacht: float = 180) -> bool:
