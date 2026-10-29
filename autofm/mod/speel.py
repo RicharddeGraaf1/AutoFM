@@ -385,6 +385,15 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             r = routines.bod27(mod, vt, vk, str(GAMES / f"{scum['save']}.fm") if scum else None)
             log(soort="transfer", datum=d, inhoud=r)
             vorige, stil = None, 0
+        elif "Yes" in vk and any(x.startswith("Are you sure you want to delegate") for x in vt):
+            mod.klik_zeker("Yes"); log(soort="vangnet", datum=d, wat="delegeren bevestigd")
+            vorige, stil = None, 0
+        elif (pers := next((b for b in vk if b.startswith("Delegate to ")), None)
+                      or ("Send Assistant" if "Send Assistant" in vk else None)) and (
+                s.get("knop") == "PressConference" or any("press conference" in x.lower() for x in vt)):
+            # persconferentie (FM27): delegeren aan de assistent, anders Send Assistant — nooit zelf, nooit het model
+            mod.klik_zeker(pers); log(soort="vangnet", datum=d, wat=f"persconferentie: {pers}")
+            vorige, stil = None, 0
         elif (intro := next((b for b in INTRO_UIT if b in vk), None)):
             # FM27 (29 okt): tientallen introductierondleidingen; voor de bot nutteloos en het model verdwaalt erin
             # (TransferRoom-wens, trainingsschema). Altijd overslaan, zonder model en buiten de 30 stappen per dag.
