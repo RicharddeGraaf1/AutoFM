@@ -189,8 +189,10 @@ class Mod:
         if FM == "26":
             self.klik("#dashboard-hud-fm-button"); time.sleep(1.5)
             return bool(self.klik_zeker(item).get("ok"))
-        for laag in range(1, 9):
-            b = self._vraag("/boom", t=f"0:{laag}")
+        lagen = self._vraag("/tekst2")
+        lagen = sorted({(x["orde"], x["boven"]) for x in lagen}) if isinstance(lagen, list) else []
+        for orde, laag in [(0, n) for n in range(1, 9)] + [l for l in lagen if l[0] != 0]:
+            b = self._vraag("/boom", t=f"{orde:g}:{laag}")
             if not isinstance(b, list) or not b:
                 continue
             el = next((e for e in b if e.get("naam") == "FMMenuDropdown"), None)

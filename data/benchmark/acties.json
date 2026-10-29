@@ -1,5 +1,5 @@
 {
- "datum": "2026-07-26",
+ "datum": "2026-08-09",
  "save": "Richard de Graaf - Ajax - Netherlands - Claude",
  "werving_posities": {
   "rechtsback": [
@@ -23,7 +23,7 @@
    "codes": [
     "AMC"
    ],
-   "naam": "Davy Klaassen",
+   "naam": "Oscar Gloukh",
    "ca": 133
   }
  },
@@ -36,18 +36,18 @@
   "Daley Blind (CA 137, tot 2027-06-30)",
   "Yves Bissouma (CA 134, tot 2027-06-30)",
   "Davy Klaassen (CA 133, tot 2027-06-30)",
-  "Steven Berghuis (CA 128, tot 2027-06-30)",
+  "Steven Berghuis (CA 127, tot 2027-06-30)",
   "Owen Wijndal (CA 125, tot 2027-06-30)"
  ],
  "niveau": {
   "per_metriek": {
-   "pogingen_pw": 100,
+   "pogingen_pw": 0,
    "ca_positie_gem": 23,
    "ca_top15": 28,
    "basis11": 0,
    "diepte": 15,
    "ca_top10_ned": 7,
-   "ca_contract": 29,
+   "ca_contract": 28,
    "pa_min_ca": 40,
    "karakter": 53,
    "model_citizens": 12,
@@ -56,12 +56,12 @@
    "overtollig": 9
   },
   "categorieen": {
-   "prestatie": 100,
+   "prestatie": 0,
    "ontwikkeling": 23,
    "toekomst": 24,
    "management": 9
   },
-  "totaal": 37,
+  "totaal": 15,
   "dekking": 70
  },
  "plan": [
@@ -79,7 +79,7 @@
   },
   {
    "id": "basis-AM",
-   "wat": "basis AM: speler kopen die natuurlijk is op AMC met CA ≥ 136 en PA ≥ 175 (nu Davy Klaassen, 133)",
+   "wat": "basis AM: speler kopen die natuurlijk is op AMC met CA ≥ 136 en PA ≥ 175 (nu Oscar Gloukh, 133)",
    "routine": "transfers.kandidaten (versterking uit acties.json)",
    "waarom": "zwakste plekken basis-11"
   },
@@ -97,7 +97,7 @@
   },
   {
    "id": "verlengen",
-   "wat": "Verlengronde: Daley Blind (CA 137, tot 2027-06-30), Yves Bissouma (CA 134, tot 2027-06-30), Davy Klaassen (CA 133, tot 2027-06-30), Steven Berghuis (CA 128, tot 2027-06-30), Owen Wijndal (CA 125, tot 2027-06-30)",
+   "wat": "Verlengronde: Daley Blind (CA 137, tot 2027-06-30), Yves Bissouma (CA 134, tot 2027-06-30), Davy Klaassen (CA 133, tot 2027-06-30), Steven Berghuis (CA 127, tot 2027-06-30), Owen Wijndal (CA 125, tot 2027-06-30)",
    "routine": "contract.verleng_ronde",
    "waarom": "CA × contractjaren"
   },

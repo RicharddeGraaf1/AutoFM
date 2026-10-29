@@ -98,11 +98,25 @@ def ratings(mod: Mod) -> dict[str, float]:
 
 def ratings27(mod: Mod) -> dict[str, float]:
     """FM27 Training › Individual Training: teksten per regel naam, rol (of uitlenende club), positie, rating."""
-    t = [schoon(x) for x in mod.tekst()]
     uit = {}
-    for i, x in enumerate(t):
-        if RATING.match(x) and i >= 3 and t[i - 3] not in ("Player", "Training Rating"):
-            uit.setdefault(t[i - 3], float(x.replace(",", ".")))
+
+    def lees():
+        t = [schoon(x) for x in mod.tekst()]
+        for i, x in enumerate(t):
+            if RATING.match(x) and i >= 3 and t[i - 3] not in ("Player", "Training Rating"):
+                uit.setdefault(t[i - 3], float(x.replace(",", ".")))
+    lees()
+    # de lijst is gevirtualiseerd (±14 regels in beeld): schuifbalk (x≈583) in stappen omlaag slepen
+    try:
+        import pyautogui
+        from autofm.mod.client import fm_voor
+        if fm_voor():
+            y = 300
+            for _ in range(4):
+                pyautogui.moveTo(583, y); pyautogui.mouseDown(); pyautogui.moveTo(583, y + 180, duration=0.3)
+                pyautogui.mouseUp(); y += 180; time.sleep(1); lees()
+    except Exception:
+        pass
     return uit
 
 
