@@ -50,7 +50,9 @@ HOEK = "CORNER BUTTON"          # pseudo-knop: de hoekknop rechtsboven (FM breng
 # van biedingen, bevestigingen, contracten en terughuur gebeurt met vaste regels in speel.py; het model krijgt op
 # zulke schermen alleen niet-afbrekende knoppen, en anders WACHT/hoekknop.
 TRANSFER_CONTEXT = ("Offer made", "Transfer Offer", "Confirm Transfer", "Contract Negotiation", "loan back",
-                    "Loan Offer", "Negotiate Contract", "Finalise Deal", "transfer offer", "Approach To Sign")
+                    "Loan Offer", "Negotiate Contract", "Finalise Deal", "transfer offer", "Approach To Sign",
+                    # FM27-bericht: 'Diriyah make €575K offer for Berghuis' met knoppen View Offer / Accept (30 jul 2026)
+                    " offer for ", "View Offer")
 AFBREKEN = ("cancel", "reject", "withdraw", "walk away", "exit talks", "delay", "decline", "remove", "leave",
             "not interested", "refuse", "end negotiations", "break off")
 
@@ -94,7 +96,8 @@ def kies(scherm: list[str], knoppen: list[str], model: str = "qwen2.5:7b-instruc
         # beloften alleen aan kernspelers/talenten (testrun 8 jan 2027: model beloofde reservekeeper Grim iets)
         opties = [k for k in opties if not k.lower().startswith(("promise", "make promise", "offer promise"))]
     if transferscherm(scherm):
-        opties = [k for k in opties if not any(w in k.lower() for w in AFBREKEN)]
+        # niet afbreken, maar ook niet accepteren: biedingen doet routines.biedingen_afwijzen (verkoopregels Richard)
+        opties = [k for k in opties if not any(w in k.lower() for w in AFBREKEN + ("accept",))]
     if hoeklabel and HOEK not in zonder_effect:
         opties.append(HOEK)
     if not opties:

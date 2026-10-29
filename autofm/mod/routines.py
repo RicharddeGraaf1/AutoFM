@@ -506,6 +506,52 @@ def bod_bedragen(t: list[str]) -> list[float]:
             for d in bod_details(t)]
 
 
+BOD27 = re.compile(r"^(?P<club>.+?) (?:make|makes|submit|submits|have made|has made) (?:an? )?(?P<bedrag>€[\d.,]+[KM]?)?\s*"
+                   r"(?P<soort>loan |transfer )?offer for (?P<naam>.+?)\.?$", re.I)
+
+
+def bod27(mod: Mod, vt: list[str], vk: list[str], save_pad: str | None, log=print) -> str:
+    """FM27-biedingsbericht ('Diriyah make €575K offer for Berghuis', knoppen View Offer / Accept): bod openen,
+    scherm vastleggen (logs/biedscherm.jsonl, om het FM27-scherm verder te ijken) en beslissen met Richards regels:
+    huur zonder koopoptie → accepteren (geen kernspeler); buitenlander (of Nederlander met te weinig PA) met een
+    goed bod (verkoopgrens) → accepteren; anders afwijzen. Nooit accepteren zonder marktwaarde en speler uit de save."""
+    from autofm.mod.transfers import geld
+    kop = next((schoon(x) for x in vt if " offer for " in x.lower()), "")
+    m = BOD27.match(kop)
+    BIEDSCHERM_LOG.parent.mkdir(exist_ok=True)
+    with BIEDSCHERM_LOG.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"fm27": "bericht", "kop": kop, "knoppen": vk, "tekst": vt[:200]}, ensure_ascii=False) + "\n")
+    if "View Offer" in vk:
+        mod.klik_zeker("View Offer"); time.sleep(3)
+    t = [schoon(x) for x in mod.tekst()]
+    vk2, vt2 = mod.voorste_laag()
+    with BIEDSCHERM_LOG.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"fm27": "bod", "kop": kop, "knoppen": vk2, "tekst": t[:400]}, ensure_ascii=False) + "\n")
+    naam = m.group("naam").strip() if m else ""
+    spelers = eigen_spelers(save_pad)
+    sp = spelers.get(naam) or next((s for n, s in spelers.items() if naam and (n.endswith(" " + naam) or n == naam)), None)
+    huur = bool(m and m.group("soort") and "loan" in m.group("soort").lower()) or any(x.startswith("Loan") for x in t[:60])
+    waarde = marktwaarde(t)
+    bedrag = geld(m.group("bedrag")) if m and m.group("bedrag") else None
+    knop_ja = next((k for k in vk2 + vk if k.lower().startswith("accept")), None)
+    knop_nee = next((k for k in vk2 if k.lower().startswith("reject")), None)
+    g = geheugen()
+    if huur and sp and naam not in kern(spelers) and huur_zonder_koop(bod_details(t)) and knop_ja:
+        mod.klik_muis(knop_ja); g.setdefault("verhuren", {})[sp["naam"]] = str(datetime.date.today()); bewaar(g)
+        uit = f"huurbod geaccepteerd ({kop})"
+    elif not huur and sp and waarde and bedrag and (grens := verkoopgrens(sp, waarde, spelers)) and bedrag >= grens and knop_ja:
+        mod.klik_muis(knop_ja); g.setdefault("verkocht", {})[sp["naam"]] = str(datetime.date.today()); bewaar(g)
+        uit = f"verkocht: {kop} (waarde {waarde:.1f}M, grens {grens:.1f}M)"
+    elif knop_nee:
+        mod.klik_muis(knop_nee); uit = f"afgewezen: {kop}"
+    else:
+        uit = f"laten liggen (geen knop/gegevens): {kop}"
+    time.sleep(2)
+    log(f"💶 {uit}")
+    mod.klik("PORTAL"); time.sleep(2)
+    return uit
+
+
 KERN = 18                      # zoveel beste spelers (CA, A-selectie) worden nooit verhuurd
 
 

@@ -8,7 +8,8 @@
  "telegram": false,
  "benchmark": false,
  "routines": [
-  "praise"
+  "praise",
+  "biedingen"
  ],
  "ook_gelijk": true
 }

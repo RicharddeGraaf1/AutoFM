@@ -135,6 +135,7 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
     stappen, stap_datum = 0, None                          # modelstappen sinds de laatste datumwissel
     ir_pogingen, hoek_dagen, selectie_dag, wacht_teller = 0, set(), None, 0
     bied_pogingen = {}                                     # dag → aantal keer biedingen afgehandeld
+    bod_gezien = {}                                        # FM27: biedingsbericht → dag waarop afgehandeld
     koop_dag = None                                        # laatste koopronde
     rotatie_dag = None                                     # wedstrijddag waarvoor de opstelling al is gekozen
     klok, klok_sinds = None, time.time()
@@ -377,6 +378,13 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
                 meld(f"✋ Instant Result lukt niet na 3 pogingen ({d}); voorste venster: {vk[:8]} {vt[:3]}")
                 return
             r = mod.klik(ir); log(soort="instant_result", datum=d, knop=ir, antwoord=r)
+        elif (d and aan("biedingen") and any(" offer for " in x.lower() for x in vt)
+              and ({"View Offer", "Accept"} & set(vk)) and bod_gezien.get(next(x for x in vt if " offer for " in x.lower())) != d):
+            # FM27-biedingsbericht: vaste regels (routines.bod27), nooit het model
+            bod_gezien[next(x for x in vt if " offer for " in x.lower())] = d
+            r = routines.bod27(mod, vt, vk, str(GAMES / f"{scum['save']}.fm") if scum else None)
+            log(soort="transfer", datum=d, inhoud=r)
+            vorige, stil = None, 0
         elif (intro := next((b for b in INTRO_UIT if b in vk), None)):
             # FM27 (29 okt): tientallen introductierondleidingen; voor de bot nutteloos en het model verdwaalt erin
             # (TransferRoom-wens, trainingsschema). Altijd overslaan, zonder model en buiten de 30 stappen per dag.
