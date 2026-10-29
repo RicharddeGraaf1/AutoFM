@@ -1,0 +1,14 @@
+{
+  "// waarom": "logs/ bevat ~1,5 GB screenshots die geen enkele tool hoeft te indexeren. Pylance leest .gitignore niet; zie ook pyrightconfig.json.",
+  "files.watcherExclude": {
+    "**/logs/**": true,
+    "**/.venv/**": true,
+    "**/assets/screens_raw/**": true
+  },
+  "search.exclude": {
+    "**/logs/**": true,
+    "**/.venv/**": true
+  },
+  "python.analysis.indexing": false,
+  "python.analysis.diagnosticMode": "openFilesOnly"
+}

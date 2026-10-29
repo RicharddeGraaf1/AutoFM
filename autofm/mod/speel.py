@@ -1,0 +1,472 @@
+"""Speel door tot een datum via de mod; NeedAction laat een lokaal model beslissen.
+
+    python -m autofm.mod.speel --tot 2025-08-01 --sleutel 02da62d8 [--opslaan] [--model qwen2.5:7b-instruct]
+
+Lus: staat lezen → klaar als de speldatum >= --tot → bij NeedAction (of als de hoekknop niets meer
+doet) kiest het model één knop → anders de hoekknop. Bij "Instant Result" op het scherm wordt die
+altijd gekozen (wedstrijden nooit live). Elke beslissing gaat naar logs/mod_beslissingen.jsonl.
+Stopt (en meldt) bij: model kiest WACHT, of 6 acties zonder zichtbare verandering.
+"""
+import argparse
+import datetime
+import json
+import pathlib
+import re
+import time
+
+from autofm.mod import routines
+from autofm.mod.beslisser import HOEK, kies
+from autofm.mod.contract import in_onderhandeling, onderhandel
+from autofm.mod.client import Mod, speeldatum
+
+LOG = pathlib.Path(__file__).resolve().parents[2] / "logs" / "mod_beslissingen.jsonl"
+
+
+ARCHIEF = [None]          # naam van de carrière (archief.carriere); None = niet archiveren
+
+
+def log(**r):
+    LOG.parent.mkdir(exist_ok=True)
+    regel = {"t": datetime.datetime.now().isoformat(timespec="seconds"), **r}
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(regel, ensure_ascii=False, default=str) + "\n")
+    if ARCHIEF[0]:
+        try:
+            from autofm.mod import archief
+            c = archief.db(ARCHIEF[0])
+            archief.vastleggen(c, json.loads(json.dumps(regel, default=str)))
+            c.close()
+        except Exception as e:                      # het archief mag de lus nooit stoppen
+            print(f"  [!] archief: {e!r}")
+
+
+def hoekknop_label(knoppen: list[str]) -> str:
+    """Label van de hoekknop: de knop direct na de speldatum ('2025-9-6') in de bovenbalk."""
+    for i, k in enumerate(knoppen[:-1]):
+        if re.fullmatch(r"\d{4}-\d{1,2}-\d{1,2}", k):
+            return knoppen[i + 1]
+    return ""
+
+
+_TELEGRAM = []
+
+
+def telegram():
+    """Telegram-melder uit config/settings.yaml + env AUTOFM_TELEGRAM_TOKEN (None als niet ingesteld)."""
+    if not _TELEGRAM:
+        try:
+            import yaml
+            from autofm import notify
+            cfg = yaml.safe_load((pathlib.Path(__file__).resolve().parents[2] / "config" / "settings.yaml")
+                                 .read_text(encoding="utf-8"))
+            _TELEGRAM.append(notify.from_settings(cfg))
+        except Exception:
+            _TELEGRAM.append(None)
+    return _TELEGRAM[0]
+
+
+def telegram_aan() -> bool:
+    """Instelling 'telegram' in config/regie.json (Richard 20 okt: 's nachts geen meldingen op het horloge)."""
+    try:
+        return json.loads((pathlib.Path(__file__).resolve().parents[2] / "config" / "regie.json")
+                          .read_text(encoding="utf-8")).get("telegram", True)
+    except (OSError, ValueError):
+        return True
+
+
+def meld(tekst: str):
+    print(tekst)
+    log(soort="melding", tekst=tekst)
+    t = telegram() if telegram_aan() else None
+    if t:
+        try:
+            t.melden(tekst)
+        except Exception:
+            pass                                # Telegram is optioneel
+
+
+# Nederlandse transferperiodes (maand, dag) t/m (maand, dag); Richard doet transfers zelf
+TRANSFERRAMEN = [((1, 1), (2, 2)), ((7, 1), (9, 1))]
+
+
+def in_transferraam(d: datetime.date) -> bool:
+    return any((a <= (d.month, d.day) <= b) for a, b in TRANSFERRAMEN)
+
+
+GAMES = pathlib.Path(r"C:\Users\RdG2\Documents\Sports Interactive\Football Manager 26\games")
+
+
+def uitslagen_op(save: str, datum: datetime.date, clubs: set) -> list:
+    """Uitslagen van onze clubs op 'datum', uit het savebestand (fm_uitslagen.py)."""
+    import sys
+    sys.path.insert(0, r"D:\FootballManager\tools")
+    import fm_extract as fx, fm_uitslagen as fu
+    db = fx.read_game_db(str(GAMES / f"{save}.fm"))
+    return [r for r in fu.wedstrijden(db) if r["datum"] == datum and r["team"] in clubs]
+
+
+def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float = 1.5, stop_bij: str = "",
+          stop=None, scum=None, transferstop: bool = True):
+    """stop: optioneel threading.Event (telefoonpagina: knop Stop).
+    scum: {"save": naam, "clubs": {761, 604}, "max": 50, "gelijk": False} → vóór elke wedstrijd opslaan
+    + kopie; na de wedstrijddag opslaan en de uitslag uit de save lezen; bij verlies (of gelijk) de
+    kopie terugzetten en opnieuw laden, max. 'max' keer per wedstrijd."""
+    import shutil
+    laatst_d, wacht_uitslag, scum_gedaan, scum_pogingen = None, None, None, {}
+    start_d = None                                    # startdatum: begon de run al ín een transferperiode, dan geen stop
+    vorige, stil = None, 0
+    geschiedenis, zonder_effect, laatste = [], {}, None   # zonder_effect: scherm -> al geprobeerde knoppen
+    stappen, stap_datum = 0, None                          # modelstappen sinds de laatste datumwissel
+    ir_pogingen, hoek_dagen, selectie_dag, wacht_teller = 0, set(), None, 0
+    bied_pogingen = {}                                     # dag → aantal keer biedingen afgehandeld
+    koop_dag = None                                        # laatste koopronde
+    rotatie_dag = None                                     # wedstrijddag waarvoor de opstelling al is gekozen
+    klok, klok_sinds = None, time.time()
+    while not (stop and stop.is_set()):
+        try:
+            s = mod.staat()
+        except Exception:
+            s = {}
+        # FM hangt: de mod beantwoordt /staat nog, maar zijn klok (elke seconde bijgewerkt op FM's hoofdthread)
+        # staat stil. Na 2 minuten: terug naar de regie, die FM herstart en de laatste save laadt.
+        if s.get("klok") != klok:
+            klok, klok_sinds = s.get("klok"), time.time()
+        elif time.time() - klok_sinds > 120:
+            meld(f"🧊 FM reageert niet meer ({laatst_d}); FM wordt herstart en de laatste save geladen.")
+            return "hangt"
+        if not s.get("klaar"):
+            time.sleep(3); continue
+        d = speeldatum(s)
+        if d and laatst_d and abs((d - laatst_d).days) > 40:
+            d = None                  # geen speeldatum maar een datum uit een rapport (bv. 'Contract Expires 2028-6-30')
+        if d:
+            laatst_d = d
+        if scum and wacht_uitslag and d and d > wacht_uitslag:
+            # wedstrijddag voorbij: opslaan en uitslag uit de save lezen
+            mod.opslaan()
+            rs = uitslagen_op(scum["save"], wacht_uitslag, scum["clubs"])
+            slecht = [r for r in rs if r["voor"] < r["tegendoel"]
+                      or (scum.get("gelijk") and r["voor"] == r["tegendoel"])]
+            tekst = ", ".join(f"{r['voor']}-{r['tegendoel']}" for r in rs) or "geen uitslag gevonden"
+            n = scum_pogingen.get(wacht_uitslag, 0)
+            if slecht and n >= scum.get("max", 50):
+                # Richard (22 okt): nooit een nederlaag accepteren; na het vangnet stoppen, niet doorspelen
+                meld(f"✋ {wacht_uitslag}: na {n + 1} pogingen nog steeds verloren ({tekst}); gestopt zonder te accepteren.")
+                shutil.copy(GAMES / f"{scum['save']} - voor wedstrijd.fm", GAMES / f"{scum['save']}.fm")
+                mod.herlaad(scum["save"])
+                return
+            if slecht:
+                scum_pogingen[wacht_uitslag] = n + 1
+                shutil.copy(GAMES / f"{scum['save']} - voor wedstrijd.fm", GAMES / f"{scum['save']}.fm")
+                meld(f"🔁 {wacht_uitslag}: {tekst} → opnieuw (poging {n + 2})")
+                mod.herlaad(scum["save"])
+                vorige, stil, zonder_effect, ir_pogingen, hoek_dagen = None, 0, {}, 0, set()
+                scum_gedaan = None
+                rotatie_dag = None        # 29 okt: opnieuw kiezen (vanaf poging 3 de beste elf, routines.rotatie)
+            else:
+                meld(f"✅ {wacht_uitslag}: {tekst}" + (f" (na {n + 1} pogingen)" if n else ""))
+                info = routines.wedstrijd_info(mod, wacht_uitslag)
+                log(soort="uitslag", datum=wacht_uitslag, pogingen=n + 1,
+                    uitslagen=[(r["team"], r["voor"], r["tegendoel"]) for r in rs],
+                    info=[info if r["team"] == 761 else {} for r in rs])
+            wacht_uitslag = None
+            continue
+        if d and start_d is None:
+            start_d = d
+        if transferstop and d and in_transferraam(d) and not in_transferraam(start_d):
+            # transfers doet Richard: bij het begin van een transferperiode opslaan en stoppen
+            meld(f"🛑 {d}: transferperiode begonnen; transfers doe jij. Ik stop"
+                 + (" en sla op." if opslaan else "."))
+            if opslaan:
+                mod.opslaan()
+            return "transfer"
+        if d and d >= tot:
+            meld(f"🏁 Speeldatum {d} bereikt (doel {tot}).")
+            if opslaan:
+                meld("💾 Opgeslagen." if mod.opslaan() else "⚠️ Opslaan is NIET gelukt.")
+            return "klaar"
+        knoppen = mod.knoppen()
+        if stop_bij and stop_bij in knoppen:              # debug: stilstaan bij een scherm om het te verkennen
+            meld(f"⏸ '{stop_bij}' in beeld ({d}); gestopt voor verkenning.")
+            return
+        beeld = (s.get("knop"), s.get("datum"), tuple(knoppen))
+        stil = stil + 1 if beeld == vorige else 0
+        if laatste:                                   # effect van de vorige modelkeuze vastleggen
+            geschiedenis.append((laatste[1], beeld != laatste[0]))
+            # per scherm elke knop maar één keer: voorkomt heen-en-weer tussen twee tabs
+            zonder_effect.setdefault(laatste[0], set()).add(laatste[1])
+            geschiedenis[:] = geschiedenis[-6:]
+            laatste = None
+        if d and d != stap_datum:                       # schermen zonder datum (gesprekken) wissen niets
+            stap_datum, stappen, zonder_effect, ir_pogingen = d, 0, {}, 0
+        vorige = beeld
+        if stil >= 6:
+            meld(f"✋ Vast op {s.get('knop')} ({d}); niets verandert meer. Knoppen: {knoppen[:12]}")
+            return
+        ir = next((k for k in knoppen if k.lower().startswith("instant result")), None)
+        vk, vt = mod.voorste_laag()
+        if any("Ensure the player is sold" in t for t in vt):
+            routines.beloften_bijwerken(vt)
+        if "Ok" in vk and ("Team Selection" in vt or any("unavailable for this match" in t or "cannot be registered" in t
+                              or "not eligible" in t or "outfield players" in t for t in vt)):
+            # speler in de opstelling die niet mag/kan spelen: melding weg, FM laat Quick Pick kiezen
+            while "Ok" in mod.voorste_laag()[0]:
+                if not mod.klik("Ok").get("ok"):
+                    break
+                time.sleep(0.15)
+            # opnieuw kiezen volgens de rotatieregel (een kale Quick Pick zette altijd de beste elf neer)
+            keuze = routines.rotatie(mod) if "Quick Pick" in mod.knoppen() else "geen Quick Pick"
+            ir_pogingen = 0; log(soort="opstelling", datum=d, reden=[t for t in vt if "match" in t][:1], keuze=keuze)
+            print("🩹 onbeschikbare speler in de opstelling → Quick Pick")
+        elif "Captain to be selected" in vt or ("Confirm Captain" in vk and "Review Captaincy" in vk):
+            # aanvoerder vertrokken: vaste routine (de door FM meest geschikte speler)
+            wie = routines.aanvoerder(mod)
+            log(soort="besluit", datum=d, wat=f"aanvoerder: {wie}")
+            if "Confirm Captain" in mod.knoppen():
+                mod.klik_zeker("Confirm Captain"); time.sleep(2)
+        elif (kop := next((k for k in ("Discuss Plans for Next Season", "Welcome Squad Back for Pre-Season") if k in vk),
+                          None)) or ("Leave Meeting" in vk and "Team Meeting Room" in vt):
+            # teambijeenkomst (einde seizoen / voorseizoen): vaste routine zonder beloften/doelen
+            if kop:
+                mod.klik_zeker(kop); time.sleep(3.5)
+            log(soort="vangnet", datum=d, wat="teambijeenkomst: " + routines.teambijeenkomst(mod))
+        elif any(t in ("Create New Tactic", "Choose a Tactical Style") for t in vt):
+            # tactiekwizard op het opstellingsscherm: niet opslaan (dan blijft de save onspeelbaar), stoppen
+            meld(f"✋ {d}: FM toont de wizard 'Create New Tactic' op het opstellingsscherm — gestopt zonder opslaan.")
+            return
+        elif "Confirmation" in vt and "Offer made" in vt and (bevestig := next((k for k in vk if k.startswith("Confirm") or k == "Accept"), None)):
+            # laatste bevestiging van een transfer/huur (22 okt: het model klikte hier 'Cancel' en liet zo Gallas,
+            # Riquelme, Bejarano en de huurdeals van Lieder/Boldewijn sneuvelen). Vaste regel: inkomend (de speler
+            # komt van een andere club) → bevestigen; uitgaand alleen als het een verhuur is van een speler op de
+            # verhuurlijst of een verkoop met belofte; anders annuleren.
+            i = next((k for k, t in enumerate(vt) if re.match(r"^\d+ year-old", t)), None)
+            wie = vt[i - 1] if i else ""
+            club = vt[i + 1] if i is not None and i + 1 < len(vt) else ""
+            g_ = routines.geheugen()
+            eigen = club in ("Ajax", "AFC Ajax")
+            ok = ((not eigen) or wie in g_.get("verhuren", {}) or wie in g_.get("verkoopbelofte", {})
+                  or wie in g_.get("verkocht", {}))           # verkocht = bod geaccepteerd (buitenlander, goed bod)
+            mod.klik_zeker(bevestig if ok else "Cancel"); time.sleep(2)
+            log(soort="transfer" if not eigen else "verhuur", datum=d, speler=wie,
+                inhoud=("bevestigd" if ok else "geannuleerd") + (" (inkomend)" if not eigen else " (uitgaand)"),
+                reden="vaste regel bevestiging")
+            print(f"✍️ {d} {wie}: {'bevestigd' if ok else 'geannuleerd'} ({'uitgaand' if eigen else 'inkomend'})")
+        elif "Reject Loan Back" in vk and "Accept Loan Back" in vk:
+            # terughuurverzoek van de verkopende club: afwijzen — aanwinsten komen naar Ajax (beste faciliteiten,
+            # rotatie/eigen verhuur bepalen we zelf); 22 okt: het model koos willekeurig accept/reject
+            mod.klik_zeker("Reject Loan Back"); time.sleep(2)
+            log(soort="transfer", datum=d, speler="", inhoud="terughuur afgewezen", reden="vaste regel")
+        elif "Confirm" in vk and any("leave this match to your staff" in t for t in vt):
+            mod.klik_zeker("Confirm"); log(soort="instant_result", datum=d, knop="Confirm")     # IR-keten stap 2
+        elif "Yes" in vk and (any("simulate match" in t.lower() for t in vt)
+                              or (vt[:1] == ["Team Selection"] and set(vk) <= {"Yes", "No"})):
+            # 'Proceed with simulate match?' — soms is de vraagtekst niet leesbaar, alleen de titel
+            mod.klik_zeker("Yes"); log(soort="instant_result", datum=d, knop="Yes")             # IR-keten stap 3
+            print(f"⚽ wedstrijd gesimuleerd"); ir_pogingen = 0
+            if scum:
+                wacht_uitslag = laatst_d
+        elif "Confirm" in vk and any("collective win bonuses" in t for t in vt):
+            # teambonussen per competitie: overal 'Normal' (redelijk voor de selectie, budget in balans)
+            for k in [k for k in vk if k.startswith("Normal (")]:
+                mod.klik(k); time.sleep(0.6)
+            mod.klik_zeker("Confirm"); log(soort="vangnet", datum=d, wat="teambonussen: Normal + Confirm")
+            print(f"💰 {d} teambonussen op Normal gezet")
+        elif "Finalise Promises" in vk and any("before entering into proper contract talks" in t for t in vt):
+            routines.beloften_afronden(mod); log(soort="vangnet", datum=d, wat="voorlopige afspraken afgerond")
+        elif "Negotiate Contract" in vk:
+            mod.klik_zeker("Negotiate Contract"); log(soort="vangnet", datum=d, wat="contractgesprek gestart")
+        elif "Enter Contract Negotiations" in vk and any(k.startswith("Hand Over to") for k in vk):
+            # 28 okt: het model gaf de contractgesprekken van Vieira/Sagnol aan de assistent ('Hand Over to …'),
+            # dan gelden onze regels (5 jaar, min-fee-clausules weg) niet: zelf onderhandelen
+            mod.klik_zeker("Enter Contract Negotiations"); log(soort="vangnet", datum=d, wat="contractgesprek zelf gestart")
+        elif (d and scum and in_transferraam(d) and s.get("knop") in ("CanContinue", "Messages")
+              and (koop_dag is None or (d - koop_dag).days >= 7)):
+            # koopronde (transfers.py): doelwitten uit de save, max. 2 biedingen per transferperiode
+            koop_dag = d
+            from autofm.mod import transfers
+            for naam, r, sp in transfers.ronde(mod, str(GAMES / f"{scum['save']}.fm"), d):
+                log(soort="transfer", datum=d, speler=naam, inhoud=r,
+                    reden=f"Nederlands talent: {sp['leeftijd']} jr, PA {sp['pa']}"
+                          f"{', ' + sp['persoonlijkheid_afgeleid'] if sp.get('persoonlijkheid_afgeleid') else ''}")
+            vorige, stil = None, 0
+        elif (s.get("knop") == "NeedAction" and d and bied_pogingen.get(d, 0) < 2
+              and ("View All Offers" in vk or "Review Transfer Offer" in hoekknop_label(knoppen))):
+            # binnenkomende transfer-/huurbiedingen: v1 alles afwijzen (routines.biedingen_afwijzen); max 2× per
+            # dag (8 jan 2027: de eerste ronde viel te vroeg, daarna bleef FM op 'Review Transfer Offer' staan)
+            bied_pogingen[d] = bied_pogingen.get(d, 0) + 1
+            for naam in routines.biedingen_afwijzen(mod, save_pad=str(GAMES / f"{scum['save']}.fm") if scum else None):
+                extra = naam.split(" (", 1)[1].rstrip(")") if " (" in naam else ""
+                log(soort="transfer", datum=d, speler=naam.split(" (")[0],
+                    inhoud=extra or "bod afgewezen",
+                    reden=("huur zonder koopoptie: minuten maken (Richard 28 okt)" if "verhuurd" in extra
+                           else "verkopen voor een goed bod (Richard 27-28 okt)" if ("buitenlander" in extra
+                                                                                     or "lage PA" in extra
+                                                                                     or "verkoopbaar" in extra)
+                           else "verkooplijst/verkoopbelofte" if extra else "kernspeler of Nederlander: niet verkopen"))
+            vorige, stil = None, 0
+        elif (deleg := next((k for k in vk if k.startswith("Delegate") and "Press Conference" in k), None)):
+            # persconferenties blijvend aan de assistent (testrun 24 jan 2027: 'Send …' deed soms niets)
+            mod.klik_zeker(deleg); log(soort="vangnet", datum=d, wat=f"gedelegeerd: {deleg}")
+        elif "Training Sessions" in vt and "Cancel" in vk:
+            # sessiekiezer van het trainingsschema staat open (niet door ons bedoeld): dicht, niets wijzigen
+            mod.klik_zeker("Cancel"); log(soort="vangnet", datum=d, wat="trainingssessie-kiezer gesloten")
+        elif d and (scout := routines.scout_naam(vt)) and routines.geheugen()["gescout"].get(scout) != d.isoformat():
+            # Scouting Finished: dezelfde speler opnieuw scouten (houdt zijn interesse in onze club warm)
+            uitkomst = routines.opnieuw_scouten(mod, scout, d)
+            log(soort="scouting", datum=d, speler=scout, uitkomst=uitkomst)
+        elif "Ask Assistant to Pick" in knoppen and selectie_dag != d:
+            # selectie/registratie (bv. interlandselectie): de assistent kiest, dan indienen en bevestigen
+            selectie_dag = d
+            mod.klik_zeker("Ask Assistant to Pick"); time.sleep(1.5)
+            routines.onbeschikbaren_eruit(mod)            # geblesseerde/geschorste speler houdt Confirm anders grijs
+            mod.klik_zeker("Confirm"); time.sleep(1.5)
+            if "Confirm" in mod.voorste_laag()[0]:
+                mod.klik_zeker("Confirm")
+            print(f"📋 {d} selectie door de assistent gekozen en ingediend"); log(soort="selectie", datum=d)
+        elif ("Suggest Terms" in knoppen or "Finalise Deal" in knoppen) and in_onderhandeling(mod):
+            wie = next((t[1:-1] for t in vt if t.startswith("(") and t.endswith(")") and len(t) > 4), "")
+            from autofm.mod import transfers as tr_
+            tg = tr_.geheugen()
+            # eigen aankoop (bod of werving: jonge spelers met hoge PA) → 5 jaar (Richard 27 okt)
+            eigen = wie and (wie in tg.get("biedingen", {}) or wie in tg.get("werving", {}))
+            uitkomst = onderhandel(mod, log=print, min_jaren=5 if eigen else None)   # vaste routine i.p.v. het model
+            print(f"📝 {d} contract {wie}: {uitkomst}"); log(soort="contract", datum=d, speler=wie, uitkomst=uitkomst)
+        elif ir and rotatie_dag != laatst_d and "Quick Pick" in knoppen:
+            # vóór de wedstrijd: opstelling roteren (routines.rotatie), daarna pas opslaan + Instant Result
+            rotatie_dag = laatst_d
+            log(soort="rotatie", datum=laatst_d, keuze=routines.rotatie(mod, poging=scum_pogingen.get(laatst_d, 0)))
+        elif ir:
+            # één klik opent het bevestigingsvenster (geen herhaalklikken: die stapelen vensters)
+            if scum and scum_gedaan != laatst_d:
+                # vóór de wedstrijd: opslaan + kopie (de kopie is het herlaadpunt bij verlies)
+                if mod.opslaan():
+                    shutil.copy(GAMES / f"{scum['save']}.fm", GAMES / f"{scum['save']} - voor wedstrijd.fm")
+                    print(f"💾 {laatst_d} opgeslagen vóór de wedstrijd")
+                scum_gedaan = laatst_d
+                continue
+            ir_pogingen += 1
+            if ir_pogingen > 3:
+                meld(f"✋ Instant Result lukt niet na 3 pogingen ({d}); voorste venster: {vk[:8]} {vt[:3]}")
+                return
+            r = mod.klik(ir); log(soort="instant_result", datum=d, knop=ir, antwoord=r)
+        elif s.get("knop") == "NeedAction" and d and d not in hoek_dagen:
+            # eerst FM zelf laten wijzen: de hoekknop brengt je naar het item dat een antwoord vraagt
+            print(f"➡️  {d} NeedAction: hoekknop '{hoekknop_label(knoppen)}'")
+            mod.hoekknop()
+            hoek_dagen.add(d)                            # één keer per dag; niet midden in een gesprek
+            time.sleep(2)                                # FM wisselt van scherm; daarna pas kijken
+            laatste = (beeld, HOEK)
+        elif s.get("knop") == "NeedAction" or stil >= 2:
+            stappen += 1
+            if stappen > 30:
+                meld(f"✋ 30 modelstappen op {d} zonder dat de dag verder gaat; ik stop. Laatste knoppen: {knoppen[:12]}")
+                return
+            if stil >= 2 and "Confirm" in vk and "Confirm" not in zonder_effect.get(beeld, set()) \
+                    and len(zonder_effect.get(beeld, set())) >= 2:
+                # formulier (opties + Confirm) waar het model alleen opties blijft kiezen: bevestigen
+                mod.klik_zeker("Confirm"); laatste = (beeld, "Confirm")
+                log(soort="vangnet", datum=d, wat="formulier bevestigd", opties=sorted(zonder_effect.get(beeld, set())))
+                time.sleep(pauze); continue
+            # alleen het voorste venster aan het model (vk, vt hierboven gelezen)
+            scherm = [f"(corner button: {s.get('knop')})"] + vt
+            hoeklabel = hoekknop_label(knoppen)
+            keuze = kies(scherm, vk or knoppen, model=model, hoeklabel=hoeklabel,
+                         zonder_effect=zonder_effect.get(beeld, set()), geschiedenis=geschiedenis)
+            log(soort="llm", datum=d, staat=s.get("knop"), keuze=keuze, scherm=scherm[:80])
+            if keuze["knop"] == "WACHT" and HOEK not in zonder_effect.get(beeld, set()):
+                keuze = {**keuze, "knop": HOEK, "reden": "model wist het niet; hoekknop laat FM de weg wijzen"}
+            if keuze["knop"] == "WACHT":
+                wacht_teller += 1
+                if wacht_teller < 3:                     # scherm was misschien nog niet gewisseld: opnieuw kijken
+                    zonder_effect.pop(beeld, None)
+                    time.sleep(2.5)
+                    continue
+                meld(f"✋ Model wacht ({d}): {keuze.get('reden')}. Keuzes: {keuze['opties'][:10]}")
+                return
+            wacht_teller = 0
+            print(f"🤖 {d} {s.get('knop')}: '{keuze['knop']}' — {keuze.get('reden')}")
+            mod.hoekknop() if keuze["knop"] == HOEK else mod.klik_zeker(keuze["knop"])
+            laatste = (beeld, keuze["knop"])
+        elif (d and scum and s.get("knop") in ("CanContinue", "Messages")
+              and routines.youth_intake_nodig(mod, d, vt + knoppen)):
+            # jeugdlichting: eerst opslaan (dan staan de kandidaten met PA in de save), dan de regel toepassen
+            mod.opslaan()
+            uit = routines.youth_intake(mod, str(GAMES / f"{scum['save']}.fm"), d)
+            for naam, r in uit:
+                log(soort="jeugd", datum=d, speler=naam, inhoud=r)
+            meld(f"🌱 {d} youth intake: {sum('aangeboden' in r or 'aanbod staat' in r for _, r in uit)} contracten, "
+                 f"{sum('ingetrokken' in r for _, r in uit)} ingetrokken")
+            vorige, stil = None, 0
+        elif d and scum and s.get("knop") in ("CanContinue", "Messages") and routines.maandelijks("verleng", d):
+            # verlengronde: hoge CA/PA met < 3 seizoenen contract (eerst de zaakwaarnemer, vanaf 30 jaar max 3 jaar)
+            from autofm.mod.contract import verleng_ronde
+            for naam, r, sp in verleng_ronde(mod, str(GAMES / f"{scum['save']}.fm"), d):
+                log(soort="verlenging" if r.startswith("akkoord") else "verlenging_poging", datum=d, speler=naam, inhoud=r,
+                    reden=f"CA {sp['ca']} / PA {sp['pa']}, contract tot {sp['contract_tot']}")
+            vorige, stil = None, 0
+        elif d and scum and s.get("knop") in ("CanContinue", "Messages") and routines.maandelijks("werf", d, halve=in_transferraam(d)):
+            # wervingsronde: hoge PA + goede persoonlijkheid, NL-voorkeur, clubloze spelers; eerst de zaakwaarnemer
+            from autofm.mod import transfers
+            meting = routines.selectie_meting(str(GAMES / f"{scum['save']}.fm"), d)
+            log(soort="meting", datum=d, speler="Ajax eerste team",
+                inhoud=f"gem. CA {meting.get('ca')} / PA {meting.get('pa')} (basis-11 CA {meting.get('ca_basis')}, {meting.get('spelers')} spelers)")
+            for naam, r, sp in transfers.werf_ronde(mod, str(GAMES / f"{scum['save']}.fm"), d,
+                                                    max_succes=4 if in_transferraam(d) else 2):
+                echt = r.startswith(("contract aangeboden", "bod uitgebracht"))
+                log(soort="transfer" if echt else "werving", datum=d, speler=naam, inhoud=r,
+                    reden=f"{sp['leeftijd']} jr, PA {sp['pa']}, Professionalism {sp['verborgen']['Professionalism']}"
+                          f"{', ' + sp['persoonlijkheid_afgeleid'] if sp.get('persoonlijkheid_afgeleid') else ''}")
+            vorige, stil = None, 0
+        elif d and scum and s.get("knop") in ("CanContinue", "Messages") and routines.maandelijks("staf", d):
+            # stafronde (benchmark-actie): coachvacatures vullen voor de zwakste trainingscategorieën, dan
+            # de assistent de coaches laten verdelen
+            from autofm.mod import staf
+            for naam, r in staf.staf_ronde(mod, d, save_pad=str(GAMES / f"{scum['save']}.fm")):
+                log(soort="staf" if r.startswith("aanbod") else "staf_poging", datum=d, speler=naam, inhoud=r)
+            vorige, stil = None, 0
+        elif d and s.get("knop") in ("CanContinue", "Messages") and routines.geheugen().get("verhuur_gepland"):
+            # huurbeloften nakomen: speler op 'Available for loan' (biedingen worden dan geaccepteerd)
+            g_ = routines.geheugen()
+            for naam in list(g_.get("verhuur_gepland", {})):
+                ok = routines.verhuur_aanbieden(mod, naam)
+                g_ = routines.geheugen(); g_["verhuur_gepland"].pop(naam, None); routines.bewaar(g_)
+                log(soort="verhuur", datum=d, speler=naam, inhoud="beschikbaar voor verhuur" if ok else "niet gelukt",
+                    reden="belofte: suitable loan move")
+            vorige, stil = None, 0
+        elif d and s.get("knop") in ("CanContinue", "Messages") and routines.verkoop_nodig(d):
+            # verkooplijst opvolgen: zaakwaarnemer naar marktinteresse, geïnteresseerde club uitnodigen
+            from autofm.mod import transfers
+            for naam, r in transfers.verkoop_ronde(mod, d):
+                log(soort="verkoop", datum=d, speler=naam, inhoud=r, reden="verkooplijst: actief aanbieden")
+            vorige, stil = None, 0
+        elif d and s.get("knop") in ("CanContinue", "Messages") and routines.praise_nodig(d):
+            # eens per maand, op een rustig moment: spelers met trainingsrating > 8.0 prijzen
+            geprezen = routines.praise(mod, d)
+            log(soort="praise", datum=d, spelers=geprezen)
+            print(f"🏋️ {d} praise: {', '.join(geprezen) or 'niemand aan de beurt'}")
+            vorige, stil = None, 0
+        else:
+            mod.hoekknop()
+        time.sleep(pauze)
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("--tot", required=True, help="speeldatum JJJJ-MM-DD waarop gestopt wordt")
+    a.add_argument("--sleutel", required=True)
+    a.add_argument("--adres", default="http://127.0.0.1:8765")
+    a.add_argument("--model", default="qwen2.5:7b-instruct")
+    a.add_argument("--opslaan", action="store_true", help="opslaan zodra de datum bereikt is")
+    a.add_argument("--stop-bij", default="", help="debug: stop zodra deze knop in beeld is")
+    a.add_argument("--save", default="", help="naam van de save: zet 'opnieuw bij verlies' aan")
+    a.add_argument("--clubs", default="761,604", help="clubindexen van onze teams (Ajax 761, Nederland 604)")
+    a.add_argument("--ook-gelijk", action="store_true", help="ook bij gelijkspel opnieuw")
+    x = a.parse_args()
+    scum = ({"save": x.save, "clubs": {int(c) for c in x.clubs.split(",")}, "max": 50, "gelijk": x.ook_gelijk}
+            if x.save else None)
+    speel(Mod(x.sleutel, x.adres), datetime.date.fromisoformat(x.tot), x.model, x.opslaan, stop_bij=x.stop_bij,
+          scum=scum)
+
+
+if __name__ == "__main__":
+    main()

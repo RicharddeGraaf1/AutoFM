@@ -113,6 +113,47 @@ $env:AUTOFM_TELEGRAM_TOKEN = [Environment]::GetEnvironmentVariable('AUTOFM_TELEG
   het vast (output + screenshot uit logs/screens/szn_*) en meld dat het naar
   de bouw-sessie (Fable) moet. Kleine keyword-/anker-fixes mogen wel.
 - De lus stopt zichzelf 3 dagen vóór het transferraam (Telegram-melding).
+- **Venstergrootte: gedeeltelijk opgevangen (2026-08-22, bijgesteld 24/8 —
+  zie het punt hierboven)**: FM schaalt
+  zijn hele UI mee met de venstergrootte, en alle targets zijn op
+  1936×1048 gemaakt. Bij een venster van 1936×1096 zakten confirm/
+  quick_pick/instant_result onder de drempel — dát was de wortel van de
+  "onderling duel"-meldingen bij gewone wedstrijden, van de niet-startende
+  Instant Result én van misclassificaties als `tactics`. Elk frame wordt nu
+  naar 1048 genormaliseerd. Dat lost de géometrie op, maar niet de
+  letterrasterisatie — vandaar de aanscherping hierboven.
+- **Venstergrootte is een corréctheidsvereiste (aangescherpt 24/8)**: FM
+  schaalt zijn UI met de vensterhóógte. De lus normaliseert elk frame terug
+  naar 1048 px, en dat herstelt de géometrie exact — maar niet de
+  letterrasterisatie: lettergroottes springen in hele punten, dus tekst komt
+  ~4% te klein of te groot uit. Kleine, tekstrijke targets vallen daardoor
+  door hun drempel (24/8: `sim_ja` 0.675 bij drempel 0.80 — er stond gewoon
+  een scherpte-dialoog open, maar de bot herkende de knop niet en meldde
+  "Instant Result komt niet op gang"). Grote targets als `instant_result`
+  overleven het (0.90). **Houd het venster dus op 1936x1048.** Zie je toch
+  zo'n melding: het screenshot bij de melding is nu dat van de dialoog zelf
+  en de console logt de beste score — crop daar een `<label>__2.png` uit
+  (`autofm distill` of met de hand), dat is precies waar het
+  varianten-mechanisme voor is.
+
+- **Uitslag-detectie schermonafhankelijk (vanaf 2026-08-22)**: na een
+  zelf gestarte wedstrijd zoekt de bot de uitslag op élk scherm (dus ook
+  op `breaking_news`, waar de Valencia 1-0 Ajax-uitslag stond en de scum
+  daarom oversloeg). Vindt de gewone OCR niets, dan volgt een tegel-scan
+  — die is traag (~8s), dus hooguit 1×/4s en maximaal 12 schermen per
+  wedstrijd. Daarna komt er een 🧐-melding "uitslag op geen enkel scherm
+  gevonden"; dan zelf even kijken of het resultaat oké is.
+- **Mislukt herladen = de bot wacht (vanaf 2026-08-22)**: lukt de
+  automatische herlaad niet, dan raakt de lus niets meer aan en meldt
+  ✋ "zet de pre-match save even zelf terug". Zodra de in-game datum
+  terugspringt gaat hij vanzelf verder (↩️); doe je niets, dan pakt hij na
+  15 minuten de draad weer op (⌛). In de eindsamenvatting staat per
+  wedstrijd `savescum: nee / ja / geprobeerd, MISLUKT` — dus je ziet nu of
+  het herladen ook écht gelukt is.
+- **Herlaad controleert de save (vanaf 2026-08-22)**: vóór de Load-klik
+  vergelijkt de bot de "Game Date" van de geselecteerde save met de dag
+  van de pre-match save. Klopt dat niet → 🛑 hij laadt niets en jij kiest
+  zelf. In de log zie je anders `✔ save geverifieerd (Game Date ...)`.
 - **Modaal-vangnet + dode-klik-detectie (vanaf 2026-07-27)**: een
   openstaande modal (Processing-popup, FM Menu) wordt nu op élk scherm
   herkend en via het ×-kruisje gesloten. Daarnaast verifieert elke
@@ -144,6 +185,36 @@ $env:AUTOFM_TELEGRAM_TOKEN = [Environment]::GetEnvironmentVariable('AUTOFM_TELEG
   clubs — een herlaad zet óók de wedstrijd van de andere club terug
   (geaccepteerd door Richard). Strandt een stap → 📉-melding + screenshot;
   dan pas handmatig ingrijpen.
+
+- **Elke run schrijft nu een beslis-trace (vanaf 2026-08-23)**: naast de
+  screenshots komt er per run één `logs/trace/r<datum_tijd>/trace.jsonl`
+  met per tick de classificatie, welke vangnet-check vuurde, de gekozen
+  tak + reden, **alle zoekscores inclusief missers**, de kliks (genormaliseerd
+  én echt schermpunt), of het scherm reageerde en de tellerstanden. Bij een
+  melding, flowstap, dode klik of schermwissel staat het frame er als JPEG
+  bij. Uitzetten kan met `trace: {aan: false}` in settings.yaml, maar laat
+  het aan staan — dit is het bewijsmateriaal voor de handoff.
+- **Na de run: maak de replay** en kijk 'm door voordat je rapporteert:
+
+  ```powershell
+  & .\.venv\Scripts\python.exe -m autofm replay logs\trace\r<datum_tijd>
+  ```
+
+  Dat schrijft `replay.html` in diezelfde map: alle ticks doorbladerbaar
+  (pijltjes of `j`/`k`, `n` = volgende tick met beeld), per tick het frame
+  met kaders om elk gezocht target (groen = boven de drempel, róód = eronder,
+  met score) en een kruis op het klikpunt. Ging er iets mis, verwijs in de
+  handoff naar het **ticknummer** — daarmee kan de bouwsessie exact
+  reconstrueren wat de bot zag en waarom hij koos wat hij koos.
+- **Één los screenshot uitleggen** kan met:
+
+  ```powershell
+  & .\.venv\Scripts\python.exe -m autofm wat logs\screens\<bestand>.png
+  ```
+
+  Console toont tak, reden, klikdoel en alle zoekscores; de overlay-PNG komt
+  in `logs/uitleg/`. Handig als je je afvraagt "waarom klikte hij dáár?"
+  zonder de hele run terug te kijken.
 
 ## Wat je NIET doet in een meespeelsessie
 

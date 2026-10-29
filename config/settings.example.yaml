@@ -40,3 +40,14 @@ notify:
   telegram:
     chat_id: ""                 # achterhalen met: autofm notify-setup
   vraag_timeout_s: 900          # keuze-vraag zonder antwoord na 15 min → veilige default
+
+# ── Beslis-tracer (docs/TRACER_PLAN.md) ───────────────────────────────────
+# Legt per verwerkte tick vast wát de lus besloot en waaróm: classificatie,
+# pre-checks, gekozen tak, zoekscores (ook missers), kliks en of het scherm
+# reageerde. Schrijft naar logs/trace/<runid>/ (naast logs/screens).
+# Kosten: ~3 ms per tick + ~190 KB per bewaard frame.
+trace:
+  aan: true            # false = volledig uit (geen map, geen overhead)
+  max_frames: 250      # bovengrens bewaarde frames per run (~45 MB);
+                       # frames bij een MELDING tellen hier niet in mee
+  jpeg_kwaliteit: 65   # 1-100; lager = kleiner en korreliger

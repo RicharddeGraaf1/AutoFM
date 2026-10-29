@@ -15,6 +15,9 @@ assets/screens_raw/
 *.fmf
 
 # IDE / OS
-.vscode/
+# .vscode blijft lokaal, behalve settings.json: die houdt VS Code's watcher
+# en Pylance weg bij logs/ (1 GB screenshots) en hoort dus gedeeld te worden.
+.vscode/*
+!.vscode/settings.json
 .idea/
 Thumbs.db

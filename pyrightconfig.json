@@ -1,0 +1,15 @@
+{
+  "include": ["autofm"],
+  "exclude": [
+    "**/__pycache__",
+    "**/.*",
+    ".venv",
+    "logs",
+    "assets",
+    "docs"
+  ],
+  "ignore": ["logs", "assets"],
+  "venvPath": ".",
+  "venv": ".venv",
+  "typeCheckingMode": "basic"
+}

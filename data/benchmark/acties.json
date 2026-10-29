@@ -1,0 +1,167 @@
+{
+ "datum": "2027-08-29",
+ "save": "Autonoom transfer v2",
+ "werving_posities": {
+  "rechtsback": [
+   "DR",
+   "WBR"
+  ],
+  "centrale verdediger": [
+   "DC"
+  ]
+ },
+ "versterking": {
+  "LB": {
+   "codes": [
+    "DL",
+    "WBL"
+   ],
+   "naam": "Winston Bogarde",
+   "ca": 144
+  },
+  "LV": {
+   "codes": [
+    "AML",
+    "ML"
+   ],
+   "naam": "Phillip Cocu",
+   "ca": 152
+  }
+ },
+ "band_laag": [
+  "Jaap Stam",
+  "Juninho Paulista"
+ ],
+ "ongelukkig": [
+  "Jimmy Floyd Hasselbaink"
+ ],
+ "staf_zoek": {
+  "Glk": "GK",
+  "SPC": "Set",
+  "Def Tact": "TCo",
+  "Def Tech": "Def",
+  "Att Tact": "TCo",
+  "Att Tech": "Att",
+  "Poss Tact": "TCo",
+  "Poss Tech": "Pos",
+  "Fit": "Fit"
+ },
+ "staf_verlengen": [
+  "Jordi Talsma (Coach, tot 2028-6-30)"
+ ],
+ "kort_contract": [
+  "Clyde Wijnhard (CA 138, tot 2028-06-30)"
+ ],
+ "niveau": {
+  "per_metriek": {
+   "pogingen_pw": 19,
+   "ca_positie_gem": 80,
+   "ca_top15": 74,
+   "basis11": 49,
+   "diepte": 47,
+   "ca_top10_ned": 80,
+   "ca_contract": 66,
+   "pa_min_ca": 51,
+   "karakter": 69,
+   "model_citizens": 38,
+   "staf_ca": 52,
+   "staf_ca_contract": 50,
+   "pa_top30": 76,
+   "pa_groei": 94,
+   "pa_groei_ned": 38,
+   "pa_top20_ned": 77,
+   "meerwaarde": 47,
+   "aanwinsten": 100,
+   "overtollig": 26,
+   "plan_gehaald": 0,
+   "zeer_close": 77,
+   "ongelukkig": 83,
+   "transferruimte": 24,
+   "salarisruimte": 100,
+   "stafbezetting": 13,
+   "training_5ster": 0,
+   "training_sterren": 61,
+   "faciliteiten": 90,
+   "stadion": 27
+  },
+  "categorieen": {
+   "prestatie": 19,
+   "ontwikkeling": 60,
+   "toekomst": 71,
+   "management": 43,
+   "tevredenheid": 80,
+   "financiën": 62,
+   "club": 38
+  },
+  "totaal": 54,
+  "dekking": 100
+ },
+ "plan": [
+  {
+   "id": "werving",
+   "wat": "Wervingsronde elke maand (2 kandidaten via de zaakwaarnemer) + koopronde in de transferperiode; doel: aanwinsten met CA ≥ 146 of PA ≥ 174",
+   "routine": "transfers.werf_ronde / transfers.ronde",
+   "waarom": "selectie moet sterker worden dan natuurlijke groei"
+  },
+  {
+   "id": "basis-LB",
+   "wat": "basis LB: speler kopen die natuurlijk is op DL/WBL met CA ≥ 147 en PA ≥ 175 (nu Winston Bogarde, 144)",
+   "routine": "transfers.kandidaten (versterking uit acties.json)",
+   "waarom": "zwakste plekken basis-11"
+  },
+  {
+   "id": "basis-LV",
+   "wat": "basis LV: speler kopen die natuurlijk is op AML/ML met CA ≥ 155 en PA ≥ 175 (nu Phillip Cocu, 152)",
+   "routine": "transfers.kandidaten (versterking uit acties.json)",
+   "waarom": "zwakste plekken basis-11"
+  },
+  {
+   "id": "talent",
+   "wat": "Talenten ≤ 21 jaar met PA ≥ 174 halen of houden; youth intake: PA > 110 en Model Citizens tekenen",
+   "routine": "transfers.kandidaten / routines.youth_intake",
+   "waarom": "PA van de selectie staat stil"
+  },
+  {
+   "id": "karakter",
+   "wat": "Werving: Model Citizens en Professionalism ≥ 15 zwaarder wegen; HoYD met hoge Professionalism",
+   "routine": "transfers.kandidaten",
+   "waarom": "persoonlijkheid van de selectie"
+  },
+  {
+   "id": "verlengen",
+   "wat": "Verlengronde: Clyde Wijnhard (CA 138, tot 2028-06-30)",
+   "routine": "contract.verleng_ronde",
+   "waarom": "CA × contractjaren"
+  },
+  {
+   "id": "opschonen",
+   "wat": "Selectie opschonen: overtollige spelers (buiten beste 30 CA én PA, ≥ 18 jr) verkopen, verhuren of laten gaan",
+   "routine": "nog handmatig/fase B",
+   "waarom": "selectiebalans"
+  },
+  {
+   "id": "staf",
+   "wat": "Stafronde: coaches 'Very Good'+ in Att, Def, Fit, GK, Pos, Set, TCo; daarna de assistent laten verdelen",
+   "routine": "staf.staf_ronde",
+   "waarom": "trainingssterren en stafkwaliteit"
+  },
+  {
+   "id": "band",
+   "wat": "Praise vanaf trainingsrating 7,0 voor: Jaap Stam, Juninho Paulista",
+   "routine": "routines.praise",
+   "waarom": "band met de manager"
+  },
+  {
+   "id": "ongelukkig",
+   "wat": "Ongelukkige spelers: Jimmy Floyd Hasselbaink → reden lezen; speeltijd → rotatie of verhuur; anders verkopen",
+   "routine": "nog handmatig/fase B",
+   "waarom": "ongelukkige spelers"
+  },
+  {
+   "id": "rotatie",
+   "wat": "Rotatie zoals nu; topduels en interlands beste elf",
+   "routine": "routines.rotatie",
+   "waarom": "prestatie vasthouden"
+  }
+ ]
+}

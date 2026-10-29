@@ -1,0 +1,164 @@
+{
+ "Mark van Bommel": {
+  "leeftijd": 18,
+  "land": "NED",
+  "club": "Fortuna Sittard",
+  "positie": "DM, M (C)",
+  "interesse": "Extremely Uninterested",
+  "waarde": "€230K - €6,2M",
+  "advies": "C+"
+ },
+ "Dejan Stanković": {
+  "leeftijd": 17,
+  "land": "SRB",
+  "club": "Crvena zvezda",
+  "positie": "DM, M/AM (C)",
+  "interesse": "Extremely Uninterested",
+  "waarde": "€425K - €4,4M",
+  "advies": "C"
+ },
+ "Enzo Ruiz": {
+  "leeftijd": 16,
+  "land": "ARG",
+  "club": "Vélez",
+  "positie": "M (C)",
+  "interesse": "None",
+  "waarde": "Unknown",
+  "advies": "E"
+ },
+ "Juan Román Riquelme": {
+  "leeftijd": 17,
+  "land": "ARG",
+  "club": "Argentinos Jrs.",
+  "positie": "DM, M (C), AM (RLC)",
+  "interesse": "None",
+  "waarde": "Unknown",
+  "advies": "D"
+ },
+ "Mamadu Candé": {
+  "leeftijd": 16,
+  "land": "POR",
+  "club": "FC Porto",
+  "positie": "D (C)",
+  "interesse": "None",
+  "waarde": "€31M - €38M",
+  "advies": "D"
+ },
+ "Gianluigi Buffon": {
+  "leeftijd": 17,
+  "land": "ITA",
+  "club": "Parma",
+  "positie": "GK",
+  "interesse": "Extremely Uninterested",
+  "waarde": "€8,6M - €10,5M",
+  "advies": "A-"
+ },
+ "José Luis Rocha": {
+  "leeftijd": 16,
+  "land": "MEX",
+  "club": "Club América",
+  "positie": "GK",
+  "interesse": "None",
+  "waarde": "€5,6M - €9,6M",
+  "advies": "C-"
+ },
+ "Avi Chekol": {
+  "leeftijd": 16,
+  "land": "ENG",
+  "club": "Newcastle",
+  "positie": "ST (C)",
+  "interesse": "Extremely Uninterested",
+  "waarde": "€52M - €62M",
+  "advies": "A-"
+ },
+ "Andrea Pirlo": {
+  "leeftijd": 16,
+  "land": "ITA",
+  "club": "Brescia",
+  "positie": "M (C), AM (RLC), ST (C)",
+  "interesse": "None",
+  "waarde": "€950K - €9,4M",
+  "advies": "C+"
+ },
+ "Frank Lampard": {
+  "leeftijd": 17,
+  "land": "ENG",
+  "club": "West Ham",
+  "positie": "M (LC)",
+  "interesse": "Interested",
+  "waarde": "€25M - €39M",
+  "advies": "C+"
+ },
+ "Walter Samuel": {
+  "leeftijd": 17,
+  "land": "ARG",
+  "club": "Newell's",
+  "positie": "D (C)",
+  "interesse": "None",
+  "waarde": "€7M - €9,2M",
+  "advies": "C-"
+ },
+ "Ezequiel Álvarez": {
+  "leeftijd": 16,
+  "land": "ARG",
+  "club": "River Plate",
+  "positie": "ST (C)",
+  "interesse": "None",
+  "waarde": "€6,6M - €11M",
+  "advies": "C+"
+ },
+ "Assane N'Diaye": {
+  "leeftijd": 16,
+  "land": "SEN",
+  "club": "Génération Foot",
+  "positie": "AM (C)",
+  "interesse": "Extremely Uninterested",
+  "waarde": "€24K - €240K",
+  "advies": "D"
+ },
+ "Rio Ferdinand": {
+  "leeftijd": 17,
+  "land": "ENG",
+  "club": "West Ham",
+  "positie": "D (C), DM",
+  "interesse": "Unknown",
+  "waarde": "-",
+  "advies": "Scouting Required"
+ },
+ "Uğur Uzun": {
+  "leeftijd": 16,
+  "land": "TUR",
+  "club": "De Graafschap",
+  "positie": "D (LC)",
+  "interesse": "None",
+  "waarde": "€300K - €2,9M",
+  "advies": "B-"
+ },
+ "Wilfred Bouma": {
+  "leeftijd": 17,
+  "land": "NED",
+  "club": "PSV",
+  "positie": "D (LC), WB (L), DM, M (L)",
+  "interesse": "Dubious",
+  "waarde": "€8,8M - €13,5M",
+  "advies": "B-"
+ },
+ "Danyel Merkl": {
+  "leeftijd": 16,
+  "land": "GER",
+  "club": "RKC Waalwijk",
+  "positie": "GK",
+  "interesse": "None",
+  "waarde": "Unknown",
+  "advies": "D"
+ },
+ "Gerrit van der Leeden": {
+  "leeftijd": 16,
+  "land": "NED",
+  "club": "VVA",
+  "positie": "M (C)",
+  "interesse": "€0",
+  "waarde": "-",
+  "advies": "Scouting Required"
+ }
+}

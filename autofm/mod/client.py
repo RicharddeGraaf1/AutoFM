@@ -1,0 +1,308 @@
+"""Dunne client voor de FMAfstand-mod (D:\\FootballManager\\mod\\FMAfstand). Alleen stdlib."""
+import datetime
+import json
+import re
+import urllib.parse
+import urllib.request
+
+TAG = re.compile(r"<[^>]+>")
+
+
+def schoon(t: str) -> str:
+    """Opmaaktags (<color=...>, <link>, <style>) uit FM-teksten halen."""
+    return TAG.sub("", t or "").strip()
+
+
+class Mod:
+    def __init__(self, sleutel: str, adres: str = "http://127.0.0.1:8765"):
+        self.adres, self.sleutel = adres.rstrip("/"), sleutel
+
+    def _vraag(self, pad: str, post: bool = False, **arg):
+        q = urllib.parse.urlencode({"k": self.sleutel, **arg})
+        req = urllib.request.Request(f"{self.adres}{pad}?{q}", method="POST" if post else "GET")
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    def staat(self) -> dict:
+        return self._vraag("/staat")
+
+    def knoppen(self) -> list[str]:
+        uit, gezien = [], set()
+        r = self._vraag("/knoppen")
+        for t in (r if isinstance(r, list) else []):
+            t = schoon(t)
+            if t and t not in gezien:
+                gezien.add(t); uit.append(t)
+        return uit
+
+    def tekst(self) -> list[str]:
+        r = self._vraag("/tekst")
+        return [t for t in (schoon(x) for x in (r if isinstance(r, list) else [])) if t]
+
+    def voorste_laag(self) -> tuple[list[str], list[str]]:
+        """(knoppen, teksten) van het voorste venster: de hoogste laag met knoppen, onder de bovenbalk
+        (laag 1). Laag 2 = gewone schermninhoud, laag 3+ = dialogen/wizards (gemeten in FM26)."""
+        kn = self._vraag("/knoppen2")
+        if not isinstance(kn, list) or not kn:          # time-out/fout van de mod: niets te zien
+            return [], []
+        laag = lambda x: (x["orde"], x["boven"])
+        voor = max(laag(b) for b in kn)
+        knoppen = list(dict.fromkeys(schoon(b["t"]) for b in kn if laag(b) == voor))
+        teksten = [schoon(t["t"]) for t in self._vraag("/tekst2") if laag(t) == voor]
+        return [k for k in knoppen if k], [t for t in teksten if t]
+
+    def tekst_laag(self, anker: str) -> list[str]:
+        """Teksten van alleen de laag waarin 'anker' staat (sluit open keuzelijsten/pop-ups uit)."""
+        alle = self._vraag("/tekst2")
+        if not isinstance(alle, list):
+            return []
+        lagen = {(x["orde"], x["boven"]) for x in alle if schoon(x["t"]) == anker}
+        return [schoon(x["t"]) for x in alle if (x["orde"], x["boven"]) in lagen]
+
+    def klik(self, tekst: str, wijze: str = "", rij: str = "") -> dict:
+        """tekst of '#<elementnaam>'; rij = label van de regel (bv. '-' op regel 'Wage');
+        wijze: '' (FM's gesimuleerde klik), 'submit' of 'clickable'."""
+        return self._vraag("/klik", post=True, t=tekst, w=wijze, rij=rij)
+
+    def _beeld(self):
+        k = self._vraag("/knoppen2")
+        return tuple((b["t"], b["orde"], b["boven"]) for b in k) if isinstance(k, list) else ()
+
+    def klik_zeker(self, tekst: str, rij: str = "", wacht: float = 1.2) -> dict:
+        """Klik; verandert het scherm niet, dan opnieuw als 'submit' (sommige dialoogknoppen, zoals
+        'Pick via Squad Planner → Yes', reageren alleen daarop)."""
+        import time
+        voor = self._beeld()
+        r = self.klik(tekst, rij=rij)
+        if not r.get("ok"):
+            return r
+        time.sleep(wacht)
+        if self._beeld() == voor:
+            r = self.klik(tekst, wijze="submit", rij=rij)
+            r["herhaald"] = "submit"
+        return r
+
+    def lijst(self, rij: str, actie: str = "lees") -> dict:
+        """Keuzelijst op regel 'rij': lees | open | max | min | volgende | vorige | <index>."""
+        return self._vraag("/lijst", post=actie != "lees", t=actie, rij=rij)
+
+    def hoekknop(self) -> dict:
+        return self._vraag("/knop", post=True)
+
+    def klik_muis(self, tekst: str, knop: str = "left", haaks: bool = False) -> bool:
+        """Klik met de muis op een zichtbare tekst (voor lijstrijen die geen knop zijn, bv. een save in
+        Load Game; menu-items van een contextmenu). De mod geeft de positie in het venster (ook van een
+        stuk tekst midden in een zin, zoals een naam-link); hier wordt die naar het scherm omgezet.
+        knop='right' voor een rechtsklik. haaks=True: eerst horizontaal, dan verticaal bewegen (submenu's:
+        schuin bewegen gaat over andere menuregels en klapt dan een ander submenu open)."""
+        import ctypes, ctypes.wintypes as wt, time
+        import pyautogui
+        w = self._vraag("/waar", t=tekst)
+        if not w.get("ok"):
+            return False
+        # tekst buiten beeld (weggescrolde lijstregel): niet klikken, anders raak je iets buiten FM
+        if not (0 <= w["x"] < w["breed"] and 0 <= w["y"] < w["hoog"]):
+            return False
+        hwnd = ctypes.windll.user32.FindWindowW(None, "Football Manager 26")
+        if not hwnd:
+            return False
+        if not fm_voor(hwnd):                               # nooit klikken in een ander programma
+            return False
+        pt = wt.POINT(0, 0)                         # linksboven van het clientgebied op het scherm
+        ctypes.windll.user32.ClientToScreen(hwnd, ctypes.byref(pt))
+        if haaks:
+            pyautogui.moveTo(pt.x + w["x"], pyautogui.position()[1], duration=0.2); time.sleep(0.3)
+        pyautogui.moveTo(pt.x + w["x"], pt.y + w["y"], duration=0.2); time.sleep(0.15)
+        pyautogui.mouseDown(button=knop); time.sleep(0.1); pyautogui.mouseUp(button=knop)
+        return True
+
+    def klik_xy(self, x: int, y: int, alleen_bewegen: bool = False) -> bool:
+        """Muis naar punt (x, y) in het FM-venster (client-pixels, zoals /waar ze geeft) en klikken."""
+        import ctypes, ctypes.wintypes as wt, time
+        import pyautogui
+        hwnd = ctypes.windll.user32.FindWindowW(None, "Football Manager 26")
+        if not hwnd:
+            return False
+        if not fm_voor(hwnd):
+            return False
+        pt = wt.POINT(0, 0)
+        ctypes.windll.user32.ClientToScreen(hwnd, ctypes.byref(pt))
+        pyautogui.moveTo(pt.x + x, pt.y + y, duration=0.2); time.sleep(0.15)
+        if not alleen_bewegen:
+            pyautogui.mouseDown(); time.sleep(0.1); pyautogui.mouseUp()
+        return True
+
+    def laad_save(self, naam: str) -> bool:
+        """Vanuit het hoofdmenu: Load Game → save op naam kiezen → Load."""
+        import time
+        self.klik("Load Game"); time.sleep(3)
+        if not self.klik_muis(naam):
+            return False
+        time.sleep(1.5)
+        return bool(self.klik("Load").get("ok"))
+
+    def herlaad(self, naam: str, wacht: float = 300) -> bool:
+        """In het spel: FM-menu → Load Game → save op naam → Load; wacht tot het spel weer klaar is."""
+        import time
+        self.klik("#dashboard-hud-fm-button"); time.sleep(1.5)
+        self.klik_zeker("Load Game"); time.sleep(2)
+        vk, vt = self.voorste_laag()                 # eventueel: 'wil je eerst opslaan?' → niet opslaan
+        for nee in ("Don't Save", "Do Not Save", "Continue Without Saving", "No"):
+            if nee in vk and any("save" in t.lower() for t in vt):
+                self.klik_zeker(nee); time.sleep(2)
+                break
+        oud = (self.staat() or {}).get("datum")
+        # save kiezen via de lijst zelf (/kies); de muisklik op de naam selecteerde soms niets (21 okt)
+        if not self._vraag("/kies", post=True, t=naam).get("ok") and not self.klik_muis(naam):
+            return False
+        time.sleep(1.5)
+        self.klik_zeker("Load")
+        t0 = time.time()
+        time.sleep(5)
+        while time.time() - t0 < wacht:
+            try:
+                s = self.staat()
+                if s.get("klaar") and s.get("datum") and (s["datum"] != oud or time.time() - t0 > 60):
+                    return True
+            except Exception:
+                pass
+            time.sleep(3)
+        return False
+
+    def bereikbaar(self) -> bool:
+        try:
+            self.staat()
+            return True
+        except Exception:
+            return False
+
+    def afsluiten(self, wacht: float = 180) -> bool:
+        """FM-menu → Quit Game and Exit → 'Save Before You Quit?' → Yes (opslaan + afsluiten).
+        Wacht tot fm.exe weg is; lukt dat niet binnen 'wacht' seconden, dan wordt FM hard gestopt
+        (alleen als er net is opgeslagen)."""
+        import subprocess, time
+        self.klik("#dashboard-hud-fm-button"); time.sleep(1.5)
+        self.klik_zeker("Quit Game and Exit"); time.sleep(2)
+        if "Yes" in self.voorste_laag()[0]:
+            self.klik_zeker("Yes")
+        t0 = time.time()
+        while time.time() - t0 < wacht:
+            time.sleep(3)
+            if not fm_draait():
+                return True
+        subprocess.run(["powershell", "-NoProfile", "-Command", "Stop-Process -Name fm -Force -ErrorAction SilentlyContinue"])
+        return False
+
+    def opslaan(self, wacht: float = 120) -> bool:
+        """Opslaan via het FM-menu (rechtsboven) → 'Save Game'; wacht tot FM klaar is met schrijven.
+        (De Ctrl+S-handler direct aanroepen faalt: OnSaveGameInput wil een echt input-event.)"""
+        import time
+        self.klik("#dashboard-hud-fm-button"); time.sleep(1.5)
+        if not self.klik("Save Game").get("ok"):
+            return False
+        t0, gezien = time.time(), False
+        while time.time() - t0 < wacht:
+            time.sleep(1)
+            s = self.staat()
+            if s.get("knop") == "Saving" or "Saving" in s.get("vlaggen", []):
+                gezien = True
+            elif gezien:
+                break
+        if "Save Game" in self.knoppen():          # menu nog open: dichtklikken
+            self.klik("#dashboard-hud-fm-button")
+        return gezien
+
+
+def speeldatum(staat: dict):
+    """'2025-7-14' uit /staat → date, of None."""
+    try:
+        j, m, d = (int(x) for x in staat.get("datum", "").split("-"))
+        return datetime.date(j, m, d)
+    except ValueError:
+        return None
+
+
+def fm_voor(hwnd=None) -> bool:
+    """Zorg dat FM het voorste venster is en controleer dat; False = niet gelukt (dan niet klikken/typen).
+    Windows staat focus stelen alleen toe na een toetsaanslag: eerst een losse Alt (doet niets in FM)."""
+    import ctypes, time
+    u = ctypes.windll.user32
+    hwnd = hwnd or u.FindWindowW(None, "Football Manager 26")
+    if not hwnd:
+        return False
+    if u.GetForegroundWindow() == hwnd:
+        return True
+    for _ in range(3):
+        u.keybd_event(0x12, 0, 0, 0); u.keybd_event(0x12, 0, 2, 0)      # Alt omlaag/omhoog
+        if u.IsIconic(hwnd):
+            u.ShowWindow(hwnd, 9)                                       # SW_RESTORE
+        u.SetForegroundWindow(hwnd); time.sleep(0.4)
+        if u.GetForegroundWindow() == hwnd:
+            return True
+    return False
+
+
+def fm_aantal() -> int:
+    """Aantal FM-processen (twee tegelijk = de mod kan in het verkeerde spel klikken)."""
+    import subprocess
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", "@(Get-Process fm -ErrorAction SilentlyContinue).Count"],
+                       capture_output=True, text=True)
+    try:
+        return int(r.stdout.strip() or 0)
+    except ValueError:
+        return 0
+
+
+def fm_draait() -> bool:
+    import subprocess
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", "if (Get-Process fm -ErrorAction SilentlyContinue) {'ja'}"],
+                       capture_output=True, text=True)
+    return "ja" in r.stdout
+
+
+def fm_starten(mod: "Mod", save: str, wacht: float = 600) -> bool:
+    """FM via Steam starten en 'save' laden (voor starten vanaf de telefoon als FM dicht is).
+    Unity laadt alleen door met vensterfocus: het FM-venster wordt telkens naar voren gehaald."""
+    import subprocess, time
+    import pygetwindow as gw
+
+    def voor():
+        for x in gw.getAllWindows():
+            if x.title.startswith("BepInEx"):
+                x.minimize()
+        w = [x for x in gw.getAllWindows() if x.title == "Football Manager 26"]
+        if w:
+            try:
+                w[0].minimize(); time.sleep(0.4); w[0].restore(); time.sleep(0.4); w[0].maximize()
+            except Exception:
+                pass
+
+    if not fm_draait():
+        subprocess.run(["powershell", "-NoProfile", "-Command", "Start-Process 'steam://rungameid/3551340'"])
+    t0 = time.time()
+    while not mod.bereikbaar():
+        if time.time() - t0 > wacht:
+            return False
+        time.sleep(3)
+    for i in range(int(wacht / 3)):
+        try:
+            if "Load Game" in mod.knoppen():
+                break
+            if mod.staat().get("datum"):
+                return True                      # er is al een spel geladen
+        except Exception:
+            pass
+        if i % 10 == 0:
+            voor()
+        time.sleep(3)
+    if not mod.laad_save(save):
+        return False
+    while time.time() - t0 < wacht:
+        try:
+            s = mod.staat()
+            if s.get("klaar") and s.get("datum"):
+                return True
+        except Exception:
+            pass
+        time.sleep(3)
+    return False

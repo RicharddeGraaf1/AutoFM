@@ -7,6 +7,7 @@ door naar de vision-fallback.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import date
 
@@ -142,6 +143,30 @@ def read_text(image, region: tuple[int, int, int, int], engine: str) -> str:
     return " ".join(w_.text for w_ in read_words(crop, engine))
 
 
+_MAANDEN = {m: i for i, m in enumerate(
+    ("january", "february", "march", "april", "may", "june", "july",
+     "august", "september", "october", "november", "december"), start=1)}
+# "September 14th 2024" — het formaat van het Game Date-veld in FM's
+# laadbrowser. OCR eet spaties, dus alles optioneel gescheiden.
+_LANGE_DATUM = re.compile(
+    r"([A-Za-z]{3,9})\s*(\d{1,2})\s*(?:st|nd|rd|th)?\s*,?\s*(\d{4})",
+    re.IGNORECASE)
+
+
+def lees_lange_datum(tekst: str) -> date | None:
+    """'September 14th 2024' → date(2024, 9, 14); None als het niet past."""
+    m = _LANGE_DATUM.search(tekst)
+    if m is None:
+        return None
+    maand = _MAANDEN.get(m.group(1).lower())
+    if maand is None:
+        return None
+    try:
+        return date(int(m.group(3)), maand, int(m.group(2)))
+    except ValueError:
+        return None
+
+
 def read_game_date(image, engine: str = "rapid", words=None) -> date | None:
     """Lees de in-game datum uit de bovenbalk (naast Continue): "2024-8-9".
 
@@ -152,7 +177,6 @@ def read_game_date(image, engine: str = "rapid", words=None) -> date | None:
     laatst bekende datum. `words` = al-gelezen OCR-tokens van ditzelfde
     beeld (performance: RapidOCR is traag, één pas per frame volstaat).
     """
-    import re
 
     h = image.shape[0]
     if words is None:

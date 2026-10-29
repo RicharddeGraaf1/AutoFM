@@ -1,0 +1,1863 @@
+{
+ "datum": "2027-07-28",
+ "gemeten": "2026-10-26T23:17:47",
+ "faciliteiten": {
+  "stadion": "De Meer",
+  "capaciteit": 25723,
+  "training": "State of the art",
+  "jeugd": "State of the art",
+  "jeugdopleiding": "Excellent",
+  "jeugdwerving": "Excellent",
+  "corporate": "Excellent"
+ },
+ "financien": {
+  "saldo": 121555889.0,
+  "transfer_beschikbaar": 26780000.0,
+  "loon_beschikbaar": 180000.0,
+  "loon_uitgave": 491000.0
+ },
+ "sterren": {
+  "Att Tact": 4.0,
+  "Att Tech": 4.0,
+  "Def Tact": 3.5,
+  "Def Tech": 4.0,
+  "Poss Tact": 4.5,
+  "Poss Tech": 4.5,
+  "Glk": 3.0,
+  "Fit": 4.0,
+  "SPC": 3.0
+ },
+ "tevredenheid": {
+  "ongelukkig_tekst": "1 Unhappy players",
+  "sfeer": "We currently have 58 players at the club, including 27 in the first team, who are considered to be very happy.",
+  "spelers": {
+   "Edwin van der Sar": "Delighted",
+   "Michael Reiziger": "Delighted",
+   "Sami Hyypiä": "Delighted",
+   "Frank de Boer": "Delighted",
+   "Winston Bogarde": "Delighted",
+   "Clarence Seedorf": "Very Happy",
+   "Frank Rijkaard": "Delighted",
+   "Edgar Davids": "Very Happy",
+   "Ronald de Boer": "Delighted",
+   "Marc Overmars": "Delighted",
+   "Patrick Kluivert": "Delighted",
+   "Sander Westerveld": "Content",
+   "Jaap Stam": "Delighted",
+   "Phillip Cocu": "Delighted",
+   "Jari Litmanen": "Delighted",
+   "Juninho Paulista": "Delighted",
+   "Martijn Reuser": "Delighted",
+   "Mario Melchiot": "Delighted",
+   "Nwankwo Kanu": "Delighted",
+   "Alessandro Nesta": "Delighted",
+   "George Boateng": "Very Happy",
+   "Finidi George": "Delighted",
+   "Ruud van Nistelrooij": "Delighted",
+   "Clyde Wijnhard": "Happy",
+   "Fred Grim": "Happy",
+   "Jimmy Floyd Hasselbaink": "Happy",
+   "Roy Makaay": "Delighted",
+   "Pavel Nedvěd": "Very Happy"
+  }
+ },
+ "vacatures": {
+  "Manager": [
+   1,
+   1
+  ],
+  "Head of Youth Development": [
+   1,
+   1
+  ],
+  "Coaches (Assistant, General, Goalkeeping, Fitness)": [
+   9,
+   12
+  ],
+  "Set Piece Coach": [
+   1,
+   1
+  ],
+  "Head Performance Analyst": [
+   0,
+   1
+  ],
+  "Performance Analyst": [
+   0,
+   3
+  ],
+  "Director of Football": [
+   0,
+   1
+  ],
+  "Chief Scout": [
+   1,
+   1
+  ],
+  "Technical Director": [
+   0,
+   1
+  ],
+  "Scout": [
+   5,
+   9
+  ],
+  "Recruitment Analyst": [
+   1,
+   3
+  ],
+  "Loan Manager": [
+   0,
+   1
+  ],
+  "Head Physio": [
+   1,
+   1
+  ],
+  "Chief Doctor": [
+   1,
+   1
+  ],
+  "Head of Sports Science": [
+   1,
+   1
+  ],
+  "Physio": [
+   3,
+   4
+  ],
+  "Doctor": [
+   0,
+   0
+  ],
+  "Sports Scientist": [
+   0,
+   1
+  ]
+ },
+ "staf": {
+  "Richard de Graaf": {
+   "team": "Senior Squad",
+   "functie": "Manager",
+   "Contract": {
+    "Age": "36",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€19K p/w",
+    "Expiring": "2029-6-30"
+   },
+   "Coaching": {
+    "Att": "Good",
+    "Def": "Good",
+    "GK": "Good",
+    "Fit": "Very Good",
+    "Pos": "Good",
+    "Set": "Good",
+    "TCo": "Very Good",
+    "Tec": "Good",
+    "Yng": "Very Good"
+   },
+   "Mental": {
+    "Ada": "Good",
+    "Auth": "Outstanding",
+    "Det": "Good",
+    "Mot": "Very Good",
+    "Mgm": "Very Good",
+    "Tct": "-",
+    "Neg": "-"
+   },
+   "Medical": {
+    "Phy": "-",
+    "SpS": "-",
+    "Ada": "Good",
+    "Mot": "Very Good"
+   },
+   "Scouting": {
+    "Ana D": "Average",
+    "JCA": "Good",
+    "JPA": "Good",
+    "Jud SA": "Good"
+   }
+  },
+  "Andrés Ramírez": {
+   "team": "Senior Squad",
+   "functie": "Recruitment Analyst",
+   "Contract": {
+    "Age": "21",
+    "Nationality": "CRC",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€320 p/w",
+    "Expiring": "2032-6-30"
+   },
+   "Coaching": {
+    "Att": "Reasonable",
+    "Def": "Average",
+    "GK": "Unsuited",
+    "Fit": "Unsuited",
+    "Pos": "Average",
+    "Set": "Competent",
+    "TCo": "Competent",
+    "Tec": "Competent",
+    "Yng": "Average"
+   },
+   "Mental": {
+    "Ada": "Competent",
+    "Auth": "Unsuited",
+    "Det": "Good",
+    "Mot": "Reasonable",
+    "Mgm": "Reasonable",
+    "Tct": "Reasonable",
+    "Neg": "Reasonable"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Competent",
+    "Mot": "Reasonable"
+   },
+   "Scouting": {
+    "Ana D": "Competent",
+    "JCA": "Competent",
+    "JPA": "Good",
+    "Jud SA": "Reasonable"
+   }
+  },
+  "Paul McGuinness": {
+   "team": "Senior Squad",
+   "functie": "Coach",
+   "Contract": {
+    "Age": "30",
+    "Nationality": "ENG",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€390 p/w",
+    "Expiring": "2032-6-30"
+   },
+   "Coaching": {
+    "Att": "Competent",
+    "Def": "Very Good",
+    "GK": "Reasonable",
+    "Fit": "Unsuited",
+    "Pos": "Very Good",
+    "Set": "Reasonable",
+    "TCo": "Competent",
+    "Tec": "Good",
+    "Yng": "Outstanding"
+   },
+   "Mental": {
+    "Ada": "Average",
+    "Auth": "Very Good",
+    "Det": "Competent",
+    "Mot": "Good",
+    "Mgm": "Very Good",
+    "Tct": "Competent",
+    "Neg": "Unsuited"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Average",
+    "Mot": "Good"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Average",
+    "JPA": "Very Good",
+    "Jud SA": "Reasonable"
+   }
+  },
+  "David O'Leary": {
+   "team": "Senior Squad",
+   "functie": "Coach",
+   "Contract": {
+    "Age": "38",
+    "Nationality": "IRL",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€1,1K p/w",
+    "Expiring": "2032-6-30"
+   },
+   "Coaching": {
+    "Att": "Competent",
+    "Def": "Good",
+    "GK": "Unsuited",
+    "Fit": "Average",
+    "Pos": "Average",
+    "Set": "Unsuited",
+    "TCo": "Average",
+    "Tec": "Average",
+    "Yng": "Outstanding"
+   },
+   "Mental": {
+    "Ada": "Very Good",
+    "Auth": "Very Good",
+    "Det": "Outstanding",
+    "Mot": "Good",
+    "Mgm": "Good",
+    "Tct": "Good",
+    "Neg": "Unsuited"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Very Good",
+    "Mot": "Good"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Competent",
+    "JPA": "Good",
+    "Jud SA": "Reasonable"
+   }
+  },
+  "Dick van Leeuwen": {
+   "team": "Senior Squad",
+   "functie": "Chief Doctor",
+   "Contract": {
+    "Age": "49",
+    "Nationality": "NED",
+    "F/PT": "-",
+    "Type": "Full Contract",
+    "Wage": "N/A",
+    "Expiring": "N/A"
+   },
+   "Coaching": {
+    "Att": "-",
+    "Def": "-",
+    "GK": "-",
+    "Fit": "-",
+    "Pos": "-",
+    "Set": "-",
+    "TCo": "-",
+    "Tec": "-",
+    "Yng": "-"
+   },
+   "Mental": {
+    "Ada": "-",
+    "Auth": "-",
+    "Det": "-",
+    "Mot": "-",
+    "Mgm": "-",
+    "Tct": "-",
+    "Neg": "-"
+   },
+   "Medical": {
+    "Phy": "-",
+    "SpS": "-",
+    "Ada": "-",
+    "Mot": "-"
+   },
+   "Scouting": {
+    "Ana D": "-",
+    "JCA": "-",
+    "JPA": "-",
+    "Jud SA": "-"
+   }
+  },
+  "Zeke Hearsey-Rostill": {
+   "team": "Senior Squad",
+   "functie": "Physio",
+   "Contract": {
+    "Age": "26",
+    "Nationality": "ENG",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€550 p/w",
+    "Expiring": "2030-6-30"
+   },
+   "Coaching": {
+    "Att": "Unsuited",
+    "Def": "Unsuited",
+    "GK": "Unsuited",
+    "Fit": "Unsuited",
+    "Pos": "Unsuited",
+    "Set": "Unsuited",
+    "TCo": "Reasonable",
+    "Tec": "Unsuited",
+    "Yng": "Outstanding"
+   },
+   "Mental": {
+    "Ada": "Average",
+    "Auth": "Reasonable",
+    "Det": "Very Good",
+    "Mot": "Competent",
+    "Mgm": "Average",
+    "Tct": "Competent",
+    "Neg": "Average"
+   },
+   "Medical": {
+    "Phy": "Good",
+    "SpS": "Reasonable",
+    "Ada": "Average",
+    "Mot": "Competent"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Competent",
+    "JPA": "Competent",
+    "Jud SA": "Competent"
+   }
+  },
+  "Antón Márquez": {
+   "team": "Senior Squad",
+   "functie": "Physio",
+   "Contract": {
+    "Age": "30",
+    "Nationality": "ESP",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€340 p/w",
+    "Expiring": "2030-6-30"
+   },
+   "Coaching": {
+    "Att": "Unsuited",
+    "Def": "Unsuited",
+    "GK": "Unsuited",
+    "Fit": "Unsuited",
+    "Pos": "Unsuited",
+    "Set": "Unsuited",
+    "TCo": "Unsuited",
+    "Tec": "Unsuited",
+    "Yng": "Competent"
+   },
+   "Mental": {
+    "Ada": "Average",
+    "Auth": "Reasonable",
+    "Det": "Very Good",
+    "Mot": "Good",
+    "Mgm": "Reasonable",
+    "Tct": "Reasonable",
+    "Neg": "Competent"
+   },
+   "Medical": {
+    "Phy": "Competent",
+    "SpS": "Reasonable",
+    "Ada": "Average",
+    "Mot": "Good"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Reasonable",
+    "JPA": "Average",
+    "Jud SA": "Average"
+   }
+  },
+  "Kilian Fröde": {
+   "team": "Senior Squad",
+   "functie": "Head of Sports Science",
+   "Contract": {
+    "Age": "26",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€1,7K p/w",
+    "Expiring": "2031-6-30"
+   },
+   "Coaching": {
+    "Att": "Competent",
+    "Def": "Competent",
+    "GK": "Reasonable",
+    "Fit": "Good",
+    "Pos": "Average",
+    "Set": "Average",
+    "TCo": "Competent",
+    "Tec": "Competent",
+    "Yng": "Competent"
+   },
+   "Mental": {
+    "Ada": "Average",
+    "Auth": "Very Good",
+    "Det": "Good",
+    "Mot": "Good",
+    "Mgm": "Very Good",
+    "Tct": "Good",
+    "Neg": "Very Good"
+   },
+   "Medical": {
+    "Phy": "Competent",
+    "SpS": "Good",
+    "Ada": "Average",
+    "Mot": "Good"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Average",
+    "JPA": "Good",
+    "Jud SA": "Competent"
+   }
+  },
+  "Bongumusa Sithole": {
+   "team": "Senior Squad",
+   "functie": "Physio",
+   "Contract": {
+    "Age": "30",
+    "Nationality": "RSA",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€280 p/w",
+    "Expiring": "2031-6-30"
+   },
+   "Coaching": {
+    "Att": "Unsuited",
+    "Def": "Unsuited",
+    "GK": "Unsuited",
+    "Fit": "Unsuited",
+    "Pos": "Unsuited",
+    "Set": "Unsuited",
+    "TCo": "Unsuited",
+    "Tec": "Unsuited",
+    "Yng": "Competent"
+   },
+   "Mental": {
+    "Ada": "Outstanding",
+    "Auth": "Very Good",
+    "Det": "Good",
+    "Mot": "Good",
+    "Mgm": "Competent",
+    "Tct": "Unsuited",
+    "Neg": "Reasonable"
+   },
+   "Medical": {
+    "Phy": "Reasonable",
+    "SpS": "Unsuited",
+    "Ada": "Outstanding",
+    "Mot": "Good"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Competent",
+    "JPA": "Competent",
+    "Jud SA": "Competent"
+   }
+  },
+  "Wart Brugel": {
+   "team": "Senior Squad",
+   "functie": "Head Physio",
+   "Contract": {
+    "Age": "31",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€1,1K p/w",
+    "Expiring": "2031-6-30"
+   },
+   "Coaching": {
+    "Att": "Unsuited",
+    "Def": "Unsuited",
+    "GK": "Unsuited",
+    "Fit": "Unsuited",
+    "Pos": "Unsuited",
+    "Set": "Unsuited",
+    "TCo": "Unsuited",
+    "Tec": "Unsuited",
+    "Yng": "Unsuited"
+   },
+   "Mental": {
+    "Ada": "Good",
+    "Auth": "Very Good",
+    "Det": "Good",
+    "Mot": "Good",
+    "Mgm": "Good",
+    "Tct": "Unsuited",
+    "Neg": "Reasonable"
+   },
+   "Medical": {
+    "Phy": "Average",
+    "SpS": "Reasonable",
+    "Ada": "Good",
+    "Mot": "Good"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Unsuited",
+    "JPA": "Reasonable",
+    "Jud SA": "Good"
+   }
+  },
+  "Esteban Pereira": {
+   "team": "Senior Squad",
+   "functie": "Scout",
+   "Contract": {
+    "Age": "40",
+    "Nationality": "URU",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€310 p/w",
+    "Expiring": "2030-6-30"
+   },
+   "Coaching": {
+    "Att": "Average",
+    "Def": "Reasonable",
+    "GK": "Unsuited",
+    "Fit": "Average",
+    "Pos": "Reasonable",
+    "Set": "Competent",
+    "TCo": "Competent",
+    "Tec": "Reasonable",
+    "Yng": "Reasonable"
+   },
+   "Mental": {
+    "Ada": "Average",
+    "Auth": "Reasonable",
+    "Det": "Very Good",
+    "Mot": "Reasonable",
+    "Mgm": "Good",
+    "Tct": "Average",
+    "Neg": "Unsuited"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Average",
+    "Mot": "Reasonable"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Average",
+    "JPA": "Average",
+    "Jud SA": "Reasonable"
+   }
+  },
+  "Edoardo Battaglion": {
+   "team": "Senior Squad",
+   "functie": "Scout",
+   "Contract": {
+    "Age": "34",
+    "Nationality": "ITA",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€1,2K p/w",
+    "Expiring": "2029-6-30"
+   },
+   "Coaching": {
+    "Att": "Reasonable",
+    "Def": "Competent",
+    "GK": "Reasonable",
+    "Fit": "Reasonable",
+    "Pos": "Competent",
+    "Set": "Reasonable",
+    "TCo": "Competent",
+    "Tec": "Competent",
+    "Yng": "Unsuited"
+   },
+   "Mental": {
+    "Ada": "Average",
+    "Auth": "Reasonable",
+    "Det": "Good",
+    "Mot": "Reasonable",
+    "Mgm": "Unsuited",
+    "Tct": "Competent",
+    "Neg": "Average"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Reasonable",
+    "Ada": "Average",
+    "Mot": "Reasonable"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Good",
+    "JPA": "Very Good",
+    "Jud SA": "Average"
+   }
+  },
+  "Roberto Torralbo": {
+   "team": "Senior Squad",
+   "functie": "Scout",
+   "Contract": {
+    "Age": "40",
+    "Nationality": "ESP",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€750 p/w",
+    "Expiring": "2030-6-30"
+   },
+   "Coaching": {
+    "Att": "Average",
+    "Def": "Good",
+    "GK": "Unsuited",
+    "Fit": "Good",
+    "Pos": "Good",
+    "Set": "Competent",
+    "TCo": "Competent",
+    "Tec": "Reasonable",
+    "Yng": "Average"
+   },
+   "Mental": {
+    "Ada": "Competent",
+    "Auth": "Good",
+    "Det": "Average",
+    "Mot": "Reasonable",
+    "Mgm": "Average",
+    "Tct": "Average",
+    "Neg": "Competent"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Competent",
+    "Mot": "Reasonable"
+   },
+   "Scouting": {
+    "Ana D": "Reasonable",
+    "JCA": "Good",
+    "JPA": "Average",
+    "Jud SA": "Average"
+   }
+  },
+  "Floris Eijkelkamp": {
+   "team": "Senior Squad",
+   "functie": "Scout",
+   "Contract": {
+    "Age": "39",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€490 p/w",
+    "Expiring": "2029-6-30"
+   },
+   "Coaching": {
+    "Att": "Unsuited",
+    "Def": "Competent",
+    "GK": "Unsuited",
+    "Fit": "Reasonable",
+    "Pos": "Competent",
+    "Set": "Competent",
+    "TCo": "Reasonable",
+    "Tec": "Competent",
+    "Yng": "Competent"
+   },
+   "Mental": {
+    "Ada": "Competent",
+    "Auth": "Average",
+    "Det": "Good",
+    "Mot": "Reasonable",
+    "Mgm": "Reasonable",
+    "Tct": "Competent",
+    "Neg": "Reasonable"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Competent",
+    "Mot": "Reasonable"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Competent",
+    "JPA": "Average",
+    "Jud SA": "Competent"
+   }
+  },
+  "Jamie Walker": {
+   "team": "Senior Squad",
+   "functie": "Scout",
+   "Contract": {
+    "Age": "40",
+    "Nationality": "ENG",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€600 p/w",
+    "Expiring": "2030-6-30"
+   },
+   "Coaching": {
+    "Att": "Reasonable",
+    "Def": "Competent",
+    "GK": "Reasonable",
+    "Fit": "Good",
+    "Pos": "Good",
+    "Set": "Competent",
+    "TCo": "Competent",
+    "Tec": "Reasonable",
+    "Yng": "Good"
+   },
+   "Mental": {
+    "Ada": "Very Good",
+    "Auth": "Very Good",
+    "Det": "Very Good",
+    "Mot": "Reasonable",
+    "Mgm": "Good",
+    "Tct": "Competent",
+    "Neg": "Competent"
+   },
+   "Medical": {
+    "Phy": "Reasonable",
+    "SpS": "Reasonable",
+    "Ada": "Very Good",
+    "Mot": "Reasonable"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Good",
+    "JPA": "Good",
+    "Jud SA": "Competent"
+   }
+  },
+  "Mamadou Kouyaté": {
+   "team": "Senior Squad",
+   "functie": "Chief Scout",
+   "Contract": {
+    "Age": "39",
+    "Nationality": "CIV",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€290 p/w",
+    "Expiring": "2032-6-30"
+   },
+   "Coaching": {
+    "Att": "Reasonable",
+    "Def": "Good",
+    "GK": "Unsuited",
+    "Fit": "Very Good",
+    "Pos": "Good",
+    "Set": "Competent",
+    "TCo": "Competent",
+    "Tec": "Average",
+    "Yng": "Unsuited"
+   },
+   "Mental": {
+    "Ada": "Average",
+    "Auth": "Average",
+    "Det": "Good",
+    "Mot": "Reasonable",
+    "Mgm": "Good",
+    "Tct": "Competent",
+    "Neg": "Reasonable"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Average",
+    "Mot": "Reasonable"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Average",
+    "JPA": "Average",
+    "Jud SA": "Competent"
+   }
+  },
+  "Tonny Bruins Slot": {
+   "team": "Senior Squad",
+   "functie": "Assistant Manager",
+   "Contract": {
+    "Age": "49",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€8,25K p/w",
+    "Expiring": "2030-6-30"
+   },
+   "Coaching": {
+    "Att": "Good",
+    "Def": "Good",
+    "GK": "Competent",
+    "Fit": "Average",
+    "Pos": "Very Good",
+    "Set": "Competent",
+    "TCo": "Very Good",
+    "Tec": "Very Good",
+    "Yng": "Average"
+   },
+   "Mental": {
+    "Ada": "Elite",
+    "Auth": "Very Good",
+    "Det": "Very Good",
+    "Mot": "Very Good",
+    "Mgm": "Very Good",
+    "Tct": "Very Good",
+    "Neg": "Average"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Elite",
+    "Mot": "Very Good"
+   },
+   "Scouting": {
+    "Ana D": "Reasonable",
+    "JCA": "Outstanding",
+    "JPA": "Very Good",
+    "Jud SA": "Good"
+   }
+  },
+  "Dennis Smit": {
+   "team": "Senior Squad",
+   "functie": "Coach",
+   "Contract": {
+    "Age": "31",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€380 p/w",
+    "Expiring": "2029-6-30"
+   },
+   "Coaching": {
+    "Att": "Competent",
+    "Def": "Reasonable",
+    "GK": "Unsuited",
+    "Fit": "Unsuited",
+    "Pos": "Reasonable",
+    "Set": "Unsuited",
+    "TCo": "Reasonable",
+    "Tec": "Reasonable",
+    "Yng": "Reasonable"
+   },
+   "Mental": {
+    "Ada": "Unsuited",
+    "Auth": "Reasonable",
+    "Det": "Good",
+    "Mot": "Unsuited",
+    "Mgm": "Unsuited",
+    "Tct": "Unsuited",
+    "Neg": "Unsuited"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Unsuited",
+    "Mot": "Unsuited"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Unsuited",
+    "JPA": "Unsuited",
+    "Jud SA": "Unsuited"
+   }
+  },
+  "Paul Hart": {
+   "team": "Senior Squad",
+   "functie": "Coach",
+   "Contract": {
+    "Age": "43",
+    "Nationality": "ENG",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€575 p/w",
+    "Expiring": "2029-6-30"
+   },
+   "Coaching": {
+    "Att": "Competent",
+    "Def": "Competent",
+    "GK": "Competent",
+    "Fit": "Unsuited",
+    "Pos": "Very Good",
+    "Set": "Competent",
+    "TCo": "Competent",
+    "Tec": "Good",
+    "Yng": "Elite"
+   },
+   "Mental": {
+    "Ada": "Good",
+    "Auth": "Outstanding",
+    "Det": "Very Good",
+    "Mot": "Good",
+    "Mgm": "Average",
+    "Tct": "Competent",
+    "Neg": "Competent"
+   },
+   "Medical": {
+    "Phy": "Reasonable",
+    "SpS": "Reasonable",
+    "Ada": "Good",
+    "Mot": "Good"
+   },
+   "Scouting": {
+    "Ana D": "Reasonable",
+    "JCA": "Competent",
+    "JPA": "Very Good",
+    "Jud SA": "Competent"
+   }
+  },
+  "Massimo Moratti": {
+   "team": "Senior Squad",
+   "functie": "Chairperson",
+   "Contract": {
+    "Age": "51",
+    "Nationality": "ITA",
+    "F/PT": "-",
+    "Type": "Full Contract",
+    "Wage": "N/A",
+    "Expiring": "N/A"
+   },
+   "Coaching": {
+    "Att": "-",
+    "Def": "-",
+    "GK": "-",
+    "Fit": "-",
+    "Pos": "-",
+    "Set": "-",
+    "TCo": "-",
+    "Tec": "-",
+    "Yng": "-"
+   },
+   "Mental": {
+    "Ada": "-",
+    "Auth": "-",
+    "Det": "-",
+    "Mot": "-",
+    "Mgm": "-",
+    "Tct": "-",
+    "Neg": "-"
+   },
+   "Medical": {
+    "Phy": "-",
+    "SpS": "-",
+    "Ada": "-",
+    "Mot": "-"
+   },
+   "Scouting": {
+    "Ana D": "-",
+    "JCA": "-",
+    "JPA": "-",
+    "Jud SA": "-"
+   }
+  },
+  "Leo van Rijswijk": {
+   "team": "Senior Squad",
+   "functie": "Coach",
+   "Contract": {
+    "Age": "41",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€2,7K p/w",
+    "Expiring": "2029-6-30"
+   },
+   "Coaching": {
+    "Att": "Outstanding",
+    "Def": "Good",
+    "GK": "Competent",
+    "Fit": "Average",
+    "Pos": "Outstanding",
+    "Set": "Competent",
+    "TCo": "Outstanding",
+    "Tec": "Outstanding",
+    "Yng": "Good"
+   },
+   "Mental": {
+    "Ada": "Reasonable",
+    "Auth": "Competent",
+    "Det": "Very Good",
+    "Mot": "Outstanding",
+    "Mgm": "Very Good",
+    "Tct": "Very Good",
+    "Neg": "Good"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Reasonable",
+    "Mot": "Outstanding"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Outstanding",
+    "JPA": "Outstanding",
+    "Jud SA": "Very Good"
+   }
+  },
+  "Josimar Tavares": {
+   "team": "Senior Squad",
+   "functie": "Set Piece Coach",
+   "Contract": {
+    "Age": "31",
+    "Nationality": "CPV",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€550 p/w",
+    "Expiring": "2029-6-30"
+   },
+   "Coaching": {
+    "Att": "Reasonable",
+    "Def": "Unsuited",
+    "GK": "Reasonable",
+    "Fit": "Good",
+    "Pos": "Reasonable",
+    "Set": "Very Good",
+    "TCo": "Competent",
+    "Tec": "Good",
+    "Yng": "Competent"
+   },
+   "Mental": {
+    "Ada": "Good",
+    "Auth": "Very Good",
+    "Det": "Unsuited",
+    "Mot": "Competent",
+    "Mgm": "Very Good",
+    "Tct": "Reasonable",
+    "Neg": "Reasonable"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Good",
+    "Mot": "Competent"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Reasonable",
+    "JPA": "Reasonable",
+    "Jud SA": "Reasonable"
+   }
+  },
+  "Jordi Talsma": {
+   "team": "Senior Squad",
+   "functie": "Coach",
+   "Contract": {
+    "Age": "46",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€2,9K p/w",
+    "Expiring": "2032-6-30"
+   },
+   "Coaching": {
+    "Att": "Very Good",
+    "Def": "Very Good",
+    "GK": "Unsuited",
+    "Fit": "Competent",
+    "Pos": "Very Good",
+    "Set": "Good",
+    "TCo": "Very Good",
+    "Tec": "Very Good",
+    "Yng": "Good"
+   },
+   "Mental": {
+    "Ada": "Good",
+    "Auth": "Average",
+    "Det": "Good",
+    "Mot": "Very Good",
+    "Mgm": "Very Good",
+    "Tct": "Very Good",
+    "Neg": "Good"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Good",
+    "Mot": "Very Good"
+   },
+   "Scouting": {
+    "Ana D": "Competent",
+    "JCA": "Very Good",
+    "JPA": "Outstanding",
+    "Jud SA": "Very Good"
+   }
+  },
+  "Kenton Cheesebrough": {
+   "team": "Senior Squad",
+   "functie": "Head of Youth Development",
+   "Contract": {
+    "Age": "49",
+    "Nationality": "ENG",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€7,75K p/w",
+    "Expiring": "2031-6-30"
+   },
+   "Coaching": {
+    "Att": "Very Good",
+    "Def": "Very Good",
+    "GK": "Unsuited",
+    "Fit": "Average",
+    "Pos": "Very Good",
+    "Set": "Good",
+    "TCo": "Very Good",
+    "Tec": "Very Good",
+    "Yng": "Elite"
+   },
+   "Mental": {
+    "Ada": "Competent",
+    "Auth": "Reasonable",
+    "Det": "Good",
+    "Mot": "Very Good",
+    "Mgm": "Good",
+    "Tct": "Very Good",
+    "Neg": "Very Good"
+   },
+   "Medical": {
+    "Phy": "Reasonable",
+    "SpS": "Unsuited",
+    "Ada": "Competent",
+    "Mot": "Very Good"
+   },
+   "Scouting": {
+    "Ana D": "Competent",
+    "JCA": "Outstanding",
+    "JPA": "Outstanding",
+    "Jud SA": "Good"
+   }
+  },
+  "Mauro Schaap": {
+   "team": "Senior Squad",
+   "functie": "Coach",
+   "Contract": {
+    "Age": "45",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€2,3K p/w",
+    "Expiring": "2029-6-30"
+   },
+   "Coaching": {
+    "Att": "Very Good",
+    "Def": "Very Good",
+    "GK": "Reasonable",
+    "Fit": "Competent",
+    "Pos": "Outstanding",
+    "Set": "Competent",
+    "TCo": "Outstanding",
+    "Tec": "Very Good",
+    "Yng": "Good"
+   },
+   "Mental": {
+    "Ada": "Reasonable",
+    "Auth": "Very Good",
+    "Det": "Very Good",
+    "Mot": "Very Good",
+    "Mgm": "Good",
+    "Tct": "Very Good",
+    "Neg": "Competent"
+   },
+   "Medical": {
+    "Phy": "Reasonable",
+    "SpS": "Unsuited",
+    "Ada": "Reasonable",
+    "Mot": "Very Good"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Very Good",
+    "JPA": "Very Good",
+    "Jud SA": "Good"
+   }
+  },
+  "Víctor Hernández": {
+   "team": "Senior Squad",
+   "functie": "Coach",
+   "Contract": {
+    "Age": "47",
+    "Nationality": "ECU",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€400 p/w",
+    "Expiring": "2030-6-30"
+   },
+   "Coaching": {
+    "Att": "Average",
+    "Def": "Average",
+    "GK": "Unsuited",
+    "Fit": "Reasonable",
+    "Pos": "Average",
+    "Set": "Competent",
+    "TCo": "Average",
+    "Tec": "Good",
+    "Yng": "Good"
+   },
+   "Mental": {
+    "Ada": "Competent",
+    "Auth": "Average",
+    "Det": "Very Good",
+    "Mot": "Good",
+    "Mgm": "Good",
+    "Tct": "Competent",
+    "Neg": "Average"
+   },
+   "Medical": {
+    "Phy": "Reasonable",
+    "SpS": "Reasonable",
+    "Ada": "Competent",
+    "Mot": "Good"
+   },
+   "Scouting": {
+    "Ana D": "Reasonable",
+    "JCA": "Average",
+    "JPA": "Good",
+    "Jud SA": "Competent"
+   }
+  },
+  "Nikki Advocaat": {
+   "team": "U19 Squad",
+   "functie": "Sports Scientist",
+   "Contract": {
+    "Age": "31",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€440 p/w",
+    "Expiring": "2031-6-30"
+   },
+   "Coaching": {
+    "Att": "Reasonable",
+    "Def": "Reasonable",
+    "GK": "Unsuited",
+    "Fit": "Average",
+    "Pos": "Competent",
+    "Set": "Reasonable",
+    "TCo": "Reasonable",
+    "Tec": "Competent",
+    "Yng": "Average"
+   },
+   "Mental": {
+    "Ada": "Competent",
+    "Auth": "Competent",
+    "Det": "Average",
+    "Mot": "Good",
+    "Mgm": "Average",
+    "Tct": "Competent",
+    "Neg": "Very Good"
+   },
+   "Medical": {
+    "Phy": "Reasonable",
+    "SpS": "Good",
+    "Ada": "Competent",
+    "Mot": "Good"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Reasonable",
+    "JPA": "Competent",
+    "Jud SA": "Reasonable"
+   }
+  },
+  "Johan Wirix": {
+   "team": "U19 Squad",
+   "functie": "Goalkeeping Coach",
+   "Contract": {
+    "Age": "34",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€775 p/w",
+    "Expiring": "2030-6-30"
+   },
+   "Coaching": {
+    "Att": "Reasonable",
+    "Def": "Competent",
+    "GK": "Average",
+    "Fit": "Good",
+    "Pos": "Competent",
+    "Set": "Reasonable",
+    "TCo": "Competent",
+    "Tec": "Competent",
+    "Yng": "Competent"
+   },
+   "Mental": {
+    "Ada": "Reasonable",
+    "Auth": "Competent",
+    "Det": "Good",
+    "Mot": "Average",
+    "Mgm": "Average",
+    "Tct": "Competent",
+    "Neg": "Very Good"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Reasonable",
+    "Mot": "Average"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Average",
+    "JPA": "Competent",
+    "Jud SA": "Reasonable"
+   }
+  },
+  "Haico Vervelde": {
+   "team": "U19 Squad",
+   "functie": "Coach",
+   "Contract": {
+    "Age": "31",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€700 p/w",
+    "Expiring": "2032-6-30"
+   },
+   "Coaching": {
+    "Att": "Competent",
+    "Def": "Average",
+    "GK": "Unsuited",
+    "Fit": "Competent",
+    "Pos": "Average",
+    "Set": "Reasonable",
+    "TCo": "Competent",
+    "Tec": "Average",
+    "Yng": "Very Good"
+   },
+   "Mental": {
+    "Ada": "Good",
+    "Auth": "Competent",
+    "Det": "Average",
+    "Mot": "Good",
+    "Mgm": "Reasonable",
+    "Tct": "Competent",
+    "Neg": "Average"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Good",
+    "Mot": "Good"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Competent",
+    "JPA": "Competent",
+    "Jud SA": "Reasonable"
+   }
+  },
+  "Roberto López": {
+   "team": "U19 Squad",
+   "functie": "Coach",
+   "Contract": {
+    "Age": "31",
+    "Nationality": "ESP",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€390 p/w",
+    "Expiring": "2030-6-30"
+   },
+   "Coaching": {
+    "Att": "Competent",
+    "Def": "Competent",
+    "GK": "Unsuited",
+    "Fit": "Competent",
+    "Pos": "Competent",
+    "Set": "Reasonable",
+    "TCo": "Competent",
+    "Tec": "Competent",
+    "Yng": "Competent"
+   },
+   "Mental": {
+    "Ada": "Competent",
+    "Auth": "Competent",
+    "Det": "Very Good",
+    "Mot": "Competent",
+    "Mgm": "Reasonable",
+    "Tct": "Reasonable",
+    "Neg": "Unsuited"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Competent",
+    "Mot": "Competent"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Competent",
+    "JPA": "Competent",
+    "Jud SA": "Unsuited"
+   }
+  },
+  "Finn van Leeuwen": {
+   "team": "U19 Squad",
+   "functie": "Performance Analyst",
+   "Contract": {
+    "Age": "40",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€440 p/w",
+    "Expiring": "2031-6-30"
+   },
+   "Coaching": {
+    "Att": "Competent",
+    "Def": "Reasonable",
+    "GK": "Unsuited",
+    "Fit": "Reasonable",
+    "Pos": "Average",
+    "Set": "Good",
+    "TCo": "Reasonable",
+    "Tec": "Reasonable",
+    "Yng": "Good"
+   },
+   "Mental": {
+    "Ada": "Reasonable",
+    "Auth": "Reasonable",
+    "Det": "Good",
+    "Mot": "Reasonable",
+    "Mgm": "Unsuited",
+    "Tct": "Average",
+    "Neg": "Unsuited"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Reasonable",
+    "Mot": "Reasonable"
+   },
+   "Scouting": {
+    "Ana D": "Competent",
+    "JCA": "Reasonable",
+    "JPA": "Reasonable",
+    "Jud SA": "Unsuited"
+   }
+  },
+  "Gabriel Larios": {
+   "team": "U18 Squad",
+   "functie": "Coach",
+   "Contract": {
+    "Age": "31",
+    "Nationality": "ESP",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€1,4K p/w",
+    "Expiring": "2032-6-30"
+   },
+   "Coaching": {
+    "Att": "Good",
+    "Def": "Average",
+    "GK": "Unsuited",
+    "Fit": "Reasonable",
+    "Pos": "Good",
+    "Set": "Reasonable",
+    "TCo": "Competent",
+    "Tec": "Good",
+    "Yng": "Competent"
+   },
+   "Mental": {
+    "Ada": "Competent",
+    "Auth": "Good",
+    "Det": "Good",
+    "Mot": "Competent",
+    "Mgm": "Average",
+    "Tct": "Competent",
+    "Neg": "Competent"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Reasonable",
+    "Ada": "Competent",
+    "Mot": "Competent"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Good",
+    "JPA": "Average",
+    "Jud SA": "Reasonable"
+   }
+  },
+  "Jurven Cicilia": {
+   "team": "U18 Squad",
+   "functie": "Manager",
+   "Contract": {
+    "Age": "31",
+    "Nationality": "BOE",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€525 p/w",
+    "Expiring": "2032-6-30"
+   },
+   "Coaching": {
+    "Att": "Competent",
+    "Def": "Good",
+    "GK": "Unsuited",
+    "Fit": "Reasonable",
+    "Pos": "Good",
+    "Set": "Competent",
+    "TCo": "Good",
+    "Tec": "Average",
+    "Yng": "Good"
+   },
+   "Mental": {
+    "Ada": "Average",
+    "Auth": "Average",
+    "Det": "Very Good",
+    "Mot": "Average",
+    "Mgm": "Good",
+    "Tct": "Average",
+    "Neg": "Competent"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Average",
+    "Mot": "Average"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Average",
+    "JPA": "Average",
+    "Jud SA": "Competent"
+   }
+  },
+  "Hasan Murat": {
+   "team": "U18 Squad",
+   "functie": "Coach",
+   "Contract": {
+    "Age": "35",
+    "Nationality": "TUR",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€420 p/w",
+    "Expiring": "2029-6-30"
+   },
+   "Coaching": {
+    "Att": "Good",
+    "Def": "Average",
+    "GK": "Unsuited",
+    "Fit": "Competent",
+    "Pos": "Average",
+    "Set": "Reasonable",
+    "TCo": "Average",
+    "Tec": "Competent",
+    "Yng": "Competent"
+   },
+   "Mental": {
+    "Ada": "Reasonable",
+    "Auth": "Competent",
+    "Det": "Average",
+    "Mot": "Average",
+    "Mgm": "Competent",
+    "Tct": "Competent",
+    "Neg": "Competent"
+   },
+   "Medical": {
+    "Phy": "Reasonable",
+    "SpS": "Reasonable",
+    "Ada": "Reasonable",
+    "Mot": "Average"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Average",
+    "JPA": "Average",
+    "Jud SA": "Reasonable"
+   }
+  },
+  "Corey Jones": {
+   "team": "U18 Squad",
+   "functie": "Coach",
+   "Contract": {
+    "Age": "32",
+    "Nationality": "WAL",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€330 p/w",
+    "Expiring": "2030-6-30"
+   },
+   "Coaching": {
+    "Att": "Average",
+    "Def": "Competent",
+    "GK": "Reasonable",
+    "Fit": "Competent",
+    "Pos": "Average",
+    "Set": "Competent",
+    "TCo": "Average",
+    "Tec": "Good",
+    "Yng": "Competent"
+   },
+   "Mental": {
+    "Ada": "Good",
+    "Auth": "Reasonable",
+    "Det": "Good",
+    "Mot": "Good",
+    "Mgm": "Reasonable",
+    "Tct": "Competent",
+    "Neg": "Reasonable"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Good",
+    "Mot": "Good"
+   },
+   "Scouting": {
+    "Ana D": "Reasonable",
+    "JCA": "Average",
+    "JPA": "Average",
+    "Jud SA": "Competent"
+   }
+  },
+  "Huub van de Haar": {
+   "team": "U18 Squad",
+   "functie": "Goalkeeping Coach",
+   "Contract": {
+    "Age": "32",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€320 p/w",
+    "Expiring": "2030-6-30"
+   },
+   "Coaching": {
+    "Att": "Competent",
+    "Def": "Unsuited",
+    "GK": "Reasonable",
+    "Fit": "Reasonable",
+    "Pos": "Reasonable",
+    "Set": "Reasonable",
+    "TCo": "Reasonable",
+    "Tec": "Competent",
+    "Yng": "Average"
+   },
+   "Mental": {
+    "Ada": "Competent",
+    "Auth": "Very Good",
+    "Det": "Outstanding",
+    "Mot": "Average",
+    "Mgm": "Average",
+    "Tct": "Reasonable",
+    "Neg": "Very Good"
+   },
+   "Medical": {
+    "Phy": "Reasonable",
+    "SpS": "Unsuited",
+    "Ada": "Competent",
+    "Mot": "Average"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Competent",
+    "JPA": "Competent",
+    "Jud SA": "Reasonable"
+   }
+  },
+  "Nick van Rijn": {
+   "team": "U18 Squad",
+   "functie": "Goalkeeping Coach",
+   "Contract": {
+    "Age": "33",
+    "Nationality": "NED",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€360 p/w",
+    "Expiring": "2030-6-30"
+   },
+   "Coaching": {
+    "Att": "Competent",
+    "Def": "Average",
+    "GK": "Average",
+    "Fit": "Average",
+    "Pos": "Competent",
+    "Set": "Competent",
+    "TCo": "Unsuited",
+    "Tec": "Unsuited",
+    "Yng": "Average"
+   },
+   "Mental": {
+    "Ada": "Very Good",
+    "Auth": "Outstanding",
+    "Det": "Very Good",
+    "Mot": "Average",
+    "Mgm": "Average",
+    "Tct": "Reasonable",
+    "Neg": "Competent"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Very Good",
+    "Mot": "Average"
+   },
+   "Scouting": {
+    "Ana D": "Unsuited",
+    "JCA": "Competent",
+    "JPA": "Reasonable",
+    "Jud SA": "Reasonable"
+   }
+  },
+  "Rudi Völler": {
+   "team": "U18 Squad",
+   "functie": "Coach",
+   "Contract": {
+    "Age": "36",
+    "Nationality": "GER",
+    "F/PT": "Full Time",
+    "Type": "Full Contract",
+    "Wage": "€1,9K p/w",
+    "Expiring": "2032-6-30"
+   },
+   "Coaching": {
+    "Att": "Competent",
+    "Def": "Unsuited",
+    "GK": "Unsuited",
+    "Fit": "Unsuited",
+    "Pos": "Competent",
+    "Set": "Reasonable",
+    "TCo": "Reasonable",
+    "Tec": "Competent",
+    "Yng": "Good"
+   },
+   "Mental": {
+    "Ada": "Very Good",
+    "Auth": "Competent",
+    "Det": "Outstanding",
+    "Mot": "Average",
+    "Mgm": "Competent",
+    "Tct": "Average",
+    "Neg": "Competent"
+   },
+   "Medical": {
+    "Phy": "Unsuited",
+    "SpS": "Unsuited",
+    "Ada": "Very Good",
+    "Mot": "Average"
+   },
+   "Scouting": {
+    "Ana D": "Reasonable",
+    "JCA": "Average",
+    "JPA": "Average",
+    "Jud SA": "Reasonable"
+   }
+  },
+  "_weergaven": [
+   "Contract",
+   "Coaching",
+   "Mental",
+   "Medical",
+   "Scouting"
+  ]
+ },
+ "relaties": {
+  "Edwin van der Sar": "Very Close",
+  "Michael Reiziger": "Very Close",
+  "Sami Hyypiä": "Very Close",
+  "Frank de Boer": "Very Close",
+  "Winston Bogarde": "Very Close",
+  "Clarence Seedorf": "Very Close",
+  "Frank Rijkaard": "Very Close",
+  "Edgar Davids": "Very Close",
+  "Ronald de Boer": "Very Close",
+  "Marc Overmars": "Very Close",
+  "Patrick Kluivert": "Very Close",
+  "Sander Westerveld": "Acquaintance",
+  "Jaap Stam": "Acquaintance",
+  "Phillip Cocu": "Very Close",
+  "Jari Litmanen": "Very Close",
+  "Juninho Paulista": "Acquaintance",
+  "Martijn Reuser": "Close",
+  "Mario Melchiot": "Very Close",
+  "Nwankwo Kanu": "Close",
+  "Alessandro Nesta": "Very Close",
+  "George Boateng": "Acquaintance",
+  "Finidi George": "Very Close",
+  "Ruud van Nistelrooij": "Own Player",
+  "Clyde Wijnhard": "Close",
+  "Fred Grim": "Close",
+  "Jimmy Floyd Hasselbaink": "Very Close",
+  "Roy Makaay": "Very Close",
+  "Pavel Nedvěd": "Own Player"
+ },
+ "duur_s": 282,
+ "waarden": {
+  "staf_ca": 10.9,
+  "staf_ca_contract": 36.1,
+  "stafbezetting": 57,
+  "zeer_close": 18,
+  "ongelukkig": 0,
+  "transferruimte": 26.8,
+  "salarisruimte": 180.0,
+  "training_5ster": 0,
+  "training_sterren": 3.83,
+  "faciliteiten": 74,
+  "stadion": 25723
+ }
+}

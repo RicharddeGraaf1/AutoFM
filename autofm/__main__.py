@@ -41,6 +41,16 @@ def main() -> None:
     di.add_argument("png", help="Pad naar screenshot, bv. logs/screens/....png")
     di.add_argument("zin", help='Te zoeken UI-tekst, bv. "team talk".')
     di.add_argument("label", help="Template-label, bv. team_talk.")
+    wa = sub.add_parser("wat", help="Wat zou de lus op dit screenshot doen? "
+                                    "Console + overlay-PNG (fase 3).")
+    wa.add_argument("png", help="Pad naar een screenshot, bv. logs/screens/....png")
+    wa.add_argument("--staat", help="JSON met lus-tellers om een situatie na te "
+                                    "spelen, bv. {\"wedstrijd_net_gestart\": true}.")
+    rp = sub.add_parser("replay", help="Trace van een run omzetten naar een "
+                                       "doorbladerbare replay.html (fase 3).")
+    rp.add_argument("map", help="Map van de run, bv. logs/trace/r20260823_160000")
+    rp.add_argument("--herbereken", action="store_true",
+                    help="beslis() opnieuw over de bewaarde frames: wat zou hij nu doen?")
     sub.add_parser("notify-setup", help="Eenmalig: Telegram-bot koppelen (chat_id).")
     sub.add_parser("notify-test", help="Testmelding + testvraag via Telegram.")
     gs = sub.add_parser("grab-session", help="Screenshot-sessie: F9=afdruk, F12=stop.")
@@ -87,6 +97,14 @@ def main() -> None:
         from autofm.tools import distill_log
 
         raise SystemExit(distill_log(args.png, args.zin, args.label))
+    elif args.cmd == "wat":
+        from autofm.uitleg import wat
+
+        raise SystemExit(wat(args.png, args.staat))
+    elif args.cmd == "replay":
+        from autofm.uitleg import replay
+
+        raise SystemExit(replay(args.map, args.herbereken))
     elif args.cmd == "notify-setup":
         from autofm.tools import notify_setup
 

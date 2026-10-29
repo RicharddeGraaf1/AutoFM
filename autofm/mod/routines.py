@@ -1,0 +1,872 @@
+"""Vaste routines naast de speel-lus (regels van Richard, overgenomen uit de schermvariant van AutoFM).
+
+1. Praise — elke maand: Squad › Training › Individual Training; elke speler met een trainingsrating
+   strikt hoger dan 8.0 prijzen (Praise Training/Development → "keep going" → End Chat). Per speler
+   hooguit één keer per 30 dagen (FM heeft zelf ook een afkoeling: dan is de knop er niet).
+2. Scouting Finished — bericht "I have now finished scouting <naam>." → die speler opnieuw scouten:
+   rechtsklik op de naam → Report → Assign to Scouting Pool → For 4 Matches (dan blijft zijn
+   interesse in onze club warm).
+
+Contextmenu's zijn geen gewone knoppen: die gaan met de muis (positie via de mod, /waar).
+Geheugen (laatste praise per speler, al opnieuw gescoute spelers) in logs/mod_routines.json.
+"""
+import datetime
+import json
+import pathlib
+import re
+import time
+
+from autofm.mod.client import Mod, schoon
+
+GEHEUGEN = pathlib.Path(__file__).resolve().parents[2] / "logs" / "mod_routines.json"
+PRAISE_DREMPEL = 8.0          # strikt groter dan (8.00 telt niet)
+PRAISE_INTERVAL = 30          # dagen per speler
+PRAISE_DREMPEL_BAND = 7.0     # lagere drempel voor spelers zonder goede band met de manager (benchmark-actie)
+PRAISE_OPTIES = ("keep going", "well done", "keep it up")       # Quick Chat: training, ontwikkeling, positie/rol
+SCOUT_ZIN = re.compile(r"finished scouting (.+?)\.(?:\s|$)", re.IGNORECASE)   # zin loopt door na de naam
+RATING = re.compile(r"^\d{1,2}[.,]\d{1,2}$")
+
+
+def geheugen() -> dict:
+    try:
+        return json.loads(GEHEUGEN.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"praise_ronde": "", "praise": {}, "gescout": {}}
+
+
+def bewaar(g: dict):
+    GEHEUGEN.parent.mkdir(exist_ok=True)
+    GEHEUGEN.write_text(json.dumps(g, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def _menu(mod: Mod) -> list[str]:
+    """Teksten van open contextmenu's (alles boven de bovenbalk en het gewone scherm)."""
+    t = mod._vraag("/tekst2")
+    return [schoon(x["t"]) for x in t if x["boven"] > 2] if isinstance(t, list) else []
+
+
+def _esc(mod: Mod = None):
+    """Open contextmenu sluiten. Escape doet dat in FM niet; een klik op een lege plek (rechts van het
+    kruimelpad bovenin) wel. Zonder mod: alleen Escape (Quick Chat e.d.)."""
+    import pyautogui
+    if mod is None:
+        pyautogui.press("esc")
+        return
+    for _ in range(2):
+        if not _menu(mod):
+            return
+        mod.klik_xy(1000, 106); time.sleep(0.6)
+
+
+# ---- 1. praise -------------------------------------------------------------------------------
+
+def praise_nodig(d: datetime.date) -> bool:
+    """Eén ronde per kalendermaand (de eerste rustige dag van de maand); mislukt → de volgende dag opnieuw."""
+    g = geheugen()
+    return bool(d) and g.get("praise_ronde", "")[:7] != d.isoformat()[:7] and g.get("praise_poging") != d.isoformat()
+
+
+def _wacht_klik(mod: Mod, tekst: str, wacht: float = 8) -> bool:
+    """Klik zodra de knop in beeld is (schermen bouwen soms even op)."""
+    t0 = time.time()
+    while time.time() - t0 < wacht:
+        if tekst in mod.knoppen() and mod.klik(tekst).get("ok"):
+            return True
+        time.sleep(1)
+    return False
+
+
+def ratings(mod: Mod) -> dict[str, float]:
+    """Individual Training-lijst → {speler: trainingsrating}. Volgorde in de lijst: naam, rol, positie, rating."""
+    kn = mod._vraag("/knoppen2")
+    namen = {schoon(b["t"]) for b in kn if b["boven"] == 2} if isinstance(kn, list) else set()
+    uit, naam = {}, None
+    for x in mod._vraag("/tekst2"):
+        if x["boven"] != 2:
+            continue
+        t = schoon(x["t"])
+        if t in namen:
+            naam = t
+        elif naam and (RATING.match(t) or t == "-"):
+            if t != "-":
+                uit[naam] = float(t.replace(",", "."))
+            naam = None
+    return uit
+
+
+def praise(mod: Mod, d: datetime.date, log=print) -> list[str]:
+    """Praise-ronde; geeft de geprezen spelers terug. Eindigt altijd weer op de Portal."""
+    g = geheugen()
+    g["praise_poging"] = d.isoformat(); bewaar(g)           # mislukt het, dan morgen opnieuw (niet elke stap)
+    geprezen = []
+    try:
+        for stap in ("Squad", "Training", "Individual Training"):
+            if not _wacht_klik(mod, stap):
+                log(f"🏋️ praise: '{stap}' niet gevonden — morgen opnieuw (knoppen: {mod.knoppen()[:25]})")
+                return geprezen
+            time.sleep(2)
+        rs = ratings(mod)
+        if not rs:
+            log("🏋️ praise: geen trainingsratings gelezen — morgen opnieuw")
+            return geprezen
+        g["praise_ronde"] = d.isoformat()
+        from autofm.mod.benchmark import lees_acties
+        band_laag = set(lees_acties().get("band_laag") or [])     # benchmark: nog geen goede band met de manager
+        for naam, r in sorted(rs.items(), key=lambda x: -x[1]):
+            if r <= (PRAISE_DREMPEL_BAND if naam in band_laag else PRAISE_DREMPEL):
+                continue
+            vorig = g["praise"].get(naam)
+            if vorig and (d - datetime.date.fromisoformat(vorig)).days < PRAISE_INTERVAL:
+                continue
+            if not mod._vraag("/kies", post=True, t=naam).get("ok"):
+                continue
+            time.sleep(1.5)
+            if "Praise Training/Development" not in mod.knoppen():
+                g["praise"][naam] = d.isoformat()            # FM's eigen afkoeling (net al geprezen)
+                continue
+            mod.klik_zeker("Praise Training/Development"); time.sleep(1.5)
+            vk = mod.voorste_laag()[0]
+            optie = next((k for o in PRAISE_OPTIES for k in vk if o in k.lower()), None)
+            if not optie:
+                log(f"🏋️ praise {naam}: geen bekende Quick Chat-optie ({vk[:5]})")
+                if "End Chat" in vk:
+                    mod.klik_zeker("End Chat")
+                else:
+                    _esc()
+                time.sleep(1)
+                continue
+            mod.klik_zeker(optie); time.sleep(1.5)
+            if "End Chat" in mod.voorste_laag()[0]:
+                mod.klik_zeker("End Chat"); time.sleep(1.2)
+            g["praise"][naam] = d.isoformat()
+            geprezen.append(f"{naam} ({r:.2f})")
+        return geprezen
+    finally:
+        bewaar(g)
+        mod.klik("Portal"); time.sleep(2)
+
+
+# ---- 2. scouting finished ----------------------------------------------------------------------
+
+def scout_naam(teksten: list[str]) -> str | None:
+    """Naam uit 'I have now finished scouting <naam>.' (de berichttekst; de kop heeft een andere volgorde)."""
+    for t in teksten:
+        m = SCOUT_ZIN.search(t)
+        if m and m.group(1).strip():
+            return m.group(1).strip()
+    return None
+
+
+def opnieuw_scouten(mod: Mod, naam: str, d: datetime.date, log=print) -> str:
+    """Rechtsklik op de naam-link → Report → Assign to Scouting Pool → For 4 Matches."""
+    g = geheugen()
+    if g["gescout"].get(naam) == d.isoformat():
+        return "al gedaan"
+    g["gescout"][naam] = d.isoformat(); bewaar(g)
+    uitkomst = "gestrand"
+    try:
+        if not mod.klik_muis(naam, "right"):
+            return "naam niet gevonden"
+        time.sleep(1.2)
+        for stap in ("Report", "Assign to Scouting Pool", "For 4 Matches"):
+            menu = _menu(mod)
+            if any(t in menu for t in ("Scouting In Progress", "Cancel Assignment", "Remove From Scouting Pool")):
+                uitkomst = "wordt al gescout"
+                return uitkomst
+            if stap not in menu:
+                log(f"🔭 {naam}: '{stap}' niet in het menu ({menu[:8]})")
+                return uitkomst
+            mod.klik_muis(stap, haaks=True); time.sleep(1.0)
+        uitkomst = "4 wedstrijden in de scoutingpool"
+        return uitkomst
+    finally:
+        _esc(mod)                                            # menu nooit open laten staan
+        log(f"🔭 {naam}: {uitkomst}")
+
+
+# ---- 3. selectie: onbeschikbare spelers eruit ------------------------------------------------------
+
+NIET_BESCHIKBAAR = re.compile(r"^(.+?) is not available and must be removed from the squad", re.IGNORECASE)
+
+
+def onbeschikbaren_eruit(mod: Mod, log=print) -> list[str]:
+    """Squad Registration (interland): 'Ask Assistant to Pick' laat geblesseerden staan en dan blijft
+    Confirm grijs. Per melding '<naam> is not available …' de registratieschakelaar (kolom Reg) van die
+    speler uitzetten. De rij moet in beeld zijn: zo nodig door de lijst scrollen."""
+    import pyautogui
+    weg = []
+    for naam in [m.group(1) for m in map(NIET_BESCHIKBAAR.match, mod.tekst()) if m]:
+        reg = mod._vraag("/waar", t="Reg")
+        melding = mod._vraag("/waar", t=f"{naam} is not available")
+        if not (reg.get("ok") and melding.get("ok")):
+            continue
+        rij = None
+        for _ in range(40):
+            w = mod._vraag("/waar", t=naam)              # exacte naam = de rij; anders valt hij op de melding terug
+            if w.get("ok") and reg["y"] < w["y"] < melding["y"] - 25:
+                rij = w
+                break
+            mod.klik_xy(reg["x"] + 300, (reg["y"] + melding["y"]) // 2, alleen_bewegen=True)
+            pyautogui.scroll(-240); time.sleep(0.5)
+        if rij is None:
+            log(f"📋 selectie: {naam} niet gevonden in de lijst")
+            continue
+        mod.klik_xy(reg["x"] + 14, rij["y"]); time.sleep(1.5)
+        weg.append(naam)
+        log(f"📋 selectie: {naam} (niet beschikbaar) eruit gehaald")
+    return weg
+
+
+# ---- 4. wedstrijdinfo voor het archief ---------------------------------------------------------
+
+FIXTURE_DAG = re.compile(r"^[A-Z][a-z]{2} (\d{1,2})-(\d{1,2})$")      # 'Sat 12-13' = 13 december
+
+
+def wedstrijd_info(mod: Mod, d: datetime.date) -> dict:
+    """Tegenstander, competitie en thuis/uit van de wedstrijd op datum d, uit het blok 'Fixture Schedule'
+    (datum, competitie, tegenstander, H/A, uitslag). Leeg als het blok niet in beeld is."""
+    try:
+        t = mod.tekst()
+    except Exception:
+        return {}
+    for i, x in enumerate(t[:-3]):
+        m = FIXTURE_DAG.match(x)
+        if m and (int(m.group(1)), int(m.group(2))) == (d.month, d.day) and t[i + 3] in ("H", "A", "N"):
+            return {"competitie": t[i + 1], "tegenstander": t[i + 2], "thuis": t[i + 3]}
+    return {}
+
+
+# ---- 5. youth intake ---------------------------------------------------------------------------
+# Regel (Richard, 19 okt): contract voor elke kandidaat met PA > 110 of persoonlijkheid Model Citizen; de
+# staf biedt zelf ook een deel een contract aan — die aanbiedingen aan anderen worden ingetrokken.
+
+JEUGD_PA = 110
+
+
+def _sluit_menu(mod: Mod):
+    _esc(mod)
+
+
+def _naar_kandidaten(mod: Mod) -> bool:
+    for stap in ("Squad", "Youth Setup", "Youth Candidates"):
+        if not _wacht_klik(mod, stap):
+            return False
+        time.sleep(2)
+    return True
+
+
+def _kandidaat_in_beeld(mod: Mod, naam: str) -> bool:
+    import pyautogui
+    mod.klik_xy(900, 650, alleen_bewegen=True)
+    for richting in (-240, 240):
+        for _ in range(15):
+            w = mod._vraag("/waar", t=naam)
+            if w.get("ok") and 330 < w["y"] < 900:
+                return True
+            pyautogui.scroll(richting); time.sleep(0.5)
+    return False
+
+
+def _contractmenu(mod: Mod, naam: str) -> list[str] | None:
+    """Rechtsklik op de kandidaat → Contract; geeft de items van het submenu (na 'Misc'), of None."""
+    _sluit_menu(mod)
+    if not _kandidaat_in_beeld(mod, naam) or not mod.klik_muis(naam, "right"):
+        return None
+    time.sleep(1.3)
+    menu = _menu(mod)
+    if not menu or menu[0] != naam:                      # menu van een andere speler: niets doen
+        _sluit_menu(mod)
+        return None
+    mod.klik_muis("Contract", haaks=True); time.sleep(1.3)
+    menu = _menu(mod)
+    return menu[menu.index("Misc") + 1:] if "Misc" in menu else []
+
+
+def _intrekken(mod: Mod, naam: str) -> str:
+    sub = _contractmenu(mod, naam)
+    if not sub or "Withdraw Contract Offer" not in sub:
+        _sluit_menu(mod)
+        return "geen aanbod"
+    mod.klik_muis("Withdraw Contract Offer", haaks=True); time.sleep(1.8)
+    vk, vt = mod.voorste_laag()
+    if "Yes" in vk and any(naam in t for t in vt):        # bevestiging moet over DEZE speler gaan
+        mod.klik_zeker("Yes"); time.sleep(1.5)
+        return "aanbod ingetrokken"
+    if "No" in vk:
+        mod.klik_zeker("No")
+    _sluit_menu(mod)
+    return "bevestiging klopte niet — niets gedaan"
+
+
+def _aanbieden(mod: Mod, naam: str) -> str:
+    from autofm.mod.contract import onderhandel
+    _naar_kandidaten(mod)
+    if not _kandidaat_in_beeld(mod, naam):
+        return "niet in beeld"
+    w = mod._vraag("/waar", t=naam)
+    mod.klik_xy(128, w["y"] + 10); time.sleep(1.2)       # selectievakje (Sel.) van deze rij
+    mod.klik_muis("Actions"); time.sleep(1.5)
+    menu = _menu(mod)
+    if not menu or menu[0] != naam or "Approach To Sign" not in menu:
+        _sluit_menu(mod)
+        return f"Actions-menu klopte niet"
+    mod.klik_muis("Approach To Sign", haaks=True); time.sleep(3)
+    if "Finalise Promises" in mod.voorste_laag()[0]:
+        beloften_afronden(mod, naam)
+    if "Negotiate Contract" in mod.voorste_laag()[0]:
+        mod.klik_zeker("Negotiate Contract"); time.sleep(2.5)
+    uit = onderhandel(mod, log=lambda *_: None); time.sleep(2)
+    if "Exit Talks" in mod.voorste_laag()[0]:
+        mod.klik_zeker("Exit Talks"); time.sleep(2)
+    return f"contract aangeboden ({uit})"
+
+
+def jeugd_kandidaten(mod: Mod) -> list[str]:
+    """Namen in Youth Candidates (knop gevolgd door een land)."""
+    kn = mod._vraag("/knoppen2")
+    knoppen = [schoon(b["t"]) for b in kn if b["boven"] == 2] if isinstance(kn, list) else []
+    t = [schoon(x["t"]) for x in mod._vraag("/tekst2") if x["boven"] == 2]
+    uit = []
+    for i in range(len(t) - 2):
+        if t[i] in knoppen and t[i] not in uit and re.match(r"^(GK|SW|D|DM|M|AM|ST|WB)\b", t[i + 2] or ""):
+            uit.append(t[i])
+    return uit
+
+
+def youth_intake(mod: Mod, save_pad: str, d: datetime.date, log=print) -> list[tuple[str, str]]:
+    """Alle kandidaten langs: aanbieden of intrekken volgens de regel. PA/persoonlijkheid uit de save."""
+    from autofm.mod.clubmodel import uit_save
+    import pyautogui
+    g = geheugen()
+    g["jeugd_poging"] = d.isoformat(); bewaar(g)          # vandaag niet nog eens
+    if not _naar_kandidaten(mod):
+        return []
+    namen = []
+    mod.klik_xy(900, 650, alleen_bewegen=True)
+    for _ in range(10):
+        namen += [n for n in jeugd_kandidaten(mod) if n not in namen]
+        pyautogui.scroll(-480); time.sleep(0.6)
+    if not namen:
+        log("🌱 youth intake: (nog) geen kandidaten")
+        mod.klik("Portal"); time.sleep(2)
+        return []
+    g["jeugd_jaar"] = d.year; g["jeugd_datum"] = d.isoformat(); bewaar(g)                     # kandidaten gevonden: dit jaar klaar
+    info = {s["naam"]: s for s in uit_save(save_pad, teams=set(range(65536)), nu=d)} if save_pad else {}
+    uit = []
+    for naam in namen:
+        s = info.get(naam)
+        if not s:
+            uit.append((naam, "niet in de save — overgeslagen")); continue
+        mc = s.get("persoonlijkheid_afgeleid") == "Model Citizen"
+        wil = s["pa"] > JEUGD_PA or mc
+        _naar_kandidaten(mod)
+        sub = _contractmenu(mod, naam)
+        heeft = bool(sub and "Withdraw Contract Offer" in sub)
+        _sluit_menu(mod)
+        if wil and not heeft:
+            r = _aanbieden(mod, naam)
+        elif not wil and heeft:
+            _naar_kandidaten(mod); r = _intrekken(mod, naam)
+        else:
+            r = "aanbod staat" if heeft else "geen aanbod (zo laten)"
+        uit.append((naam, f"PA {s['pa']}{', Model Citizen' if mc else ''}: {r}"))
+        log(f"🌱 {naam}: PA {s['pa']}{' MC' if mc else ''} → {r}")
+    mod.klik("Portal"); time.sleep(2)
+    return uit
+
+
+def youth_intake_nodig(mod: Mod, d: datetime.date, teksten: list[str]) -> bool:
+    """Eén keer per jaar: vanaf 26 maart (FM's intakedag in deze database) dagelijks proberen tot er
+    kandidaten zijn; een bericht over de intake triggert ook."""
+    g = geheugen()
+    if g.get("jeugd_jaar") == d.year or not (3 <= d.month <= 5) or g.get("jeugd_poging") == d.isoformat():
+        return False
+    bericht = any("youth intake" in t.lower() for t in teksten)
+    return bericht or (d.month, d.day) >= (3, 26)
+
+
+# ---- 6. binnenkomende biedingen ----------------------------------------------------------------
+# v1 (testrun 20 okt): alle binnenkomende transfer- en huurbiedingen afwijzen (transfers doet Richard;
+# verhuur voor speeltijd komt in fase B). Scherm: Recruitment › Transfer Activity — links per speler de
+# biedingen, rechts de details; het vakje links onderin selecteert alle biedingen van die speler, dan
+# wordt 'Reject Offer' actief (de knoppen zijn geen FM-knoppen: muis).
+
+def _biedlijst(t: list[str]) -> list[tuple[str, str]]:
+    """Linkerlijst 'Most Recent Offers': (speler, status) — status 'Offer Made', '2 Offers', 'Work Permit', …"""
+    if "Most Recent Offers" not in t:
+        return []
+    i = t.index("Most Recent Offers") + 1
+    eind = next((k for k in range(i, len(t)) if t[k].startswith("Potential Transfer")), len(t))
+    rij = t[i:eind]
+    return [(rij[k], rij[k + 1]) for k in range(0, len(rij) - 1, 2)]
+
+
+NEDERLAND = 158
+GOED_BOD = 1.5                 # buitenlander: verkopen vanaf 1,5× de marktwaarde (bovenkant van FM's schatting)
+GOED_BOD_TALENT = 2.5          # … en vanaf 2,5× bij PA ≥ 180 en hoogstens 23 jaar
+BIEDSCHERM_LOG = pathlib.Path(__file__).resolve().parents[2] / "logs" / "biedscherm.jsonl"
+
+
+def marktwaarde(t: list[str]) -> float | None:
+    """Marktwaarde op het biedingenscherm ('Value' / 'Transfer Value', ook een bereik '€8M - €12M': de bovenkant)."""
+    from autofm.mod.transfers import GELD, geld
+    for i, x in enumerate(t[:-1]):
+        if x in ("Value", "Transfer Value", "Estimated Value", "Market Value"):
+            bedragen = [geld(m.group(0)) for m in GELD.finditer(t[i + 1])]
+            if bedragen:
+                return max(bedragen)
+    return None
+
+
+def bod_bedragen(t: list[str]) -> list[float]:
+    """Transfersom per openstaand bod op het biedingenscherm: het bedrag direct na 'Offer Made' ('€2,3M (€3,2M)':
+    nu, tussen haakjes inclusief termijnen/bonussen → het eerste). Een huurbod ('€71K (€105K) p/m') telt als 0.
+    28 okt: eerder telde elk bedrag in 'Status & Fees' mee, ook 'Buy-back: €25,5M' — Nesta ging zo voor €1,9M weg."""
+    from autofm.mod.transfers import geld
+    return [0.0 if ("p/m" in d["bedrag"] or "p/w" in d["bedrag"]) else (geld(d["bedrag"]) or 0.0)
+            for d in bod_details(t)]
+
+
+KERN = 18                      # zoveel beste spelers (CA, A-selectie) worden nooit verhuurd
+
+
+BOD_BEDRAG = re.compile(r"^€[\d.,]+[KM]? \(€[\d.,]+[KM]?\)")
+
+
+def bod_details(t: list[str]) -> list[dict]:
+    """Openstaande biedingen op het biedingenscherm: club, soort ('Transfer', 'Loan', 'Loan To Buy'), de regels
+    (voorwaarden) en het bedrag na 'Offer Made'. Volgorde in 'Status & Fees': club, soort, voorwaarden…,
+    'Offer Made', bedrag."""
+    j = t.index("Status & Fees") + 1 if "Status & Fees" in t else 0
+    k = next((n for n, x in enumerate(t) if "Unresponded Offers" in x), len(t))
+    uit, blok = [], []
+    n = j
+    while n < k:
+        # een bod eindigt met <status> <bedrag>, bv. 'Offer Made' '€2,3M (€3,2M)' of 'Contract' '€430 (€430) p/m'
+        # (29 okt: al geaccepteerde biedingen hebben status 'Contract'; alleen 'Offer Made' staat nog open)
+        if n + 1 < k and BOD_BEDRAG.match(t[n + 1]) and blok:
+            if t[n] == "Offer Made":
+                uit.append({"club": blok[0], "soort": blok[1] if len(blok) > 1 else "", "regels": blok[2:],
+                            "bedrag": t[n + 1]})
+            blok = []; n += 2; continue
+        if not blok and t[n].startswith("Wages:"):          # hoort nog bij het vorige (huur)bod
+            if uit:
+                uit[-1]["regels"].append(t[n])
+            n += 1; continue
+        blok.append(t[n]); n += 1
+    return uit
+
+
+def huur_zonder_koop(details: list[dict]) -> bool:
+    """Richard 28 okt: huurbiedingen zonder koopoptie doorgaans accepteren (spelers maken minuten). Alleen als
+    álle openstaande biedingen gewone huur zijn ('Accept Offer' geldt voor alle geselecteerde biedingen)."""
+    koop = ("buy", "option", "mandatory", "obligat", "future fee")
+    return bool(details) and all(d["soort"] == "Loan" and not any(w in r.lower() for r in d["regels"] for w in koop)
+                                 for d in details)
+
+
+def kern(spelers: dict[str, dict]) -> set[str]:
+    a = sorted((s for s in spelers.values() if s.get("clubindex") == 761), key=lambda s: -s["ca"])
+    return {s["naam"] for s in a[:KERN]}
+
+
+def pa_grens(spelers: dict[str, dict], n: int = 30) -> int:
+    pas = sorted((s["pa"] for s in spelers.values()), reverse=True)
+    return pas[n - 1] if len(pas) >= n else 0
+
+
+def verkoopbaar(speler: dict | None, spelers: dict[str, dict]) -> bool:
+    """Buitenlanders altijd (voor een goed bod); Nederlanders alleen vanaf 23 jaar met een PA buiten de beste 30
+    van de selectie — er zijn betere Nederlandse alternatieven (Richard 28 okt: zo verkocht hij Grim, CA 144/PA 147)."""
+    if not speler:
+        return False
+    if speler.get("nationaliteit_code") != NEDERLAND:
+        return True
+    return (speler.get("leeftijd") or 0) >= 23 and speler["pa"] < pa_grens(spelers)
+
+
+def verkoopgrens(speler: dict | None, waarde: float | None, spelers: dict | None = None) -> float | None:
+    """Richard 27-28 okt: verkopen voor een goed bod — buitenlanders, en Nederlanders met te weinig PA
+    (verkoopbaar); de rest nooit. Goed bod = 1,5× de bovenkant van FM's Transfer Value (2,5× bij toptalent)."""
+    if not waarde or not verkoopbaar(speler, spelers or {}):
+        return None
+    talent = speler.get("pa", 0) >= 180 and (speler.get("leeftijd") or 99) <= 23
+    return waarde * (GOED_BOD_TALENT if talent else GOED_BOD)
+
+
+_EIGEN = {}
+
+
+def eigen_spelers(save_pad: str | None) -> dict[str, dict]:
+    """Ajax-spelers uit de save op naam (nationaliteit, PA, leeftijd); per save-versie onthouden (±30 s)."""
+    if not save_pad:
+        return {}
+    try:
+        sleutel = (save_pad, pathlib.Path(save_pad).stat().st_mtime)
+        if sleutel not in _EIGEN:
+            from autofm.mod.clubmodel import uit_save
+            _EIGEN.clear(); _EIGEN[sleutel] = {s["naam"]: s for s in uit_save(save_pad)}
+        return _EIGEN[sleutel]
+    except Exception:
+        return {}
+
+
+def _lijst_scrollen(mod: Mod, naam: str) -> dict:
+    """29 okt: spelers onderaan 'Most Recent Offers' (Cracea, Finidi George) staan buiten beeld; /waar vindt ze
+    dan niet. Muis op de lijst en naar beneden scrollen tot de naam zichtbaar is."""
+    import pyautogui
+    from autofm.mod.client import fm_voor
+    kop = mod._vraag("/waar", t="Most Recent Offers")
+    if not kop.get("ok") or not fm_voor():
+        return {"ok": False}
+    for _ in range(4):
+        mod.klik_xy(kop["x"], kop["y"] + 250, alleen_bewegen=True)
+        pyautogui.scroll(-600); time.sleep(1.2)
+        w = mod._vraag("/waar", t=naam)
+        if w.get("ok"):
+            return w
+    pyautogui.scroll(5000); time.sleep(0.8)                       # terug naar boven voor de volgende speler
+    return {"ok": False}
+
+
+def biedingen_afwijzen(mod: Mod, log=print, max_spelers: int = 30, save_pad: str | None = None) -> list[str]:
+    """Alle spelers met openstaande biedingen (status 'Offer Made' of 'N Offers') langs; andere statussen
+    (bv. 'Work Permit' = deal al rond) overslaan. Per speler: verkooplijst → accepteren vanaf 90% van het
+    minimum, verkoopbelofte → accepteren, buitenlander met een goed bod (verkoopgrens) → accepteren,
+    anders afwijzen (Nederlanders altijd)."""
+    spelers = eigen_spelers(save_pad)
+    if "Most Recent Offers" not in mod.tekst():
+        if "View All Offers" in mod.knoppen() and mod.klik_zeker("View All Offers").get("ok"):
+            time.sleep(3)
+        if "Most Recent Offers" not in mod.tekst():
+            # 29 okt: 'View All Offers' stond in de knoppenlijst maar was niet zichtbaar (weggescrold in het bericht)
+            mod.klik("Recruitment"); time.sleep(2.5); mod.klik("Transfer Activity"); time.sleep(3)
+    weg, gehad = [], set()
+    for _ in range(max_spelers):
+        t = mod.tekst()
+        open_ = [n for n, st in _biedlijst(t) if (st == "Offer Made" or st.endswith("Offers")) and n not in gehad]
+        if not open_:
+            break
+        naam = open_[0]; gehad.add(naam)
+        w = mod._vraag("/waar", t=naam)                             # speler in de linkerlijst kiezen: op de
+        if not w.get("ok"):                                        # statusregel onder de naam klikken (de naam
+            w = _lijst_scrollen(mod, naam)                         # zelf is een link naar het profiel)
+        if not w.get("ok"):
+            continue
+        mod.klik_xy(w["x"], w["y"] + 24); time.sleep(2)
+        t = mod.tekst()
+        if not any("Unresponded Offers" in x for x in t):
+            continue
+        u = mod._vraag("/waar", t="Unresponded Offers")
+        c = mod._vraag("/waar", t="Club")
+        if c.get("ok") and not u.get("ok"):
+            # veel biedingen (Larkin: 12): de regel 'N Unresponded Offers' staat onder in het paneel, buiten beeld
+            import pyautogui
+            from autofm.mod.client import fm_voor
+            for _ in range(5):
+                if not fm_voor():
+                    break
+                mod.klik_xy(c["x"], c["y"] + 250, alleen_bewegen=True)
+                pyautogui.scroll(-600); time.sleep(1.2)
+                u = mod._vraag("/waar", t="Unresponded Offers")
+                if u.get("ok"):
+                    break
+            c2 = mod._vraag("/waar", t="Club")
+            c = c2 if c2.get("ok") else c
+        if not (u.get("ok") and c.get("ok")):
+            log("💶 biedingen: scherm niet herkend"); break
+        mod.klik_xy(c["x"] - 97, u["y"]); time.sleep(1.2)        # alle biedingen van deze speler selecteren
+        verkoop = geheugen().get("verkopen", {}).get(naam)
+        if verkoop:
+            # alle biedingen staan geselecteerd: alleen accepteren als elk bod goed genoeg is
+            sommen = bod_bedragen(t)
+            hoogste = min(sommen) if sommen else 0
+            if hoogste >= 0.9 * verkoop["minimum"] and mod.klik_muis("Accept Offer"):
+                weg.append(f"{naam} (verkocht: bod €{hoogste / 1e6:.1f}M geaccepteerd)")
+                log(f"💶 {naam}: bod van €{hoogste / 1e6:.1f}M geaccepteerd (verkooplijst)")
+            else:
+                mod.klik_xy(c["x"] - 97, u["y"]); time.sleep(0.8)  # selectie weer weg, bod blijft staan
+                weg.append(f"{naam} (verkooplijst: hoogste bod €{hoogste / 1e6:.1f}M te laag, blijft staan)")
+                log(f"💶 {naam}: hoogste bod €{hoogste / 1e6:.1f}M onder het minimum — blijft staan")
+            time.sleep(2.5)
+            continue
+        sp = spelers.get(naam)
+        details = bod_details(t)
+        if (sp and huur_zonder_koop(details) and naam not in kern(spelers)
+                and naam not in geheugen().get("verkoopbelofte", {})):
+            # gewone huur zonder koopoptie, speler buiten de kern: accepteren (Richard 28 okt)
+            if mod.klik_muis("Accept Offer"):
+                time.sleep(2.5)
+                # op de verhuurlijst, anders annuleert de vaste regel de laatste bevestiging (28 okt: Jung, Zwaagstra)
+                g_ = geheugen(); g_.setdefault("verhuren", {})[naam] = {"sinds": datetime.date.today().isoformat(),
+                                                                        "reden": "huurbod geaccepteerd"}
+                bewaar(g_)
+                clubs = ", ".join(d["club"] for d in details)
+                weg.append(f"{naam} (verhuurd: huurbod {clubs} geaccepteerd)")
+                log(f"💶 {naam}: huurbod geaccepteerd ({clubs})")
+                continue
+        if sp and verkoopbaar(sp, spelers) and naam not in geheugen().get("verkoopbelofte", {}):
+            # buitenlander: verkopen bij een goed bod (Richard 27 okt); het scherm vastleggen om het tegenbod
+            # ('eerst opslaan, dan optimaliseren') later te ijken
+            # alle biedingen staan geselecteerd ('Accept Offer' geldt voor allemaal): het laagste bod telt
+            sommen = bod_bedragen(t)
+            hoogste = min(sommen) if sommen else 0
+            waarde = marktwaarde(t); grens = verkoopgrens(sp, waarde, spelers)
+            try:
+                with BIEDSCHERM_LOG.open("a", encoding="utf-8") as f:
+                    f.write(json.dumps({"naam": naam, "hoogste": hoogste, "waarde": waarde, "grens": grens,
+                                        "tekst": t, "knoppen": mod.knoppen()}, ensure_ascii=False) + "\n")
+            except OSError:
+                pass
+            if grens and hoogste >= grens and mod.klik_muis("Accept Offer"):
+                time.sleep(2.5)
+                g_ = geheugen(); g_.setdefault("verkocht", {})[naam] = {"bod": hoogste, "grens": grens}
+                bewaar(g_)
+                wie_ = "buitenlander" if sp.get("nationaliteit_code") != NEDERLAND else "Nederlander met lage PA"
+                weg.append(f"{naam} (verkocht: {wie_}, bod €{hoogste / 1e6:.1f}M ≥ €{grens / 1e6:.1f}M)")
+                log(f"💶 {naam}: bod van €{hoogste / 1e6:.1f}M geaccepteerd ({wie_}, waarde €{waarde / 1e6:.1f}M)")
+                continue
+            reden_ = (f"bod €{hoogste / 1e6:.1f}M < €{grens / 1e6:.1f}M" if grens else "marktwaarde niet gevonden")
+            if mod.klik_muis("Reject Offer"):
+                time.sleep(2.5)
+                weg.append(f"{naam} (afgewezen: verkoopbaar, {reden_})")
+            continue
+        # verkoopbelofte of verhuurbelofte ('verhuren': beschikbaar voor verhuur) → accepteren, anders afwijzen
+        actie = ("Accept Offer" if naam in geheugen().get("verkoopbelofte", {}) or naam in geheugen().get("verhuren", {})
+                 else "Reject Offer")
+        if not mod.klik_muis(actie):
+            log(f"💶 {naam}: '{actie}' niet gevonden"); continue
+        time.sleep(2.5)
+        weg.append(naam if actie == "Reject Offer" else f"{naam} (geaccepteerd: verkoopbelofte)")
+        log(f"💶 {naam}: {'bod geaccepteerd (belofte)' if actie == 'Accept Offer' else 'bod/biedingen afgewezen'}")
+    mod.klik("Portal"); time.sleep(2)
+    return weg
+
+
+VERKOOPBELOFTE = re.compile(r"Ensure the player is sold if a bid of (€[\d.,]+[KM]?) is received")
+
+
+def beloften_bijwerken(teksten: list[str]):
+    """Verkoopbeloften onthouden zodra ze in beeld zijn (bericht 'Player Targets and Promises', Squad › Promises):
+    tekst na de spelersnaam."""
+    g = geheugen(); vb = g.setdefault("verkoopbelofte", {}); nieuw = False
+    for i, t in enumerate(teksten[1:], 1):
+        m = VERKOOPBELOFTE.search(t)
+        if m and teksten[i - 1] in ("Richard de Graaf", "Manager", "Promises"):
+            continue                                   # tekst ervoor is niet de speler
+        if m and vb.get(teksten[i - 1]) != m.group(1):
+            vb[teksten[i - 1]] = m.group(1); nieuw = True
+    if nieuw:
+        bewaar(g)
+
+
+# ---- teambijeenkomst (einde seizoen, 31 mei 2027: het model kwam er niet uit) ---------------------------------
+# Nooit beloften of doelen (Richard): de onderwerpen 'aims' en 'promises' overslaan; het onderwerp clubvisie
+# kiezen, dan positieve/respectvolle antwoorden, afsluiten met 'nothing else to talk about' en End Chat.
+VERBODEN_PRAAT = ("promise", "aim", "target", "expect", "win the", "title")
+
+
+def teambijeenkomst(mod: Mod, log=print) -> str:
+    gekozen = []
+    for _ in range(10):
+        vk, _vt = mod.voorste_laag()
+        if "End Chat" in vk:
+            mod.klik_zeker("End Chat"); time.sleep(2)
+            break
+        opties = [k for k in vk if k not in ("Leave Meeting", "Richard de Graaf") and len(k) > 25]
+        if len(opties) == 1 and "promise" not in opties[0].lower():
+            # verplichte openingszin van FM (voorseizoen: "...chance of winning the title...") — geen keus
+            gekozen.append(opties[0][:60]); mod.klik_zeker(opties[0]); time.sleep(3.5); continue
+        goed = [k for k in opties if not any(v in k.lower() for v in VERBODEN_PRAAT + ("approach",))]
+        keuze = (next((k for k in goed if "club vision" in k.lower()), None)
+                 or next((k for k in goed if "reaction i was after" in k.lower()), None)
+                 or next((k for k in goed if "respect" in k.lower() and "happy" in k.lower()), None)
+                 or next((k for k in goed if "pleased" in k.lower() or "thank" in k.lower()), None)
+                 or next((k for k in goed if "nothing else" in k.lower()), None)
+                 or (goed[0] if goed else None))
+        if not keuze:
+            if "Leave Meeting" in vk:
+                mod.klik_zeker("Leave Meeting"); time.sleep(2)
+            break
+        gekozen.append(keuze[:60]); mod.klik_zeker(keuze); time.sleep(3.5)
+    log(f"🗣️ teambijeenkomst: {' | '.join(gekozen) or 'verlaten'}")
+    return "; ".join(gekozen)
+
+
+def beloften_afronden(mod: Mod, naam: str = "") -> list[str]:
+    """Scherm 'Finalise Promises' (begin van een contractgesprek): de gevraagde beloften vastleggen
+    (logs/beloften_scherm.jsonl, om dit scherm later beloftevrij te kunnen afhandelen — Richard: nooit beloften)
+    en een huurbelofte meteen inplannen (geheugen 'verhuur_gepland' → verhuur_aanbieden), zodat die altijd wordt
+    nagekomen. Daarna door (Finalise Promises)."""
+    vk, vt = mod.voorste_laag()
+    try:
+        with open(GEHEUGEN.parent / "beloften_scherm.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps({"t": datetime.datetime.now().isoformat(timespec="seconds"), "speler": naam,
+                                "knoppen": vk, "teksten": vt}, ensure_ascii=False) + chr(10))
+    except OSError:
+        pass
+    beloften = [t for t in vt if len(t) > 15 and any(w in t.lower() for w in ("loan", "playing time", "promise",
+                                                                                "first team", "sold if"))]
+    if naam and any("loan move" in t.lower() for t in beloften):
+        g = geheugen(); g.setdefault("verhuur_gepland", {})[naam] = datetime.date.today().isoformat(); bewaar(g)
+    mod.klik_zeker("Finalise Promises"); time.sleep(2.5)
+    return beloften
+
+
+def verhuur_aanbieden(mod: Mod, naam: str, log=print) -> bool:
+    """Speler op 'Available for loan' (profiel › Actions › Transfer › Loan Status). Voor de belofte 'Find a suitable
+    loan move' (jeugdcontracten, jun 2027) en later voor talenten zonder speeltijd. Biedingen voor deze spelers
+    worden in biedingen_afwijzen geaccepteerd (geheugen 'verhuren')."""
+    from autofm.mod.transfers import profiel_openen
+    if not profiel_openen(mod, naam) or not mod.klik_muis("Actions"):
+        return False
+    time.sleep(1.5)
+    for stap in ("Transfer", "Loan Status"):               # eerst horizontaal, dan verticaal (submenu's)
+        if not mod.klik_muis(stap, haaks=True):
+            _esc(mod); return False
+        time.sleep(1.3)
+    if not mod.klik_muis("Available for loan", haaks=True):
+        _esc(mod); return False
+    time.sleep(2)
+    if "Yes" in mod.voorste_laag()[0]:
+        mod.klik_zeker("Yes"); time.sleep(2)
+    g = geheugen(); g.setdefault("verhuren", {})[naam] = datetime.date.today().isoformat(); bewaar(g)
+    log(f"🔁 {naam}: beschikbaar voor verhuur")
+    return True
+
+
+def aanvoerder(mod: Mod, log=print) -> str:
+    """Nieuwe aanvoerder kiezen (8 jun 2027: Danny Blind vertrok, het model kwam er niet uit). Squad › Dynamics ›
+    Captains; in het kaartje van de assistent 'Select Captain' aanwijzen (submenu met spelers, FM zet de meest
+    geschikte bovenaan: Frank de Boer, Leadership 20) → eerste naam → Yes → Acknowledge and Move On."""
+    mod.klik("Squad"); time.sleep(2); mod.klik("Dynamics"); time.sleep(3); mod.klik("Captains"); time.sleep(3)
+    w = mod._vraag("/waar", t="Select Captain")
+    if not w.get("ok"):
+        return "Select Captain niet gevonden"
+    mod.klik_xy(w["x"], w["y"], alleen_bewegen=True); time.sleep(1.8)
+    t = mod._vraag("/tekst2")
+    laag = max((x["orde"], x["boven"]) for x in t if x["orde"] < 4)
+    namen = [schoon(x["t"]) for x in t if (x["orde"], x["boven"]) == laag]
+    if not namen or not mod.klik_muis(namen[0], haaks=True):
+        return "geen spelerslijst"
+    time.sleep(2.5)
+    if "Yes" in mod.voorste_laag()[0]:
+        mod.klik_zeker("Yes"); time.sleep(2.5)
+    if "Acknowledge and Move On" in mod.voorste_laag()[0]:
+        mod.klik_zeker("Acknowledge and Move On"); time.sleep(2)
+    log(f"©️ aanvoerder: {namen[0]}")
+    return namen[0]
+
+
+def maandelijks(soort: str, d: datetime.date, halve: bool = False) -> bool:
+    """True als routine 'soort' deze kalendermaand nog niet gedraaid heeft; markeert hem meteen als gedaan
+    (een mislukte ronde wordt dus niet elke dag opnieuw geprobeerd). halve=True: per halve maand (1-15, 16-eind),
+    bv. werving in een transferperiode (29 okt: er bleef €14M over)."""
+    g = geheugen(); sleutel = f"{soort}_maand"
+    periode = d.isoformat()[:7] + (("a" if d.day <= 15 else "b") if halve else "")
+    if g.get(sleutel) == periode or g.get(f"{soort}_poging") == d.isoformat():
+        return False                                        # deze periode gedaan, of vandaag al geprobeerd
+    g[f"{soort}_poging"] = d.isoformat()
+    g[sleutel] = periode; bewaar(g)
+    return True
+
+
+# ---- 7. rotatie vóór elke wedstrijd ---------------------------------------------------------------
+# Richard 20 okt: de vaste kern kreeg alle minuten (veel 'Heavy'/'High risk'), talenten met hoge PA (Stam, Van
+# Nistelrooij, Makaay, Hasselbaink) bijna niets, Blind te veel → Bogarde boos. Quick Pick-keuzelijst (FM26):
+# Pick Without Restriction / Pick Rotated Squad / Pick Youth Prospects / Manage Team Line-up / Pick Roles / Clear;
+# de knop 'Quick Pick' zelf kiest direct de beste ploeg.
+
+TOPDUELS = ("Champions League", "Super Cup", "Europa League", "Final", "World Cup", "Euro", "Nations League",
+            "Intercontinental", "International League")     # interlands (Oranje): beste elf
+TOPCLUBS = ("PSV", "Feyenoord")
+WEDSTRIJD = re.compile(r"^(.+?) ?\((H|A|N)\) (Today|Tomorrow)$")
+
+
+def wizard(mod: Mod) -> bool:
+    """FM's tactiekwizard ('Create New Tactic' / 'Choose a Tactical Style') in beeld: de opstelling is dan
+    ongeldig en Instant Result loopt eindeloos rond."""
+    return any(t in ("Create New Tactic", "Choose a Tactical Style") for t in mod.voorste_laag()[1])
+
+
+def rotatie(mod: Mod, log=print, poging: int = 0) -> str:
+    """Op het opstellingsscherm: beste elf voor topduels, jeugd voor oefenwedstrijden, anders geroteerd.
+    poging: zoveel keer is deze wedstrijd al opnieuw gespeeld. Vanaf de derde poging de beste elf (29 okt: een
+    testimonial tegen Real Madrid en een oefenduel tegen Man Utd met Full Rotation kostten 11 en 10 pogingen;
+    Richard: ook oefenduels moeten gewonnen worden)."""
+    t = mod.tekst()
+    comp = next((x[len("Rules - "):] for x in t if x.startswith("Rules - ")), "")
+    tegen = next((m.group(1) for m in map(WEDSTRIJD.match, t) if m), "")
+    sub = None                      # 'Pick Rotated Squad' heeft een submenu (Richard 20 okt: anders gebeurt er niets)
+    if any(k in comp for k in TOPDUELS) or any(c == tegen.strip() for c in TOPCLUBS) or poging >= 2:
+        keuze = "Quick Pick"
+    elif "Friendly" in comp:
+        # 'Pick Youth Prospects' viel twee keer samen met de wizard 'Create New Tactic' (oefenduel FC Volendam,
+        # 28 mrt 2027; de save bleef daarna onspeelbaar) → ook oefenduels via Full Rotation
+        keuze, sub = "Pick Rotated Squad", "Full Rotation"
+    elif "Cup" in comp:
+        keuze, sub = "Pick Rotated Squad", "Full Rotation"
+    else:
+        keuze, sub = "Pick Rotated Squad", "More Rotation"
+    w = mod._vraag("/waar", t="Quick Pick")
+    if not w.get("ok"):
+        return f"geen Quick Pick in beeld ({comp or '?'})"
+    if keuze == "Quick Pick":
+        ok = mod.klik_muis("Quick Pick")
+    else:
+        # pijltje naast Quick Pick: eerst FM's eigen keuzelijst (mod /lijst op die regel), anders met de muis op
+        # een paar afstanden proberen (selectiescherm +77, wedstrijdscherm +61) en controleren wat er opent
+        # alleen de twee gemeten posities van het pijltje (selectiescherm +77, wedstrijd-/tactiekscherm +62);
+        # verandert het scherm op een andere manier (geen Quick Pick-menu), dan direct stoppen — een misklik
+        # op 28 mrt 2027 liet waarschijnlijk de wizard 'Create New Tactic' openen
+        open_ = False
+        for dx in (77, 62):
+            voor = mod.voorste_laag()[1][:8]
+            mod.klik_xy(w["x"] + dx, w["y"]); time.sleep(1.2)
+            if keuze in _menu(mod) or "Pick Rotated Squad" in _menu(mod):
+                open_ = True
+                break
+            if _menu(mod):
+                _esc(mod); time.sleep(0.5)
+            if mod.voorste_laag()[1][:8] != voor or any("Create New Tactic" in t for t in mod.tekst()):
+                return f"onverwacht scherm na klik naast Quick Pick — gestopt ({comp})"
+        if not open_:
+            return f"keuzelijst Quick Pick niet herkend ({comp})"
+        if sub:
+            mod.klik_muis(keuze, haaks=True); time.sleep(1.3)
+            if sub not in _menu(mod):
+                _esc(mod)
+                return f"submenu '{sub}' niet gevonden ({comp})"
+            ok = mod.klik_muis(sub, haaks=True)
+            keuze = f"{keuze} › {sub}"
+        else:
+            ok = mod.klik_muis(keuze)
+    time.sleep(1.5)
+    if wizard(mod):
+        mod.klik("#BackButton"); time.sleep(2)
+        r = f"WIZARD: 'Create New Tactic' na {keuze} ({tegen or '?'}, {comp or '?'})"
+        log(f"✋ opstelling: {r}")
+        return r
+    r = f"{tegen or '?'} ({comp or '?'}): {keuze}{'' if ok else ' — klik mislukt'}"
+    log(f"🔄 opstelling: {r}")
+    return r
+
+
+def verkoop_nodig(d: datetime.date) -> bool:
+    """Is er een speler op de verkooplijst die 14 dagen geen actie had?"""
+    for v in geheugen().get("verkopen", {}).values():
+        laatst = v.get("actie") or v.get("sinds")
+        if not laatst or (d - datetime.date.fromisoformat(laatst)).days >= 14:
+            return True
+    return False
+
+
+def selectie_meting(save_pad: str, d: datetime.date, n: int = 25) -> dict:
+    """Gemiddelde CA en PA van het eerste team (de n beste spelers op CA van Ajax, clubindex 761)."""
+    from autofm.mod.clubmodel import uit_save
+    a = sorted([s for s in uit_save(save_pad, teams={761}, nu=d)], key=lambda s: -s["ca"])[:n]
+    if not a:
+        return {}
+    return {"spelers": len(a), "ca": round(sum(s["ca"] for s in a) / len(a), 1),
+            "pa": round(sum(s["pa"] for s in a) / len(a), 1),
+            "ca_basis": round(sum(s["ca"] for s in a[:11]) / min(11, len(a)), 1)}
