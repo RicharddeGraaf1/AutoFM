@@ -282,3 +282,16 @@ FM26-stand bevroren als git-tag `fm26` (hier en in `D:\FootballManager`, dat nu 
   ('ff ff ff ff <team> <datums>') niet gevonden → clubveld/contract opnieuw ijken vóór transfers/benchmark.
 - **Nog te doen**: introductietaken (rondleidingen) eenmalig zonder model; alle routines (rotatie, contracten,
   transfers, staf, praise: 'Squad' heet nu 'SQUAD') op de nieuwe schermen nalopen; Ajax-index 761 → instelbaar.
+
+### 11b. Nacht 29→30 okt: basislus speelt zelfstandig
+- **Werkt**: dagen doorspelen, Instant Result, rotatie (Pick Rotated Squad), opslaan vóór/na de wedstrijd en
+  opnieuw spelen bij verlies én gelijkspel (`ook_gelijk` in regie.json; bv. Juventus 0-4 → 3-2 na 3 pogingen),
+  uitslagen uit de save, persconferenties/selecties via de assistent, praise (Actions › Interaction › Praise).
+- **Vaste regels i.p.v. model**: introducties/tutorials overslaan (`INTRO_UIT`), wizards ('Step x of y' → stafvoorkeur),
+  'Expectations and Promises Meeting' (gedragscode bevestigen, geen beloften).
+- **Pauzeknop**: venster linksonder (`autofm/mod/pauze.py`) + knop op de telefoonpagina; vlag `logs/pauze.flag`.
+- **Routines aan/uit**: `regie.json` "routines" (nu alleen "praise"); clubindexen in `config/club.json`.
+- **Staf**: Ajax begon met 2 coaches (manager + assistent) en 18 vacatures; salarisbudget €0 p/w → €3,7M transfer-
+  budget naar salaris geschoven (+€71K p/w) en het aannemen van staf gedelegeerd (voorzitter). Recruitment Focus
+  'Talent onder 18' (15-17 jr, PA ≥ 4 sterren, Top) voor de bestuurswens.
+- **Nog niet in FM27**: biedingen, contracten verlengen, werving, eigen stafwerving (5★-training), jeugdinstroom.
