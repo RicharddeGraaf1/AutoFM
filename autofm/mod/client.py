@@ -245,14 +245,17 @@ class Mod:
                        if "backup" not in f.stem and "voor wedstrijd" not in f.stem)
 
         t_klik = time.time()
-        if not self.fm_menu("Save Game"):
-            # menu niet open of item niet gevonden (dialoog ervoor?): Escape en nog één keer
+        # vlak na een wedstrijd is FM nog bezig (schermen bouwen op): tot 4 pogingen, met Escape en wachten ertussen
+        for poging in range(4):
+            if self.fm_menu("Save Game"):
+                break
             import pyautogui
             if fm_voor():
-                pyautogui.press("esc"); time.sleep(1)
-            if not self.fm_menu("Save Game"):
-                print(f"  [!] opslaan: FM-menu/Save Game niet gevonden; voorste laag {self.voorste_laag()[0][:8]}")
-                return False
+                pyautogui.press("esc")
+            time.sleep(3 + 3 * poging)
+        else:
+            print(f"  [!] opslaan: FM-menu/Save Game niet gevonden; voorste laag {self.voorste_laag()[0][:8]}")
+            return False
         t0, vlag = time.time(), False
         while time.time() - t0 < wacht:
             time.sleep(1)
