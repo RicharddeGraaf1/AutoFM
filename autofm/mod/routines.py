@@ -100,9 +100,21 @@ CATEGORIEEN27 = ["Attacking Tactical", "Attacking Technical", "Defending Tactica
                  "Possession Tactical", "Possession Technical", "Goalkeeping", "Fitness", "Set Pieces"]
 
 
+def clubweergave(mod: Mod) -> bool:
+    """FM27: als manager én bondscoach staat de bovenbalk soms op het nationale team (menu's NATIONAL POOL/NATION);
+    dan het tweede icoon linksboven (wissel naar de club, x≈180) aanklikken. True = clubweergave."""
+    for _ in range(2):
+        kop = mod.tekst()[:10]
+        if "NATION" not in kop and "NATIONAL POOL" not in kop:
+            return True
+        mod.klik_xy(180, 25); time.sleep(3)
+    return "NATION" not in mod.tekst()[:10]
+
+
 def coaches_verdelen(mod: Mod, log=print) -> dict[str, float]:
     """FM27: Training › Coach Assignments › 'Ask Assistant to Assign' (nieuwe coaches over de categorieën), daarna de
     'Lead Coach Rating' per categorie lezen (sterren, /sterren: onderste rij). Richard: zo dicht mogelijk bij 5★."""
+    clubweergave(mod)
     mod.klik("TRAINING"); time.sleep(2.5)
     mod.klik_muis("Coach Assignments"); time.sleep(3)
     r = mod.klik_zeker("Ask Assistant to Assign"); time.sleep(2.5)
@@ -159,6 +171,7 @@ def praise27(mod: Mod, d: datetime.date, log=print) -> list[str]:
     g["praise_poging"] = d.isoformat(); bewaar(g)
     geprezen = []
     try:
+        clubweergave(mod)
         mod.klik("TRAINING"); time.sleep(2.5)
         mod.klik_muis("Individual Training"); time.sleep(3)
         rs = ratings27(mod)

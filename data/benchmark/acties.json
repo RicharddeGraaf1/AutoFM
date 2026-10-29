@@ -1,5 +1,5 @@
 {
- "datum": "2026-09-14",
+ "datum": "2026-10-31",
  "save": "Richard de Graaf - Ajax - Netherlands - Claude",
  "werving_posities": {
   "rechtsback": [
@@ -24,7 +24,7 @@
     "DL",
     "WBL"
    ],
-   "naam": "Caio Henrique",
+   "naam": "Jorthy Mokio",
    "ca": 134
   }
  },
@@ -37,32 +37,32 @@
   "Daley Blind (CA 137, tot 2027-06-30)",
   "Yves Bissouma (CA 134, tot 2027-06-30)",
   "Davy Klaassen (CA 132, tot 2027-06-30)",
-  "Steven Berghuis (CA 126, tot 2027-06-30)",
+  "Steven Berghuis (CA 125, tot 2027-06-30)",
   "Owen Wijndal (CA 125, tot 2027-06-30)"
  ],
  "niveau": {
   "per_metriek": {
-   "pogingen_pw": 20,
+   "pogingen_pw": 0,
    "ca_positie_gem": 22,
-   "ca_top15": 27,
+   "ca_top15": 28,
    "basis11": 0,
-   "diepte": 15,
-   "ca_top10_ned": 8,
-   "ca_contract": 24,
-   "pa_min_ca": 41,
+   "diepte": 12,
+   "ca_top10_ned": 9,
+   "ca_contract": 21,
+   "pa_min_ca": 42,
    "karakter": 53,
    "model_citizens": 12,
    "pa_top30": 29,
    "pa_top20_ned": 18,
-   "overtollig": 9
+   "overtollig": 6
   },
   "categorieen": {
-   "prestatie": 20,
+   "prestatie": 0,
    "ontwikkeling": 22,
    "toekomst": 24,
-   "management": 9
+   "management": 6
   },
-  "totaal": 19,
+  "totaal": 14,
   "dekking": 70
  },
  "plan": [
@@ -80,7 +80,7 @@
   },
   {
    "id": "basis-LB",
-   "wat": "basis LB: speler kopen die natuurlijk is op DL/WBL met CA ≥ 137 en PA ≥ 175 (nu Caio Henrique, 134)",
+   "wat": "basis LB: speler kopen die natuurlijk is op DL/WBL met CA ≥ 137 en PA ≥ 175 (nu Jorthy Mokio, 134)",
    "routine": "transfers.kandidaten (versterking uit acties.json)",
    "waarom": "zwakste plekken basis-11"
   },
@@ -98,7 +98,7 @@
   },
   {
    "id": "verlengen",
-   "wat": "Verlengronde: Daley Blind (CA 137, tot 2027-06-30), Yves Bissouma (CA 134, tot 2027-06-30), Davy Klaassen (CA 132, tot 2027-06-30), Steven Berghuis (CA 126, tot 2027-06-30), Owen Wijndal (CA 125, tot 2027-06-30)",
+   "wat": "Verlengronde: Daley Blind (CA 137, tot 2027-06-30), Yves Bissouma (CA 134, tot 2027-06-30), Davy Klaassen (CA 132, tot 2027-06-30), Steven Berghuis (CA 125, tot 2027-06-30), Owen Wijndal (CA 125, tot 2027-06-30)",
    "routine": "contract.verleng_ronde",
    "waarom": "CA × contractjaren"
   },

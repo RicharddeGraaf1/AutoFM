@@ -24,7 +24,57 @@ MIN_CLAUSULE = re.compile(r"^Minimum Fee Release Clause")
 
 def in_onderhandeling(mod: Mod) -> bool:
     t = mod.tekst()
-    return "Contract Negotiation" in t and ("Current Offer" in t or "Contract Length" in t)
+    if "Contract Negotiation" in t and ("Current Offer" in t or "Contract Length" in t):
+        return True
+    # FM27: geen kop 'Contract Negotiation'; wel 'Current Offer' + 'Contract Length' + Suggest Terms/Finalise Deal
+    return "Current Offer" in t and "Contract Length" in t and any(k in t for k in ("Suggest Terms", "Finalise Deal"))
+
+
+def onderhandel27(mod: Mod, log=print, min_jaren: int | None = None) -> str:
+    """FM27-onderhandelscherm (geijkt 1 nov 2026, Ouazane): alle vrijgaveclausules weg (prullenbak rechts op de regel,
+    x≈1453), 'Suggest Terms', en akkoord ('Finalise Deal') zodra er geen vrijgaveclausule meer in staat. Max 3 rondes."""
+    import time
+    for ronde in range(1, 4):
+        for _ in range(4):
+            w = next((mod._vraag("/waar", t=k) for k in mod.tekst() if "Release Clause" in k), None)
+            if not w or not w.get("ok"):
+                break
+            mod.klik_xy(1453, w["y"] + 10); time.sleep(1.2)
+        t = mod.tekst()
+        jaren = next((x for x in t if "years (" in x or "year (" in x), "")
+        if min_jaren and jaren[:1].isdigit() and int(jaren[0]) < min_jaren:
+            log(f"   looptijd {jaren} < {min_jaren} jaar")
+        vk = mod.voorste_laag()[0]
+        if "Suggest Terms" in vk:
+            mod.klik_zeker("Suggest Terms"); time.sleep(3)
+            continue
+        if "Finalise Deal" in vk and not any("Release Clause" in x for x in mod.tekst()):
+            mod.klik_zeker("Finalise Deal"); time.sleep(3)
+            return f"akkoord (ronde {ronde})"
+    return "geen akkoord zonder vrijgaveclausule"
+
+
+def beloften27(mod: Mod) -> list[str]:
+    """FM27 'Finalise Promises': extra beloften verwijderen (Richard: nooit beloften), 'Suggest Promises', door."""
+    import time
+    weg = []
+    for _ in range(4):
+        t = mod.tekst()
+        if "Additional Promises" not in t:
+            break
+        i = t.index("Additional Promises") + 1
+        if i >= len(t) or t[i] in ("Reset", "PLAYING TIME"):
+            break
+        w = mod._vraag("/waar", t=t[i])
+        if not w.get("ok"):
+            break
+        weg.append(t[i]); mod.klik_xy(1453, w["y"] + 10); time.sleep(1.2)
+    vk = mod.voorste_laag()[0]
+    if "Suggest Promises" in vk:
+        mod.klik_zeker("Suggest Promises"); time.sleep(3)
+    if "Finalise Promises" in mod.voorste_laag()[0]:
+        mod.klik_zeker("Finalise Promises"); time.sleep(3)
+    return weg
 
 
 def _regels(mod: Mod) -> list[str]:
@@ -123,7 +173,10 @@ def verleng(mod, naam: str, log=print, max_jaren: int | None = None, min_jaren_:
             return None
         time.sleep(1.5)
         m = routines._menu(mod)
-        return m if m and m[0] == naam else None
+        # FM26: menu begint met de naam; FM27: soms een losse teller ervoor ('0')
+        if m and naam in m[:3]:
+            return m[m.index(naam):]
+        return None
 
     if not profiel_openen(mod, naam):
         return "profiel niet gevonden"
@@ -141,7 +194,12 @@ def verleng(mod, naam: str, log=print, max_jaren: int | None = None, min_jaren_:
             return f"zaakwaarnemer: geen gespreksopties ({vk[:4]})"
         mod.klik_zeker(keen); time.sleep(2.5)
         vk = mod.voorste_laag()[0]
-        akkoord = next((k for k in vk if k.startswith("Thanks for the feedback. These demands sound fine")), None)
+        geen_belofte = next((k for k in vk if "not interested in offering any promises" in k), None)
+        if geen_belofte:                                  # FM27: beloften afwijzen voor een hoger basisloon
+            mod.klik_zeker(geen_belofte); time.sleep(2.5)
+            vk = mod.voorste_laag()[0]
+        akkoord = next((k for k in vk if k.startswith("Thanks for the feedback. These demands sound fine")
+                        or "same page except for promises" in k), None)
         if akkoord:
             mod.klik_zeker(akkoord); time.sleep(2.5)
         if "End Chat" in mod.voorste_laag()[0]:
@@ -163,13 +221,19 @@ def verleng(mod, naam: str, log=print, max_jaren: int | None = None, min_jaren_:
     if "Yes" in vk and any("without discussing this with their agent" in t for t in vt):
         mod.klik_zeker("No")                              # niet buiten de zaakwaarnemer om
         return "FM waarschuwt (zaakwaarnemer niet gesproken) — afgebroken"
-    if "Finalise Promises" in vk:
+    from autofm.mod.client import FM
+    if "Finalise Promises" in vk and FM != "26":
+        weg = beloften27(mod)
+        if weg:
+            log(f"   beloften geschrapt: {weg}")
+    elif "Finalise Promises" in vk:
         routines.beloften_afronden(mod, naam)
     if "Negotiate Contract" in mod.voorste_laag()[0]:
         mod.klik_zeker("Negotiate Contract"); time.sleep(2.5)
     if not in_onderhandeling(mod):
         return "onderhandelscherm niet herkend"
-    uit = onderhandel(mod, log=log, max_jaren=max_jaren, min_jaren=min_jaren_); time.sleep(2)
+    uit = (onderhandel27(mod, log=log, min_jaren=min_jaren_) if FM != "26"
+           else onderhandel(mod, log=log, max_jaren=max_jaren, min_jaren=min_jaren_)); time.sleep(2)
     vt = mod.voorste_laag()[1]
     looptijd = next((t for t in vt if "years (" in t or "year (" in t), "")
     loon = next((t for t in vt if t.endswith("p/w")), "")
@@ -185,6 +249,7 @@ def verleng_ronde(mod, save_pad: str, d, log=print, max_per_ronde: int = 4) -> l
     import datetime
     from autofm.mod import routines
     from autofm.mod.clubmodel import uit_save
+    routines.clubweergave(mod)
     g = routines.geheugen(); pogingen = g.setdefault("verleng_pogingen", {})
     seizoen_eind = d.year + 1 if d.month >= 7 else d.year
     grens = f"{seizoen_eind + 2}-06-30"

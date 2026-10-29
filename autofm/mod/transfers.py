@@ -119,7 +119,12 @@ def _profiel_openen(mod: Mod, naam: str, zoek: str | None = None) -> bool:
             r = mod.klik(alt); naam = alt
     time.sleep(3)
     t = mod.voorste_laag()[1]
-    return bool(r.get("ok")) and "Player Report" in t and naam in t
+    if bool(r.get("ok")) and "Player Report" in t and naam in t:
+        return True
+    # FM27: profiel heeft geen 'Player Report' meer; kop = 'A. Ouazane', daaronder Overview/Personal/Contract
+    alles = mod.tekst()[:40]
+    kort = f"{naam.split()[0][0]}. {naam.split()[-1]}" if len(naam.split()) > 1 else naam
+    return bool(r.get("ok")) and "Personal" in alles and "Contract" in alles and (kort in alles or naam in alles)
 
 
 def bied(mod: Mod, naam: str, budget: float, log=print) -> str:
