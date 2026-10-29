@@ -1,175 +1,76 @@
 {
- "drempel": 165,
- "club": 761,
+ "drempel": 155,
+ "club": 796,
  "spelers": [
   {
-   "voornaam": "Alessandro",
-   "achternaam": "Nesta",
-   "ca": 127,
-   "pa": 186,
-   "leeftijd": 19,
-   "talent": true,
-   "kern": true
-  },
-  {
-   "voornaam": "Frank",
-   "achternaam": "Rijkaard",
-   "ca": 171,
-   "pa": 183,
-   "leeftijd": 32,
-   "talent": false,
-   "kern": true
-  },
-  {
-   "voornaam": "Edwin",
-   "achternaam": "van der Sar",
-   "ca": 175,
-   "pa": 183,
-   "leeftijd": 24,
-   "talent": false,
-   "kern": true
-  },
-  {
-   "voornaam": "Clarence",
-   "achternaam": "Seedorf",
-   "ca": 171,
-   "pa": 183,
-   "leeftijd": 19,
-   "talent": true,
-   "kern": true
-  },
-  {
-   "voornaam": "Jaap",
-   "achternaam": "Stam",
-   "ca": 120,
-   "pa": 183,
-   "leeftijd": 23,
-   "talent": false,
-   "kern": true
-  },
-  {
-   "voornaam": "Patrick",
-   "achternaam": "Kluivert",
-   "ca": 148,
-   "pa": 181,
-   "leeftijd": 19,
-   "talent": true,
-   "kern": true
-  },
-  {
-   "voornaam": "Edgar",
-   "achternaam": "Davids",
-   "ca": 168,
-   "pa": 181,
-   "leeftijd": 22,
-   "talent": false,
-   "kern": true
-  },
-  {
-   "voornaam": "Marc",
-   "achternaam": "Overmars",
-   "ca": 175,
-   "pa": 180,
-   "leeftijd": 22,
-   "talent": false,
-   "kern": true
-  },
-  {
-   "voornaam": "Jari",
-   "achternaam": "Litmanen",
-   "ca": 177,
-   "pa": 180,
-   "leeftijd": 24,
-   "talent": false,
-   "kern": true
-  },
-  {
-   "voornaam": "Sami",
-   "achternaam": "Hyypiä",
-   "ca": 133,
-   "pa": 178,
-   "leeftijd": 21,
-   "talent": true,
-   "kern": true
-  },
-  {
-   "voornaam": "Frank",
-   "achternaam": "de Boer",
-   "ca": 168,
-   "pa": 177,
-   "leeftijd": 25,
-   "talent": false,
-   "kern": true
-  },
-  {
-   "voornaam": "Jimmy Floyd",
-   "achternaam": "Hasselbaink",
-   "ca": 101,
-   "pa": 177,
-   "leeftijd": 23,
-   "talent": false,
-   "kern": true
-  },
-  {
-   "voornaam": "Roy",
-   "achternaam": "Makaay",
-   "ca": 142,
-   "pa": 177,
-   "leeftijd": 20,
-   "talent": true,
-   "kern": true
-  },
-  {
-   "voornaam": "Phillip",
-   "achternaam": "Cocu",
-   "ca": 146,
-   "pa": 177,
-   "leeftijd": 24,
-   "talent": false,
-   "kern": true
-  },
-  {
-   "voornaam": "Nwankwo",
-   "achternaam": "Kanu",
+   "voornaam": "Marc-André",
+   "achternaam": "ter Stegen",
    "ca": 145,
-   "pa": 176,
+   "pa": 183,
+   "leeftijd": 34,
+   "talent": false,
+   "kern": true
+  },
+  {
+   "voornaam": "Jorthy",
+   "achternaam": "Mokio",
+   "ca": 131,
+   "pa": 163,
    "leeftijd": 18,
    "talent": true,
    "kern": true
   },
   {
-   "voornaam": "Ronald",
-   "achternaam": "de Boer",
-   "ca": 160,
-   "pa": 173,
-   "leeftijd": 25,
-   "talent": false,
-   "kern": true
-  },
-  {
-   "voornaam": "Michael",
-   "achternaam": "Reiziger",
+   "voornaam": "Julian",
+   "achternaam": "Brandt",
    "ca": 149,
-   "pa": 170,
-   "leeftijd": 22,
+   "pa": 158,
+   "leeftijd": 30,
    "talent": false,
    "kern": true
   },
   {
-   "voornaam": "Finidi",
-   "achternaam": "George",
-   "ca": 159,
-   "pa": 168,
-   "leeftijd": 24,
+   "voornaam": "Kasper",
+   "achternaam": "Dolberg",
+   "ca": 136,
+   "pa": 156,
+   "leeftijd": 28,
    "talent": false,
    "kern": true
   },
   {
-   "voornaam": "Kiki",
-   "achternaam": "Musampa",
-   "ca": 123,
+   "voornaam": "Yves",
+   "achternaam": "Bissouma",
+   "ca": 134,
    "pa": 155,
-   "leeftijd": 17,
+   "leeftijd": 29,
+   "talent": false,
+   "kern": true
+  },
+  {
+   "voornaam": "Daley",
+   "achternaam": "Blind",
+   "ca": 137,
+   "pa": 155,
+   "leeftijd": 36,
+   "talent": false,
+   "kern": true
+  },
+  {
+   "voornaam": "Sofyan",
+   "achternaam": "Amrabat",
+   "ca": 138,
+   "pa": 155,
+   "leeftijd": 29,
+   "talent": false,
+   "kern": true
+  },
+  {
+   "voornaam": "Rayane",
+   "achternaam": "Bounida",
+   "ca": 124,
+   "pa": 150,
+   "leeftijd": 20,
    "talent": true,
    "kern": false
   }

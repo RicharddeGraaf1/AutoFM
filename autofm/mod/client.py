@@ -236,7 +236,13 @@ class Mod:
 
         t_klik = time.time()
         if not self.fm_menu("Save Game"):
-            return False
+            # menu niet open of item niet gevonden (dialoog ervoor?): Escape en nog één keer
+            import pyautogui
+            if fm_voor():
+                pyautogui.press("esc"); time.sleep(1)
+            if not self.fm_menu("Save Game"):
+                print(f"  [!] opslaan: FM-menu/Save Game niet gevonden; voorste laag {self.voorste_laag()[0][:8]}")
+                return False
         t0, vlag = time.time(), False
         while time.time() - t0 < wacht:
             time.sleep(1)

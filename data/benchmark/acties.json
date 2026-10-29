@@ -1,5 +1,5 @@
 {
- "datum": "2026-07-06",
+ "datum": "2026-07-26",
  "save": "Richard de Graaf - Ajax - Netherlands - Claude",
  "werving_posities": {
   "rechtsback": [
@@ -36,30 +36,33 @@
   "Daley Blind (CA 137, tot 2027-06-30)",
   "Yves Bissouma (CA 134, tot 2027-06-30)",
   "Davy Klaassen (CA 133, tot 2027-06-30)",
-  "Steven Berghuis (CA 128, tot 2027-06-30)"
+  "Steven Berghuis (CA 128, tot 2027-06-30)",
+  "Owen Wijndal (CA 125, tot 2027-06-30)"
  ],
  "niveau": {
   "per_metriek": {
+   "pogingen_pw": 100,
    "ca_positie_gem": 23,
    "ca_top15": 28,
    "basis11": 0,
    "diepte": 15,
    "ca_top10_ned": 7,
-   "ca_contract": 37,
+   "ca_contract": 29,
    "pa_min_ca": 40,
    "karakter": 53,
    "model_citizens": 12,
    "pa_top30": 29,
    "pa_top20_ned": 18,
-   "overtollig": 11
+   "overtollig": 9
   },
   "categorieen": {
-   "ontwikkeling": 24,
+   "prestatie": 100,
+   "ontwikkeling": 23,
    "toekomst": 24,
-   "management": 11
+   "management": 9
   },
-  "totaal": 20,
-  "dekking": 55
+  "totaal": 37,
+  "dekking": 70
  },
  "plan": [
   {
@@ -94,7 +97,7 @@
   },
   {
    "id": "verlengen",
-   "wat": "Verlengronde: Daley Blind (CA 137, tot 2027-06-30), Yves Bissouma (CA 134, tot 2027-06-30), Davy Klaassen (CA 133, tot 2027-06-30), Steven Berghuis (CA 128, tot 2027-06-30)",
+   "wat": "Verlengronde: Daley Blind (CA 137, tot 2027-06-30), Yves Bissouma (CA 134, tot 2027-06-30), Davy Klaassen (CA 133, tot 2027-06-30), Steven Berghuis (CA 128, tot 2027-06-30), Owen Wijndal (CA 125, tot 2027-06-30)",
    "routine": "contract.verleng_ronde",
    "waarom": "CA × contractjaren"
   },
@@ -109,6 +112,12 @@
    "wat": "Stafronde: coaches 'Very Good'+ in -; daarna de assistent laten verdelen",
    "routine": "staf.staf_ronde",
    "waarom": "trainingssterren en stafkwaliteit"
+  },
+  {
+   "id": "rotatie",
+   "wat": "Rotatie zoals nu; topduels en interlands beste elf",
+   "routine": "routines.rotatie",
+   "waarom": "prestatie vasthouden"
   }
  ]
 }

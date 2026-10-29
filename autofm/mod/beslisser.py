@@ -13,7 +13,9 @@ INSTRUCTIES = pathlib.Path(__file__).resolve().parents[2] / "config" / "llm_inst
 # knoppen die nooit door de bot gedrukt worden, ongeacht wat het model wil (kleine letters, 'bevat')
 VERBODEN = ["promise", "target", "withdraw", "delay transfer", "holiday", "quit", "resign", "delete", "apply for job", "attend", "go to match", "watch", "retire",
             # FM27 (29 okt 2026): het model maakte in de introductie een TransferRoom-wens aan
-            "requirement", "transferroom", "scouting assignment"]
+            "requirement", "transferroom", "scouting assignment",
+            # biedingen accepteren/afwijzen doet alleen de vaste routine (routines.biedingen_afwijzen)
+            "accept offer", "accept bid", "reject offer"]
 
 
 # navigatie/menu-knoppen die bij een beslissing niet relevant zijn

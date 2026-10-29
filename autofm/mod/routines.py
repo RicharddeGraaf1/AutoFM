@@ -21,6 +21,7 @@ from autofm.mod.client import Mod, schoon
 GEHEUGEN = pathlib.Path(__file__).resolve().parents[2] / "logs" / "mod_routines.json"
 PRAISE_DREMPEL = 8.0          # strikt groter dan (8.00 telt niet)
 PRAISE_INTERVAL = 30          # dagen per speler
+PRAISE_DREMPEL_27 = 7.0       # FM27: Richard wil altijd prijzen (29 okt 2026)
 PRAISE_DREMPEL_BAND = 7.0     # lagere drempel voor spelers zonder goede band met de manager (benchmark-actie)
 PRAISE_OPTIES = ("keep going", "well done", "keep it up")       # Quick Chat: training, ontwikkeling, positie/rol
 SCOUT_ZIN = re.compile(r"finished scouting (.+?)\.(?:\s|$)", re.IGNORECASE)   # zin loopt door na de naam
@@ -95,8 +96,71 @@ def ratings(mod: Mod) -> dict[str, float]:
     return uit
 
 
+def ratings27(mod: Mod) -> dict[str, float]:
+    """FM27 Training › Individual Training: teksten per regel naam, rol (of uitlenende club), positie, rating."""
+    t = [schoon(x) for x in mod.tekst()]
+    uit = {}
+    for i, x in enumerate(t):
+        if RATING.match(x) and i >= 3 and t[i - 3] not in ("Player", "Training Rating"):
+            uit.setdefault(t[i - 3], float(x.replace(",", ".")))
+    return uit
+
+
+def praise27(mod: Mod, d: datetime.date, log=print) -> list[str]:
+    """FM27: prijzen via spelersprofiel › Actions › Interaction › Praise › 'Praise Training…' (of anders 'Praise
+    Conduct'). Richard (29 okt 2026): altijd spelers prijzen → drempel 7.0, elke speler hooguit eens per 30 dagen."""
+    g = geheugen()
+    g["praise_poging"] = d.isoformat(); bewaar(g)
+    geprezen = []
+    try:
+        mod.klik("TRAINING"); time.sleep(2.5)
+        mod.klik_muis("Individual Training"); time.sleep(3)
+        rs = ratings27(mod)
+        if not rs:
+            log("🏋️ praise: geen trainingsratings gelezen — morgen opnieuw")
+            return geprezen
+        g["praise_ronde"] = d.isoformat()
+        for naam, r in sorted(rs.items(), key=lambda x: -x[1]):
+            if r < PRAISE_DREMPEL_27:
+                continue
+            vorig = g["praise"].get(naam)
+            if vorig and (d - datetime.date.fromisoformat(vorig)).days < PRAISE_INTERVAL:
+                continue
+            mod.klik("TRAINING"); time.sleep(2); mod.klik_muis("Individual Training"); time.sleep(2.5)
+            if not mod.klik_muis(naam):                       # naam = link naar het profiel
+                continue
+            time.sleep(2.5)
+            if not (mod.klik_muis("Actions") and (time.sleep(1.2) or mod.klik_muis("Interaction"))):
+                _esc(); continue
+            time.sleep(1.2)
+            if not mod.klik_muis("Praise"):
+                _esc(); continue
+            time.sleep(1.2)
+            items = [x for x in mod.tekst() if x.startswith("Praise ") and x != "Praise"]
+            item = next((x for x in items if "Training" in x or "Development" in x), None) or                 next((x for x in items if "Conduct" in x), None)
+            if not item or not mod.klik_muis(item):
+                g["praise"][naam] = d.isoformat(); _esc(); continue
+            time.sleep(2.5)
+            vk = mod.voorste_laag()[0]
+            optie = next((k for o in PRAISE_OPTIES for k in vk if o in k.lower()), None)
+            if optie:
+                mod.klik_zeker(optie); time.sleep(2)
+            if "End Chat" in mod.voorste_laag()[0]:
+                mod.klik_zeker("End Chat"); time.sleep(1.5)
+            g["praise"][naam] = d.isoformat()
+            geprezen.append(f"{naam} ({r:.2f}, {item.replace('Praise ', '').lower()})" if optie else f"{naam}: geen optie")
+            bewaar(g)
+        return geprezen
+    finally:
+        bewaar(g)
+        mod.klik("PORTAL"); time.sleep(2)
+
+
 def praise(mod: Mod, d: datetime.date, log=print) -> list[str]:
     """Praise-ronde; geeft de geprezen spelers terug. Eindigt altijd weer op de Portal."""
+    from autofm.mod.client import FM
+    if FM != "26":
+        return praise27(mod, d, log)
     g = geheugen()
     g["praise_poging"] = d.isoformat(); bewaar(g)           # mislukt het, dan morgen opnieuw (niet elke stap)
     geprezen = []

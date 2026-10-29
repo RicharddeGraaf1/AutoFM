@@ -7,6 +7,8 @@
  "carriere": "FM27 Claude",
  "telegram": false,
  "benchmark": false,
- "routines": [],
+ "routines": [
+  "praise"
+ ],
  "ook_gelijk": true
 }
