@@ -857,6 +857,13 @@ def teambijeenkomst(mod: Mod, log=print) -> str:
         if "End Chat" in vk:
             mod.klik_zeker("End Chat"); time.sleep(2)
             break
+        _vk, _vt = mod.voorste_laag()
+        try:
+            with open(GEHEUGEN.parent / "bijeenkomst.jsonl", "a", encoding="utf-8") as f:
+                f.write(json.dumps({"t": datetime.datetime.now().isoformat(timespec="seconds"), "knoppen": _vk,
+                                    "tekst": _vt[-40:]}, ensure_ascii=False) + chr(10))
+        except OSError:
+            pass
         opties = [k for k in vk if k not in ("Leave Meeting", "Richard de Graaf") and len(k) > 25]
         if len(opties) == 1 and "promise" not in opties[0].lower():
             # verplichte openingszin van FM (voorseizoen: "...chance of winning the title...") — geen keus
@@ -866,6 +873,12 @@ def teambijeenkomst(mod: Mod, log=print) -> str:
         # als niets anders kan (anders blijft de taak terugkomen)
         uitstel = [k for k in goed if "right time" in k.lower() or "wasting" in k.lower()]
         goed = [k for k in goed if k not in uitstel] or uitstel
+        # spelersgesprek (FM27 'Player Happiness'): verzoenend vóór hard (30 okt: 'I can't envisage you getting what
+        # you want' escaleerde Klaassen tot alleen nog een verkoopbelofte over was)
+        HARD = ("can't envisage", "not going to happen", "sell you", "leave the club", "won't", "not interested",
+                "deal with it", "your problem")
+        ZACHT = ("understand", "patience", "work hard", "keep working", "earn", "chance", "opportunit", "keep going")
+        goed = sorted(goed, key=lambda k: (any(h in k.lower() for h in HARD), not any(z in k.lower() for z in ZACHT)))
         keuze = (next((k for k in goed if "code of conduct" in k.lower()), None)
                  or next((k for k in goed if "club vision" in k.lower()), None)
                  or next((k for k in goed if "reaction i was after" in k.lower()), None)
