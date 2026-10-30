@@ -1,5 +1,5 @@
 {
- "datum": "2026-11-09",
+ "datum": "2026-11-16",
  "save": "Richard de Graaf - Ajax - Netherlands - Claude",
  "werving_posities": {
   "rechtsback": [
@@ -49,7 +49,7 @@
    "diepte": 12,
    "ca_top10_ned": 9,
    "ca_contract": 23,
-   "pa_min_ca": 42,
+   "pa_min_ca": 43,
    "karakter": 53,
    "model_citizens": 12,
    "pa_top30": 29,
@@ -58,11 +58,11 @@
   },
   "categorieen": {
    "prestatie": 0,
-   "ontwikkeling": 22,
+   "ontwikkeling": 23,
    "toekomst": 24,
    "management": 6
   },
-  "totaal": 14,
+  "totaal": 15,
   "dekking": 70
  },
  "plan": [

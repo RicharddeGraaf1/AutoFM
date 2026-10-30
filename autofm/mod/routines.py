@@ -590,7 +590,12 @@ def bod27(mod: Mod, vt: list[str], vk: list[str], save_pad: str | None, log=prin
     knop_ja = next((k for k in vk2 + vk if k.lower().startswith("accept")), None)
     knop_nee = next((k for k in vk2 if k.lower().startswith("reject")), None)
     g = geheugen()
-    if huur and sp and naam not in kern(spelers) and huur_zonder_koop(bod_details(t)) and knop_ja:
+    belofte = next((n for n in g.get("verkoopbelofte", {}) if naam and (n == naam or n.endswith(" " + naam))), None)
+    if belofte and not huur and knop_ja:
+        # verkoopbelofte (bv. Klaassen 12 nov 2026): elk transferbod accepteren, zodat de belofte wordt nagekomen
+        mod.klik_muis(knop_ja); g.setdefault("verkocht", {})[belofte] = str(datetime.date.today()); bewaar(g)
+        uit = f"verkocht (belofte): {kop}"
+    elif huur and sp and naam not in kern(spelers) and huur_zonder_koop(bod_details(t)) and knop_ja:
         mod.klik_muis(knop_ja); g.setdefault("verhuren", {})[sp["naam"]] = str(datetime.date.today()); bewaar(g)
         uit = f"huurbod geaccepteerd ({kop})"
     elif not huur and sp and waarde and bedrag and (grens := verkoopgrens(sp, waarde, spelers)) and bedrag >= grens and knop_ja:
