@@ -295,3 +295,17 @@ FM26-stand bevroren als git-tag `fm26` (hier en in `D:\FootballManager`, dat nu 
   budget naar salaris geschoven (+€71K p/w) en het aannemen van staf gedelegeerd (voorzitter). Recruitment Focus
   'Talent onder 18' (15-17 jr, PA ≥ 4 sterren, Top) voor de bestuurswens.
 - **Nog niet in FM27**: biedingen, contracten verlengen, werving, eigen stafwerving (5★-training), jeugdinstroom.
+
+### 11c. Nacht 29→30 okt (vervolg): seizoen doorgespeeld tot de winterstop
+- **Resultaten** (Claude-save): Ajax bovenaan de Eredivisie; jul–okt 18 van 24 gewonnen, +32 (na opnieuw spelen; gemiddeld
+  2 pogingen per wedstrijd). Benchmark 6 jul → 31 okt: totaal 20 → 14 (prestatie 0 door het aantal pogingen; contracten
+  liepen af: management 11 → 6). Metingen in `data/benchmark/fm27-claude-*.json`.
+- **Nieuw in FM27 werkend**: praise via profiel › Actions › Interaction › Praise (hele selectie, lijst scrollen);
+  coaches verdelen + Lead Coach Rating lezen (5★-doel: nu 2–4,5★); contract verlengen (zaakwaarnemer: 'geen beloften
+  voor hoger loon', extra beloften schrappen, vrijgaveclausule weg → Ouazane 5 jaar); persconferenties gedelegeerd;
+  'Use Suggested Team' bij geschorste/geblesseerde spelers; Processing telt niet als vastloper; Nederland = 637.
+- **Les (Klaassen, 12 nov)**: een hard antwoord in een spelersgesprek ('I can't envisage…') liet als enige uitweg een
+  verkoopbelofte; FM blokkeert ('Response Required'). Gekozen: belofte (hij is 33, PA 146) + `verkoopbelofte` in het
+  geheugen. Routine kiest nu verzoenend vóór hard en logt elke stap (`logs/bijeenkomst.jsonl`).
+- **Open**: eigen stafwerving (nu gedelegeerd aan de voorzitter), contractblok in de FM27-save (gehuurde spelers
+  herkennen), aankopen/werving/jeugdinstroom, scoutingfocus O18 heeft nog geen scouts.
