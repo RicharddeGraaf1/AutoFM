@@ -600,6 +600,11 @@ def bod27(mod: Mod, vt: list[str], vk: list[str], save_pad: str | None, log=prin
         # overtollig (benchmark 'selectiebalans', Richard 30 okt): elk transferbod accepteren
         mod.klik_muis(knop_ja); g.setdefault("verkocht", {})[tl] = str(datetime.date.today()); bewaar(g)
         uit = f"verkocht (transferlijst): {kop}"
+    elif (not huur and knop_ja and sp and sp["naam"] in overtollig_namen(spelers) and waarde and bedrag
+          and bedrag >= AFLOPEND_BOD * waarde):
+        # benchmark 'overtollig', ook verhuurde spelers (Rijkhoff, 31 jul 2027: €850K van Groningen afgewezen)
+        mod.klik_muis(knop_ja); g.setdefault("verkocht", {})[sp["naam"]] = str(datetime.date.today()); bewaar(g)
+        uit = f"verkocht (overtollig): {kop} (waarde {waarde:.1f}M)"
     elif huur and sp and naam not in kern(spelers) and huur_zonder_koop(bod_details(t)) and knop_ja:
         mod.klik_muis(knop_ja); g.setdefault("verhuren", {})[sp["naam"]] = str(datetime.date.today()); bewaar(g)
         uit = f"huurbod geaccepteerd ({kop})"
@@ -1109,6 +1114,13 @@ def overtollig(save_pad: str, nu: datetime.date | None = None) -> list[dict]:
     sp = uit_save(save_pad, nu=nu)
     top = {s["naam"] for s in sorted(sp, key=lambda s: -s["ca"])[:30]} |           {s["naam"] for s in sorted(sp, key=lambda s: -s["pa"])[:30]}
     return [s for s in sp if s["naam"] not in top and (s.get("leeftijd") or 0) >= 18 and not s.get("verhuurd")]
+
+
+def overtollig_namen(spelers: dict[str, dict]) -> set[str]:
+    """Zelfde regel als overtollig(), op een al gelezen spelerslijst (eigen_spelers), verhuurde spelers inbegrepen."""
+    sp = list(spelers.values())
+    top = {s["naam"] for s in sorted(sp, key=lambda s: -s["ca"])[:30]} |           {s["naam"] for s in sorted(sp, key=lambda s: -s["pa"])[:30]}
+    return {s["naam"] for s in sp if s["naam"] not in top and (s.get("leeftijd") or 0) >= 18}
 
 
 def transferlijst_zetten(mod: Mod, naam: str, volledig: str | None = None) -> bool:
