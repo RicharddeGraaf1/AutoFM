@@ -430,6 +430,22 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             eigen = wie and (wie in tg.get("biedingen", {}) or wie in tg.get("werving", {}))
             from autofm.mod.client import FM as _FM
             from autofm.mod.contract import onderhandel27
+            # 30 okt 2026: zo tekenden Lukaku (34) en Ceara (32) — het model had ze benaderd en deze routine rondde
+            # elk gesprek af — en kreeg overtollige jeugd (Álvarez Pérez) een nieuw contract. Alleen eigen spelers
+            # die niet op de transferlijst staan, en eigen aankopen/werving; anders het gesprek beëindigen.
+            ajax = routines.eigen_spelers(str(GAMES / f"{scum['save']}.fm")) if scum else {}
+            lijst = routines.geheugen().get("transferlijst", {})
+            van_ons = wie and any(n == wie or n.endswith(" " + wie.split()[-1]) and n.split()[0][0] == wie[0] for n in ajax)
+            op_lijst = wie and any(n == wie or n.endswith(" " + wie.split()[-1]) for n in lijst)
+            if _FM != "26" and wie and not eigen and (not van_ons or op_lijst):
+                if "Exit Talks" in mod.voorste_laag()[0]:
+                    mod.klik_zeker("Exit Talks")
+                else:
+                    mod.klik_zeker("Walk Away") if "Walk Away" in knoppen else routines._esc(mod)
+                print(f"📝 {d} contract {wie}: niet onderhandeld ({'transferlijst' if op_lijst else 'geen eigen speler'})")
+                log(soort="contract", datum=d, speler=wie, uitkomst="gesprek beëindigd", reden="geen eigen speler of overtollig")
+                vorige, stil = None, 0
+                continue
             uitkomst = (onderhandel27(mod, log=print, min_jaren=5 if eigen else None) if _FM != "26"
                         else onderhandel(mod, log=print, min_jaren=5 if eigen else None))   # vaste routine, niet het model
             if _FM != "26" and "Exit Talks" in mod.voorste_laag()[0]:
@@ -598,6 +614,11 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             from autofm.mod import transfers
             for naam, r in transfers.verkoop_ronde(mod, d):
                 log(soort="verkoop", datum=d, speler=naam, inhoud=r, reden="verkooplijst: actief aanbieden")
+            vorige, stil = None, 0
+        elif d and scum and aan("afstoten") and s.get("knop") in ("CanContinue", "Messages") and routines.afstoten_nodig(d):
+            # benchmark 'overtollig': spelers buiten de beste 30 (CA én PA) op de transferlijst
+            for r in routines.afstoten27(mod, str(GAMES / f"{scum['save']}.fm"), d, log=meld):
+                log(soort="verkoop", datum=d, wat="transferlijst", inhoud=r)
             vorige, stil = None, 0
         elif d and aan("coaches") and s.get("knop") in ("CanContinue", "Messages") and routines.maandelijks("coaches", d):
             sterren = routines.coaches_verdelen(mod)

@@ -68,6 +68,9 @@ def _typ(tekst: str) -> bool:
     import unicodedata
     # pyautogui typt geen letters met accenten (César werd "Csar"): zonder accenten typen, FM zoekt daar ook op
     kaal = "".join(c for c in unicodedata.normalize("NFKD", tekst) if not unicodedata.combining(c))
+    # letters zonder ontleding (Ayyıldız, Ødegaard, Łukasz, Đuričić): zelf vervangen, anders typt pyautogui niets
+    kaal = kaal.translate(str.maketrans({"ı": "i", "ø": "o", "Ø": "O", "ł": "l", "Ł": "L", "đ": "d", "Đ": "D",
+                                         "ß": "ss", "æ": "ae", "Æ": "AE", "œ": "oe", "þ": "th", "ð": "d"}))
     pyautogui.hotkey("ctrl", "a"); time.sleep(0.2)       # oude zoektekst vervangen
     pyautogui.write(kaal, interval=0.05)
     return True
@@ -124,7 +127,8 @@ def _profiel_openen(mod: Mod, naam: str, zoek: str | None = None) -> bool:
     # FM27: profiel heeft geen 'Player Report' meer; kop = 'A. Ouazane', daaronder Overview/Personal/Contract
     alles = mod.tekst()[:40]
     kort = f"{naam.split()[0][0]}. {naam.split()[-1]}" if len(naam.split()) > 1 else naam
-    return bool(r.get("ok")) and "Personal" in alles and "Contract" in alles and (kort in alles or naam in alles)
+    return bool(r.get("ok")) and (("Personal" in alles and "Contract" in alles and (kort in alles or naam in alles))
+                                  or mod.voorste_laag()[1][:1] == [naam])     # 'M. van der Lans' staat er anders
 
 
 def bied(mod: Mod, naam: str, budget: float, log=print) -> str:

@@ -595,6 +595,11 @@ def bod27(mod: Mod, vt: list[str], vk: list[str], save_pad: str | None, log=prin
         # verkoopbelofte (bv. Klaassen 12 nov 2026): elk transferbod accepteren, zodat de belofte wordt nagekomen
         mod.klik_muis(knop_ja); g.setdefault("verkocht", {})[belofte] = str(datetime.date.today()); bewaar(g)
         uit = f"verkocht (belofte): {kop}"
+    elif (not huur and knop_ja and (tl := next((n for n in g.get("transferlijst", {}) if naam and (n == naam or n.endswith(" " + naam))
+                                                and not str(g["transferlijst"][n]).startswith("mislukt")), None))):
+        # overtollig (benchmark 'selectiebalans', Richard 30 okt): elk transferbod accepteren
+        mod.klik_muis(knop_ja); g.setdefault("verkocht", {})[tl] = str(datetime.date.today()); bewaar(g)
+        uit = f"verkocht (transferlijst): {kop}"
     elif huur and sp and naam not in kern(spelers) and huur_zonder_koop(bod_details(t)) and knop_ja:
         mod.klik_muis(knop_ja); g.setdefault("verhuren", {})[sp["naam"]] = str(datetime.date.today()); bewaar(g)
         uit = f"huurbod geaccepteerd ({kop})"
@@ -1093,6 +1098,69 @@ def rotatie(mod: Mod, log=print, poging: int = 0) -> str:
     r = f"{tegen or '?'} ({comp or '?'}): {keuze}{'' if ok else ' — klik mislukt'}"
     log(f"🔄 opstelling: {r}")
     return r
+
+
+def overtollig(save_pad: str, nu: datetime.date | None = None) -> list[dict]:
+    """Benchmark-metriek 'overtollig' (selectiebalans): spelers van 18+ die niet bij de beste 30 op CA én niet bij
+    de beste 30 op PA horen (alle eigen teams). Uitgeleende spelers blijven buiten beschouwing (niet te verkopen)."""
+    from autofm.mod.clubmodel import uit_save
+    sp = uit_save(save_pad, nu=nu)
+    top = {s["naam"] for s in sorted(sp, key=lambda s: -s["ca"])[:30]} |           {s["naam"] for s in sorted(sp, key=lambda s: -s["pa"])[:30]}
+    return [s for s in sp if s["naam"] not in top and (s.get("leeftijd") or 0) >= 18 and not s.get("verhuurd")]
+
+
+def transferlijst_zetten(mod: Mod, naam: str, volledig: str | None = None) -> bool:
+    """FM27: profiel › Overview › Actions › Transfer › Transfer Status › Transfer listed › Yes (30 okt 2026).
+    'Transfer' staat twee keer in beeld (tabblad en menu-item): het menu-item zit één regel boven
+    'Discuss New Contract With Agent'."""
+    from autofm.mod.transfers import profiel_openen
+    if not profiel_openen(mod, naam, volledig):
+        return False
+    mod.klik_muis("Overview"); time.sleep(1.8)
+    if not mod.klik_muis("Actions"):
+        return False
+    time.sleep(1.4)
+    w = mod._vraag("/waar", t="Discuss New Contract With Agent")
+    if not w.get("ok"):
+        _esc(mod); return False
+    mod.klik_xy(w["x"], w["y"] - 34); time.sleep(1.3)
+    if not mod.klik_muis("Transfer Status"):
+        _esc(mod); return False
+    time.sleep(1.3)
+    if not mod.klik_muis("Transfer listed"):
+        _esc(mod)                                   # staat er al op (dan alleen 'No status set' e.d.)
+        return "Lst" in mod.voorste_laag()[1][:12]
+    time.sleep(2)
+    if "Yes" in mod.voorste_laag()[0]:
+        mod.klik_zeker("Yes"); time.sleep(2)
+    return "Lst" in mod.voorste_laag()[1][:12]
+
+
+def afstoten27(mod: Mod, save_pad: str, d: datetime.date, log=print, max_n: int = 12) -> list[str]:
+    """Richard 30 okt 2026: benchmark zo hoog mogelijk; 'overtollig' (45 jeugdspelers van 18+ buiten de beste 30)
+    weegt ±21% van het totaal. Die spelers op de transferlijst; bod27 accepteert transferbiedingen op hen."""
+    g = geheugen(); lijst = g.setdefault("transferlijst", {})
+    g["afstoten_dag"] = d.isoformat(); bewaar(g)
+    gedaan = []
+    for s in overtollig(save_pad, d):
+        if s["naam"] in lijst and not str(lijst[s["naam"]]).startswith("mislukt"):
+            continue
+        if len(gedaan) >= max_n:
+            break
+        ok = transferlijst_zetten(mod, s["naam"], s.get("volledig"))
+        g = geheugen(); g.setdefault("transferlijst", {})[s["naam"]] = d.isoformat() if ok else "mislukt " + d.isoformat()
+        bewaar(g)
+        gedaan.append(f"{s['naam']} ({'ok' if ok else 'mislukt'})")
+    if gedaan:
+        log(f"📤 transferlijst: {', '.join(gedaan)}")
+    mod.klik("PORTAL"); time.sleep(2)
+    return gedaan
+
+
+def afstoten_nodig(d: datetime.date) -> bool:
+    """Eens per week, in de zomer vanaf 1 juni en in de winterstop (nieuwe 18-jarigen, nieuwe jeugd)."""
+    laatst = geheugen().get("afstoten_dag")
+    return (d.month in (6, 7, 8, 12, 1)) and (not laatst or (d - datetime.date.fromisoformat(laatst)).days >= 7)
 
 
 def verkoop_nodig(d: datetime.date) -> bool:

@@ -321,3 +321,21 @@ FM26-stand bevroren als git-tag `fm26` (hier en in `D:\FootballManager`, dat nu 
 - Model-verboden erbij: focus, take control, match report, approach to sign/offer contract/make offer
   (29 mei: model bood Lukaku en Leo Ceara een contract; Lukaku ingetrokken, Ceara lukte niet).
 - Volgende: aankopen/werving voor FM27 (zomerraam 22 jun), stafwerving op PA, speeltijdafspraken in contracten.
+
+### 11e. Seizoen 2 voorbereid (30 okt 2026, ochtend)
+- Seizoenssave: `Claude - AjaxNL - <nr> - <score>` is voortaan een bevroren eindpunt (Richard speelt er zelf ook
+  vanaf om te vergelijken); de bot speelt verder in `Claude - AjaxNL - <nr + 1>`. Seizoen 2 = `Claude - AjaxNL - 2`.
+- Waarom niet alles opnieuw gespeeld werd in seizoen 1: 5 sep (opslaan mislukt, al gerepareerd), 10 okt (regie
+  herstart midden in een wedstrijd: geen 'voor wedstrijd'-save), 18 okt (herladen mislukte stil en de bot speelde
+  door). Nu: `herlaad_voor` controleert de datum na het laden (3 pogingen), anders stoppen. UECL-finale 2 jun:
+  2-2 na 90 min, 3-2 na verlenging gewonnen.
+- Benchmark-hefbomen (dekking 70%, dus prestatie en management wegen elk ±21%): pogingen per wedstrijd (2,62 →
+  0 punten) en 'overtollig' (45 → 0 punten). Maatregelen: gelijkspel accepteren (`ook_gelijk` uit; de metriek
+  telt tot winst óf gelijk), beste elf vanaf poging 2, overtollige spelers op de transferlijst (`afstoten27`,
+  wekelijks juni-aug en dec-jan) en elk transferbod op hen accepteren.
+- Verkoop: veteranen (≥ 29, buiten de beste 11) vanaf 1× marktwaarde, 0,5× bij een contract dat binnen een jaar
+  afloopt (Berghuis: Diriyah bood €575K, de bot annuleerde en hij vertrok gratis).
+- Contractgesprekken: alleen eigen spelers (niet op de transferlijst) en eigen werving; anders Exit Talks
+  (zo tekenden Lukaku en Ceara in seizoen 1).
+- FM27-staf in de save geijkt (`D:\FootballManager\tools\fm27_staf.py`): Determination p+27 (1-100); toplijsten
+  jonge spelers/staf/clubloze staf via `tools\fm27_toplijsten.py`.
