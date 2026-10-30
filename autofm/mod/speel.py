@@ -407,6 +407,10 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             r = routines.bod27(mod, vt, vk, str(GAMES / f"{scum['save']}.fm") if scum else None)
             log(soort="transfer", datum=d, inhoud=r)
             vorige, stil = None, 0
+        elif "Leave Match" in vk and not ir and s.get("knop") == "CanContinue":
+            # wedstrijdscherm/-verslag dat het model opende (10 apr 2027): terug, niet blijven hangen
+            mod.klik_zeker("Leave Match"); log(soort="vangnet", datum=d, wat="Leave Match")
+            vorige, stil = None, 0
         elif "Take Part" in vk and "Decline" in vk and any("deadline day" in x.lower() for x in vt):
             # media-uitnodiging voor deadline day: niet meedoen
             mod.klik_zeker("Decline"); log(soort="vangnet", datum=d, wat="deadline day: Decline")

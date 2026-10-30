@@ -1,8 +1,73 @@
 # Dagboek — FM27 Claude
 
-*Bijgewerkt 30-10-2026 03:40. Nieuwste maand bovenaan. Gemaakt uit het archief; uitleg bij de benchmark: docs/BENCHMARK.md.*
+*Bijgewerkt 30-10-2026 04:06. Nieuwste maand bovenaan. Gemaakt uit het archief; uitleg bij de benchmark: docs/BENCHMARK.md.*
 
-**Laatste benchmark (2027-02-28, Richard de Graaf - Ajax - Netherlands - Claude): totaal 19** — prestatie 0 · ontwikkeling 23 · toekomst 32 · management 19
+**Laatste benchmark (2027-03-22, Richard de Graaf - Ajax - Netherlands - Claude): totaal 20** — prestatie 0 · ontwikkeling 24 · toekomst 32 · management 20
+
+## maart 2027
+
+**Ajax:** 5 wedstrijden, 5W 0G 0V, doelsaldo +9; 3× opnieuw gespeeld
+
+**Transfers**
+- 2027-03-21 · : bevestigd (inkomend) — *vaste regel bevestiging*
+
+**Contracten**
+- 2027-03-18 · Erwin van Breugel: akkoord (ronde 1)
+
+**Staf**
+- 2027-03-03 · : 
+
+*Praise: 8× (Abdellah Ouazane, Jorthy Mokio, Kasper Dolberg, Oliver Edvardsen, Oscar Gloukh, Rayane Bounida, Simon Adingra, Viktor Tsygankov).*
+
+### Benchmark 2027-03-22 (Richard de Graaf - Ajax - Netherlands - Claude)
+
+Totaal **20** (dekking 70%): prestatie 0 · ontwikkeling 24 · toekomst 32 · management 20
+t.o.v. 2026-10-10: 21 → 20; vooruitgang: 47% van de punten beter.
+
+- ⬇️ simulaties per wedstrijd tot winst of gelijk (lager = beter): 1.67 → 2.52
+- ⬆️ gewonnen wedstrijden (per wedstrijd 0.78 → 0.94): 14 → 31
+- ⬆️ winstpercentage: 77.8 → 93.9
+- ⬆️ doelsaldo (per wedstrijd 1.50 → 1.76): 27 → 58
+- ⬇️ keer opnieuw gespeeld (savescum) (per wedstrijd 0.22 → 1.42): 4 → 47
+- ⬆️ gem. CA beste 15: 136.6 → 137.2
+- ⬆️ gem. CA basis-11 (4-2-3-1, natuurlijke posities): 138.5 → 139.3
+- ⬆️ gem. CA tweede elf (diepte per positie): 126.0 → 127.5
+- ⬆️ gem. CA beste 10 Nederlanders: 125.2 → 127.7
+- ⬇️ gem. CA × contractjaren (beste 25, max 5 jaar): 312.3 → 293.0
+- ⬆️ gem. PA − CA (beste 30 op PA): 33.2 → 31.4
+- ⬇️ selectiebalans: overtollige spelers (≥ 18 jr, buiten beste 30 CA én PA): 38 → 42
+
+Leerpunten:
+- Vaker opnieuw gespeeld: kijken bij welke tegenstanders/competities het misging (archief).
+- Zwakste positie: rechtsback (Thilo Kehrer 132) → werving richt zich hier eerst op.
+- Contracten: Youri Baas (CA 146, tot 2028-06-30), Marc-André ter Stegen (CA 140, tot 2028-06-30), Sofyan Amrabat (CA 138, tot 2028-06-30), Daley Blind (CA 135, tot 2027-06-30), Thilo Kehrer (CA 132, tot 2028-06-30), Davy Klaassen (CA 129, tot 2027-06-30), Gastón Ávila (CA 129, tot 2028-06-30), Anton Gaaei (CA 127, tot 2028-06-30), Oliver Edvardsen (CA 126, tot 2028-06-30), Gerald Alders (CA 125, tot 2028-06-30), Owen Wijndal (CA 125, tot 2027-06-30) → verlengronde eerder/vaker.
+
+Vorig plan (2027-02-28): **0% gehaald** — basis RB (CA) ❌, basis DM/CM (CA) ❌, gem. PA beste 30 ❌, gem. PA beste 20 Nederlanders ❌, Model Citizens ❌, CA × contractjaren (beste 25) ❌, gem. CA basis-11 ❌, overtollige spelers ❌, simulaties per wedstrijd tot winst/gelijk ❌
+
+**Plan tot de volgende meting** (doel totaal ≥ 23):
+
+- basis RB (CA): 132 → >= 135
+- basis DM/CM (CA): 134 → >= 137
+- kwaliteitsaanwinsten in de periode: 1 → >= 2
+- CA beste 15 boven natuurlijke groei: 0.8 → >= 1.0
+- gem. PA beste 30: 153.2 → >= 154.2
+- gem. PA beste 20 Nederlanders: 148.2 → >= 149.2
+- Model Citizens: 1 → >= 2
+- CA × contractjaren (beste 25): 293.0 → >= 293.0
+- gem. CA basis-11: 139.3 → >= 140.3
+- overtollige spelers: 42 → <= 39
+- simulaties per wedstrijd tot winst/gelijk: 2.52 → <= 1.3
+
+Acties:
+1. Wervingsronde elke maand (2 kandidaten via de zaakwaarnemer) + koopronde in de transferperiode; doel: aanwinsten met CA ≥ 130 of PA ≥ 153
+2. basis RB: speler kopen die natuurlijk is op DR/WBR met CA ≥ 135 en PA ≥ 175 (nu Thilo Kehrer, 132)
+3. basis DM/CM: speler kopen die natuurlijk is op DM/MC met CA ≥ 137 en PA ≥ 175 (nu Yves Bissouma, 134)
+4. Talenten ≤ 21 jaar met PA ≥ 153 halen of houden; youth intake: PA > 110 en Model Citizens tekenen
+5. Werving: Model Citizens en Professionalism ≥ 15 zwaarder wegen; HoYD met hoge Professionalism
+6. Verlengronde: Youri Baas (CA 146, tot 2028-06-30), Marc-André ter Stegen (CA 140, tot 2028-06-30), Sofyan Amrabat (CA 138, tot 2028-06-30), Daley Blind (CA 135, tot 2027-06-30), Thilo Kehrer (CA 132, tot 2028-06-30), Gastón Ávila (CA 129, tot 2028-06-30), Anton Gaaei (CA 127, tot 2028-06-30), Oliver Edvardsen (CA 126, tot 2028-06-30), Gerald Alders (CA 125, tot 2028-06-30), Owen Wijndal (CA 125, tot 2027-06-30)
+7. Selectie opschonen: overtollige spelers (buiten beste 30 CA én PA, ≥ 18 jr) verkopen, verhuren of laten gaan
+8. Stafronde: coaches 'Very Good'+ in -; daarna de assistent laten verdelen
+9. Rotatie zoals nu; topduels en interlands beste elf
 
 ## februari 2027
 

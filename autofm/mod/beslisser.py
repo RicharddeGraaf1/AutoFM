@@ -19,7 +19,7 @@ VERBODEN = ["promise", "target", "withdraw", "delay transfer", "holiday", "quit"
             # scoutingfocus aanmaken/wijzigen (29 dec 2026: model bleef in 'Create New Focus' hangen)
             "focus", "scouting range", "assign scouts",
             # verantwoordelijkheden/training overnemen (2 jan 2027: model nam Mokio's individuele training over)
-            "take control"]
+            "take control", "match report"]
 
 
 # navigatie/menu-knoppen die bij een beslissing niet relevant zijn
