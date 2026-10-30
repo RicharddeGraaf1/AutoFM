@@ -141,7 +141,9 @@ class Mod:
     def laad_save(self, naam: str) -> bool:
         """Vanuit het hoofdmenu: Load Game → save op naam kiezen → Load."""
         import time
-        self.klik("Load Game"); time.sleep(3)
+        # FM27: hoofdmenuknop heet 'LOAD GAME'
+        knop = next((k for k in self.knoppen() if k.lower() == "load game"), "Load Game")
+        self.klik(knop); time.sleep(3)
         if not self.klik_muis(naam):
             return False
         time.sleep(1.5)
@@ -353,7 +355,7 @@ def fm_starten(mod: "Mod", save: str, wacht: float = 600) -> bool:
         time.sleep(3)
     for i in range(int(wacht / 3)):
         try:
-            if "Load Game" in mod.knoppen():
+            if any(k.lower() == "load game" for k in mod.knoppen()):
                 break
             if mod.staat().get("datum"):
                 return True                      # er is al een spel geladen

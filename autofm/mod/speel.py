@@ -116,8 +116,8 @@ SEIZOEN_START = 2026          # eerste seizoen 2026/27 = 1
 
 
 def seizoen_save(mod: Mod, save: str, d: datetime.date) -> str | None:
-    """Einde seizoen: opslaan, benchmark op de save, kopie 'Claude - AjaxNL - <nr> - <score>.fm', die laden en
-    verder spelen (regie.json save/carriere bijgewerkt). Geeft de nieuwe savenaam of None."""
+    """Einde seizoen: opslaan, benchmark op de save, bevroren kopie 'Claude - AjaxNL - <nr> - <score>.fm' en een
+    werkkopie 'Claude - AjaxNL - <nr + 1>.fm' die geladen wordt (regie.json bijgewerkt). Geeft de werkkopie of None."""
     import shutil
     from autofm.mod import benchmark
     g = routines.geheugen(); g["seizoen_save"] = d.year; routines.bewaar(g)
@@ -130,14 +130,36 @@ def seizoen_save(mod: Mod, save: str, d: datetime.date) -> str | None:
     except Exception as e:
         meld(f"⚠️ Seizoenssave: benchmark mislukt ({e!r})"); score = "x"
     nr = d.year - SEIZOEN_START
-    nieuw = f"Claude - AjaxNL - {nr} - {score}"
+    # Richard 30 okt: '<nr> - <score>' is het bevroren eindpunt van het seizoen (hij speelt er zelf ook vanaf om te
+    # vergelijken); de bot speelt verder in de werkkopie 'Claude - AjaxNL - <nr + 1>'
+    shutil.copy(GAMES / f"{save}.fm", GAMES / f"Claude - AjaxNL - {nr} - {score}.fm")
+    nieuw = f"Claude - AjaxNL - {nr + 1}"
     shutil.copy(GAMES / f"{save}.fm", GAMES / f"{nieuw}.fm")
     ins_pad = pathlib.Path(__file__).resolve().parents[2] / "config" / "regie.json"
     ins = json.loads(ins_pad.read_text(encoding="utf-8")); ins["save"] = nieuw
     ins_pad.write_text(json.dumps(ins, ensure_ascii=False, indent=1), encoding="utf-8")
     ok = mod.herlaad(nieuw)
-    meld(f"🏆 Seizoen {nr} klaar: benchmark {score} → verder in '{nieuw}'" + ("" if ok else " (laden mislukt!)"))
+    meld(f"🏆 Seizoen {nr} klaar: benchmark {score} → bewaard als 'Claude - AjaxNL - {nr} - {score}', verder in '{nieuw}'" + ("" if ok else " (laden mislukt!)"))
     return nieuw if ok else None
+
+
+def herlaad_voor(mod, save: str, wedstrijd: datetime.date, pogingen: int = 3) -> bool:
+    """Save van vóór de wedstrijd laden en controleren dat FM echt terug is (datum ≤ wedstrijddag)."""
+    for _ in range(pogingen):
+        mod.herlaad(save)
+        time.sleep(3)
+        try:
+            d = speeldatum(mod.staat())
+        except Exception:
+            d = None
+        if d and d <= wedstrijd:
+            return True
+        from autofm.mod.client import fm_voor
+        if fm_voor():
+            import pyautogui
+            pyautogui.press("esc")
+        time.sleep(3)
+    return False
 
 
 def uitslagen_op(save: str, datum: datetime.date, clubs: set) -> list:
@@ -215,7 +237,10 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
                 scum_pogingen[wacht_uitslag] = n + 1
                 shutil.copy(GAMES / f"{scum['save']} - voor wedstrijd.fm", GAMES / f"{scum['save']}.fm")
                 meld(f"🔁 {wacht_uitslag}: {tekst} → opnieuw (poging {n + 2})")
-                mod.herlaad(scum["save"])
+                if not herlaad_voor(mod, scum["save"], wacht_uitslag):
+                    # 18 okt 2026 (FM27): het laden mislukte stil en de bot speelde door met de nederlaag
+                    meld(f"✋ {wacht_uitslag}: de save van vóór de wedstrijd laadt niet; gestopt zonder door te spelen.")
+                    return
                 vorige, stil, zonder_effect, ir_pogingen, hoek_dagen = None, 0, {}, 0, set()
                 scum_gedaan = None
                 rotatie_dag = None        # 29 okt: opnieuw kiezen (vanaf poging 3 de beste elf, routines.rotatie)

@@ -598,7 +598,7 @@ def bod27(mod: Mod, vt: list[str], vk: list[str], save_pad: str | None, log=prin
     elif huur and sp and naam not in kern(spelers) and huur_zonder_koop(bod_details(t)) and knop_ja:
         mod.klik_muis(knop_ja); g.setdefault("verhuren", {})[sp["naam"]] = str(datetime.date.today()); bewaar(g)
         uit = f"huurbod geaccepteerd ({kop})"
-    elif not huur and sp and waarde and bedrag and (grens := verkoopgrens(sp, waarde, spelers)) and bedrag >= grens and knop_ja:
+    elif not huur and sp and waarde and bedrag and (grens := verkoopgrens(sp, waarde, spelers, _speeldag(mod))) and bedrag >= grens and knop_ja:
         mod.klik_muis(knop_ja); g.setdefault("verkocht", {})[sp["naam"]] = str(datetime.date.today()); bewaar(g)
         uit = f"verkocht: {kop} (waarde {waarde:.1f}M, grens {grens:.1f}M)"
     elif knop_nee:
@@ -654,6 +654,19 @@ def kern(spelers: dict[str, dict]) -> set[str]:
     return {s["naam"] for s in a[:KERN]}
 
 
+def _speeldag(mod: Mod) -> datetime.date | None:
+    from autofm.mod.client import speeldatum
+    try:
+        return speeldatum(mod.staat())
+    except Exception:
+        return None
+
+
+def top11(spelers: dict[str, dict]) -> set[str]:
+    a = sorted((s for s in spelers.values() if s.get("clubindex") == _club().AJAX), key=lambda s: -s["ca"])
+    return {s["naam"] for s in a[:11]}
+
+
 def pa_grens(spelers: dict[str, dict], n: int = 30) -> int:
     pas = sorted((s["pa"] for s in spelers.values()), reverse=True)
     return pas[n - 1] if len(pas) >= n else 0
@@ -669,10 +682,26 @@ def verkoopbaar(speler: dict | None, spelers: dict[str, dict]) -> bool:
     return (speler.get("leeftijd") or 0) >= 23 and speler["pa"] < pa_grens(spelers)
 
 
-def verkoopgrens(speler: dict | None, waarde: float | None, spelers: dict | None = None) -> float | None:
+VETERAAN = 29                  # vanaf hier daalt de CA (benchmark: DALING_29); verkopen ongeacht nationaliteit
+VETERAAN_BOD = 1.0             # … vanaf 1× de marktwaarde
+AFLOPEND_BOD = 0.5             # … en vanaf 0,5× als het contract binnen een jaar afloopt (anders gratis weg)
+
+
+def verkoopgrens(speler: dict | None, waarde: float | None, spelers: dict | None = None,
+                 nu: datetime.date | None = None) -> float | None:
     """Richard 27-28 okt: verkopen voor een goed bod — buitenlanders, en Nederlanders met te weinig PA
-    (verkoopbaar); de rest nooit. Goed bod = 1,5× de bovenkant van FM's Transfer Value (2,5× bij toptalent)."""
-    if not waarde or not verkoopbaar(speler, spelers or {}):
+    (verkoopbaar); de rest nooit. Goed bod = 1,5× de bovenkant van FM's Transfer Value (2,5× bij toptalent).
+    Richard 30 okt: Diriyah bood €575K op Berghuis (35, contract tot juni 2027) en dat liet de bot liggen; hij
+    vertrok gratis. Veteranen (≥ 29, niet in de beste 11 op CA) dus verkopen vanaf de marktwaarde, en voor de helft
+    daarvan als hun contract binnen een jaar afloopt."""
+    if not waarde or not speler:
+        return None
+    nu = nu or datetime.date.today()
+    if (speler.get("leeftijd") or 0) >= VETERAAN and speler["naam"] not in top11(spelers or {}):
+        tot = speler.get("contract_tot")
+        aflopend = bool(tot) and datetime.date.fromisoformat(tot) <= nu + datetime.timedelta(days=365)
+        return waarde * (AFLOPEND_BOD if aflopend else VETERAAN_BOD)
+    if not verkoopbaar(speler, spelers or {}):
         return None
     talent = speler.get("pa", 0) >= 180 and (speler.get("leeftijd") or 99) <= 23
     return waarde * (GOED_BOD_TALENT if talent else GOED_BOD)
@@ -800,7 +829,7 @@ def biedingen_afwijzen(mod: Mod, log=print, max_spelers: int = 30, save_pad: str
             # alle biedingen staan geselecteerd ('Accept Offer' geldt voor allemaal): het laagste bod telt
             sommen = bod_bedragen(t)
             hoogste = min(sommen) if sommen else 0
-            waarde = marktwaarde(t); grens = verkoopgrens(sp, waarde, spelers)
+            waarde = marktwaarde(t); grens = verkoopgrens(sp, waarde, spelers, _speeldag(mod))
             try:
                 with BIEDSCHERM_LOG.open("a", encoding="utf-8") as f:
                     f.write(json.dumps({"naam": naam, "hoogste": hoogste, "waarde": waarde, "grens": grens,
@@ -1004,14 +1033,15 @@ def wizard(mod: Mod) -> bool:
 
 def rotatie(mod: Mod, log=print, poging: int = 0) -> str:
     """Op het opstellingsscherm: beste elf voor topduels, jeugd voor oefenwedstrijden, anders geroteerd.
-    poging: zoveel keer is deze wedstrijd al opnieuw gespeeld. Vanaf de derde poging de beste elf (29 okt: een
+    poging: zoveel keer is deze wedstrijd al opnieuw gespeeld. Vanaf de tweede poging de beste elf (30 okt: minder
+    pogingen per wedstrijd = hogere benchmark; 29 okt: een
     testimonial tegen Real Madrid en een oefenduel tegen Man Utd met Full Rotation kostten 11 en 10 pogingen;
     Richard: ook oefenduels moeten gewonnen worden)."""
     t = mod.tekst()
     comp = next((x[len("Rules - "):] for x in t if x.startswith("Rules - ")), "")
     tegen = next((m.group(1) for m in map(WEDSTRIJD.match, t) if m), "")
     sub = None                      # 'Pick Rotated Squad' heeft een submenu (Richard 20 okt: anders gebeurt er niets)
-    if any(k in comp for k in TOPDUELS) or any(c == tegen.strip() for c in TOPCLUBS) or poging >= 2:
+    if any(k in comp for k in TOPDUELS) or any(c == tegen.strip() for c in TOPCLUBS) or poging >= 1:
         keuze = "Quick Pick"
     elif "Friendly" in comp:
         # 'Pick Youth Prospects' viel twee keer samen met de wizard 'Create New Tactic' (oefenduel FC Volendam,
