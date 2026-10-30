@@ -883,7 +883,13 @@ def teambijeenkomst(mod: Mod, log=print) -> str:
         HARD = ("can't envisage", "not going to happen", "sell you", "leave the club", "won't", "not interested",
                 "deal with it", "your problem")
         ZACHT = ("understand", "patience", "work hard", "keep working", "earn", "chance", "opportunit", "keep going")
-        goed = sorted(goed, key=lambda k: (any(h in k.lower() for h in HARD), not any(z in k.lower() for z in ZACHT)))
+        # FM27 zet de soort vóór elke optie (Convince/Accept/Insist/Promise/Threaten): Promise nooit, Threaten als laatste
+        soort = {_vt[i]: _vt[i - 1] for i in range(1, len(_vt)) if _vt[i - 1] in ("Convince", "Accept", "Insist",
+                                                                                  "Promise", "Threaten", "Back Down")}
+        goed = [k for k in goed if soort.get(k) != "Promise"] or goed
+        RANG = {"Convince": 0, "Accept": 1, "Insist": 2, "Back Down": 3, "Threaten": 9}
+        goed = sorted(goed, key=lambda k: (RANG.get(soort.get(k), 4), any(h in k.lower() for h in HARD),
+                                           not any(z in k.lower() for z in ZACHT)))
         keuze = (next((k for k in goed if "code of conduct" in k.lower()), None)
                  or next((k for k in goed if "club vision" in k.lower()), None)
                  or next((k for k in goed if "reaction i was after" in k.lower()), None)
