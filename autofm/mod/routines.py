@@ -114,10 +114,15 @@ def clubweergave(mod: Mod) -> bool:
 def coaches_verdelen(mod: Mod, log=print) -> dict[str, float]:
     """FM27: Training › Coach Assignments › 'Ask Assistant to Assign' (nieuwe coaches over de categorieën), daarna de
     'Lead Coach Rating' per categorie lezen (sterren, /sterren: onderste rij). Richard: zo dicht mogelijk bij 5★."""
-    clubweergave(mod)
-    mod.klik("TRAINING"); time.sleep(2.5)
-    mod.klik_muis("Coach Assignments"); time.sleep(3)
-    r = mod.klik_zeker("Ask Assistant to Assign"); time.sleep(2.5)
+    r = {}
+    for poging in range(3):                               # scherm bouwt soms traag op (na een wedstrijddag)
+        clubweergave(mod)
+        mod.klik("TRAINING"); time.sleep(2.5)
+        mod.klik_muis("Coach Assignments"); time.sleep(3)
+        if _wacht_klik(mod, "Ask Assistant to Assign", wacht=8):
+            r = {"ok": True}; time.sleep(2.5)
+            break
+        _esc(mod); time.sleep(2)
     vk = mod.voorste_laag()[0]
     for ja in ("Yes", "Confirm", "OK", "Ok"):
         if ja in vk:

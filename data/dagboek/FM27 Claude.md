@@ -1,12 +1,14 @@
 # Dagboek — FM27 Claude
 
-*Bijgewerkt 30-10-2026 00:57. Nieuwste maand bovenaan. Gemaakt uit het archief; uitleg bij de benchmark: docs/BENCHMARK.md.*
+*Bijgewerkt 30-10-2026 01:02. Nieuwste maand bovenaan. Gemaakt uit het archief; uitleg bij de benchmark: docs/BENCHMARK.md.*
 
 **Laatste benchmark (2026-10-31, Richard de Graaf - Ajax - Netherlands - Claude): totaal 14** — prestatie 0 · ontwikkeling 22 · toekomst 24 · management 6
 
 ## november 2026
 
 **Staf**
+- 2026-11-01 · : 
+- 2026-11-01 · : 
 - 2026-11-01 · : 
 
 ## oktober 2026
