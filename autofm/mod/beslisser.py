@@ -38,7 +38,9 @@ MENU_KLEIN = {m.lower() for m in MENU} | {"player database", "transfer activity"
                                          "rest", "travel", "initial pre-season schedule", "copy", "paste", "clear"}
 # trainingssessies (FM27-namen): nooit door het model
 TRAINING = ("conditioning", "ball work", "possession shape", "pressing", "build up", "chance creation",
-            "line of engagement", "passing style", "individual development", "schedule", "intensity")
+            "line of engagement", "passing style", "individual development", "schedule", "intensity",
+            # FM27 seizoen 2: model stopte/startte individuele training en zwakkere-voet-training (verboden terrein)
+            "individual training", "weaker foot", "new position", "new role", "training focus")
 
 FILTER = re.compile(r"^((Tasks|Unread|New|All)( \(\d+\))?|Calendar \d{4})$")   # inbox-filtertabs, kalenderwidget: navigatie
 
