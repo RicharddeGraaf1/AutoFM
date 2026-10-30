@@ -26,6 +26,14 @@ def speeldatum(save: str):
     import datetime
     import fm_container as fc
     data, lijst = fc.inhoud(save)
+    from autofm.mod.client import FM
+    if FM != "26":
+        # FM27: game_info.dat bevat een andere datum (30 okt: 30-12 i.p.v. 31-12); de summary klopt (offset 282)
+        s = fc.lees(data, *lijst["save_game_summary.dat"])
+        for i in range(len(s) - 4):
+            v, jaar = struct.unpack_from("<HH", s, i)
+            if 2000 <= jaar <= 2100 and 1 <= (v & 0x1FF) <= 366:
+                return datetime.date(jaar, 1, 1) + datetime.timedelta(days=(v & 0x1FF) - 1)
     b = fc.lees(data, *lijst["game_info.dat"])
     i = 0
     while (i := b.find(DATUM, i)) >= 0:
