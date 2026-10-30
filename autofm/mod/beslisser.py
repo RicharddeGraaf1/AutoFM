@@ -15,7 +15,9 @@ VERBODEN = ["promise", "target", "withdraw", "delay transfer", "holiday", "quit"
             # FM27 (29 okt 2026): het model maakte in de introductie een TransferRoom-wens aan
             "requirement", "transferroom", "scouting assignment",
             # biedingen accepteren/afwijzen doet alleen de vaste routine (routines.biedingen_afwijzen)
-            "accept offer", "accept bid", "reject offer"]
+            "accept offer", "accept bid", "reject offer",
+            # scoutingfocus aanmaken/wijzigen (29 dec 2026: model bleef in 'Create New Focus' hangen)
+            "focus", "scouting range", "assign scouts"]
 
 
 # navigatie/menu-knoppen die bij een beslissing niet relevant zijn
