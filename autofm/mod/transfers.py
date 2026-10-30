@@ -71,7 +71,9 @@ def _typ(tekst: str) -> bool:
     # letters zonder ontleding (Ayyıldız, Ødegaard, Łukasz, Đuričić): zelf vervangen, anders typt pyautogui niets
     kaal = kaal.translate(str.maketrans({"ı": "i", "ø": "o", "Ø": "O", "ł": "l", "Ł": "L", "đ": "d", "Đ": "D",
                                          "ß": "ss", "æ": "ae", "Æ": "AE", "œ": "oe", "þ": "th", "ð": "d"}))
-    pyautogui.hotkey("ctrl", "a"); time.sleep(0.2)       # oude zoektekst vervangen
+    # oude zoektekst weg: ctrl+a pakte niet altijd (30 okt: "Luca NLausca Nas"), dus naar het eind en wissen
+    pyautogui.hotkey("ctrl", "a"); time.sleep(0.2)
+    pyautogui.press("end"); pyautogui.press("backspace", presses=45, interval=0.01); time.sleep(0.2)
     pyautogui.write(kaal, interval=0.05)
     return True
 

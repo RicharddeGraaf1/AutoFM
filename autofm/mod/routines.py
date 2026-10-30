@@ -1111,8 +1111,8 @@ def overtollig(save_pad: str, nu: datetime.date | None = None) -> list[dict]:
 
 def transferlijst_zetten(mod: Mod, naam: str, volledig: str | None = None) -> bool:
     """FM27: profiel › Overview › Actions › Transfer › Transfer Status › Transfer listed › Yes (30 okt 2026).
-    'Transfer' staat twee keer in beeld (tabblad en menu-item): het menu-item zit één regel boven
-    'Discuss New Contract With Agent'."""
+    'Transfer' staat twee keer in beeld (tabblad en menu-item): het menu-item zit twee regels onder
+    'Add To National Squad Planner'."""
     from autofm.mod.transfers import profiel_openen
     if not profiel_openen(mod, naam, volledig):
         return False
@@ -1120,10 +1120,12 @@ def transferlijst_zetten(mod: Mod, naam: str, volledig: str | None = None) -> bo
     if not mod.klik_muis("Actions"):
         return False
     time.sleep(1.4)
-    w = mod._vraag("/waar", t="Discuss New Contract With Agent")
+    # anker: 'Add To National Squad Planner' staat altijd twee regels boven 'Transfer' ('Discuss New Contract With
+    # Agent' eronder ontbreekt bij sommige spelers, Tijn Peters 30 okt)
+    w = mod._vraag("/waar", t="Add To National Squad Planner")
     if not w.get("ok"):
         _esc(mod); return False
-    mod.klik_xy(w["x"], w["y"] - 34); time.sleep(1.3)
+    mod.klik_xy(w["x"], w["y"] + 70); time.sleep(1.3)
     if not mod.klik_muis("Transfer Status"):
         _esc(mod); return False
     time.sleep(1.3)
