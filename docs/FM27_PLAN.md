@@ -309,3 +309,15 @@ FM26-stand bevroren als git-tag `fm26` (hier en in `D:\FootballManager`, dat nu 
   geheugen. Routine kiest nu verzoenend vóór hard en logt elke stap (`logs/bijeenkomst.jsonl`).
 - **Open**: eigen stafwerving (nu gedelegeerd aan de voorzitter), contractblok in de FM27-save (gehuurde spelers
   herkennen), aankopen/werving/jeugdinstroom, scoutingfocus O18 heeft nog geen scouts.
+
+### 11d. Seizoen 2026/27 uitgespeeld (30 okt 2026, 05:45)
+- Claude-save: Ajax kampioen (21 mrt 2027), 47W-1G-2V in 50 wedstrijden (na opnieuw spelen), CL-finale(?) 2 jun 2-1.
+- Benchmark: 20 (6 jul) → 14 (31 okt) → 18 (31 dec) → 13 (28 feb) → 12 (1 jun). Laag door pogingen per wedstrijd
+  (tot 14 bij oefenduels) en geen transfers (toekomst/ontwikkeling stil); schaal geijkt op 94/95.
+- **Seizoenssave** (wens Richard): op 1 juni automatisch opslaan, benchmark, kopie `Claude - AjaxNL - <nr> - <score>.fm`
+  en daarin verder (`speel.seizoen_save`); eerste: `Claude - AjaxNL - 1 - 12`.
+- Nieuwe vaste regels: Leave To Physio, deadline day Decline, Leave Match, 'wants improved deal' → zelf onderhandelen,
+  hoekknop met de muis na 10/20 stappen, teambijeenkomst op FM27-soort (Convince > Accept > Insist, nooit Promise).
+- Model-verboden erbij: focus, take control, match report, approach to sign/offer contract/make offer
+  (29 mei: model bood Lukaku en Leo Ceara een contract; Lukaku ingetrokken, Ceara lukte niet).
+- Volgende: aankopen/werving voor FM27 (zomerraam 22 jun), stafwerving op PA, speeltijdafspraken in contracten.
