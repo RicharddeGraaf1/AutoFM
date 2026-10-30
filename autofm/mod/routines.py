@@ -1146,7 +1146,9 @@ def afstoten27(mod: Mod, save_pad: str, d: datetime.date, log=print, max_n: int 
     g = geheugen(); lijst = g.setdefault("transferlijst", {})
     g["afstoten_dag"] = d.isoformat(); bewaar(g)
     gedaan = []
-    for s in overtollig(save_pad, d):
+    # ongewenst: spelers die het model in seizoen 1 zelf contracteerde (Lukaku, Ceara; komen per 1 juli binnen)
+    ongewenst = [{"naam": n} for n in g.get("ongewenst", []) if n in eigen_spelers(save_pad)]
+    for s in ongewenst + overtollig(save_pad, d):
         if s["naam"] in lijst and not str(lijst[s["naam"]]).startswith("mislukt"):
             continue
         if len(gedaan) >= max_n:
