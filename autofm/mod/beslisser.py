@@ -17,7 +17,9 @@ VERBODEN = ["promise", "target", "withdraw", "delay transfer", "holiday", "quit"
             # biedingen accepteren/afwijzen doet alleen de vaste routine (routines.biedingen_afwijzen)
             "accept offer", "accept bid", "reject offer",
             # scoutingfocus aanmaken/wijzigen (29 dec 2026: model bleef in 'Create New Focus' hangen)
-            "focus", "scouting range", "assign scouts"]
+            "focus", "scouting range", "assign scouts",
+            # verantwoordelijkheden/training overnemen (2 jan 2027: model nam Mokio's individuele training over)
+            "take control"]
 
 
 # navigatie/menu-knoppen die bij een beslissing niet relevant zijn

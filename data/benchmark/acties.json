@@ -1,5 +1,5 @@
 {
- "datum": "2026-12-30",
+ "datum": "2027-02-28",
  "save": "Richard de Graaf - Ajax - Netherlands - Claude",
  "werving_posities": {
   "rechtsback": [
@@ -17,7 +17,7 @@
     "WBR"
    ],
    "naam": "Thilo Kehrer",
-   "ca": 131
+   "ca": 132
   },
   "DM/CM": {
    "codes": [
@@ -34,39 +34,45 @@
  "staf_zoek": {},
  "staf_verlengen": [],
  "kort_contract": [
+  "Youri Baas (CA 145, tot 2028-06-30)",
+  "Marc-André ter Stegen (CA 140, tot 2028-06-30)",
+  "Sofyan Amrabat (CA 138, tot 2028-06-30)",
   "Daley Blind (CA 135, tot 2027-06-30)",
-  "Davy Klaassen (CA 131, tot 2027-06-30)",
-  "Owen Wijndal (CA 125, tot 2027-06-30)",
-  "Steven Berghuis (CA 123, tot 2027-06-30)"
+  "Thilo Kehrer (CA 132, tot 2028-06-30)",
+  "Davy Klaassen (CA 129, tot 2027-06-30)",
+  "Gastón Ávila (CA 129, tot 2028-06-30)",
+  "Anton Gaaei (CA 127, tot 2028-06-30)",
+  "Oliver Edvardsen (CA 126, tot 2028-06-30)",
+  "Owen Wijndal (CA 125, tot 2027-06-30)"
  ],
  "niveau": {
   "per_metriek": {
-   "pogingen_pw": 14,
-   "ca_positie_gem": 23,
+   "pogingen_pw": 0,
+   "ca_positie_gem": 22,
    "ca_top15": 28,
    "basis11": 0,
-   "diepte": 13,
-   "ca_top10_ned": 11,
-   "ca_contract": 25,
-   "pa_min_ca": 44,
+   "diepte": 15,
+   "ca_top10_ned": 12,
+   "ca_contract": 22,
+   "pa_min_ca": 45,
    "karakter": 53,
    "model_citizens": 12,
    "pa_top30": 29,
    "pa_groei": 40,
    "pa_groei_ned": 40,
    "pa_top20_ned": 18,
-   "meerwaarde": 42,
-   "aanwinsten": 0,
-   "overtollig": 6,
+   "meerwaarde": 43,
+   "aanwinsten": 33,
+   "overtollig": 0,
    "plan_gehaald": 0
   },
   "categorieen": {
-   "prestatie": 14,
+   "prestatie": 0,
    "ontwikkeling": 23,
    "toekomst": 32,
-   "management": 12
+   "management": 19
   },
-  "totaal": 21,
+  "totaal": 19,
   "dekking": 70
  },
  "plan": [
@@ -78,7 +84,7 @@
   },
   {
    "id": "basis-RB",
-   "wat": "basis RB: speler kopen die natuurlijk is op DR/WBR met CA ≥ 134 en PA ≥ 175 (nu Thilo Kehrer, 131)",
+   "wat": "basis RB: speler kopen die natuurlijk is op DR/WBR met CA ≥ 135 en PA ≥ 175 (nu Thilo Kehrer, 132)",
    "routine": "transfers.kandidaten (versterking uit acties.json)",
    "waarom": "zwakste plekken basis-11"
   },
@@ -102,7 +108,7 @@
   },
   {
    "id": "verlengen",
-   "wat": "Verlengronde: Daley Blind (CA 135, tot 2027-06-30), Owen Wijndal (CA 125, tot 2027-06-30), Steven Berghuis (CA 123, tot 2027-06-30)",
+   "wat": "Verlengronde: Youri Baas (CA 145, tot 2028-06-30), Marc-André ter Stegen (CA 140, tot 2028-06-30), Sofyan Amrabat (CA 138, tot 2028-06-30), Daley Blind (CA 135, tot 2027-06-30), Thilo Kehrer (CA 132, tot 2028-06-30), Gastón Ávila (CA 129, tot 2028-06-30), Anton Gaaei (CA 127, tot 2028-06-30), Oliver Edvardsen (CA 126, tot 2028-06-30), Owen Wijndal (CA 125, tot 2027-06-30)",
    "routine": "contract.verleng_ronde",
    "waarom": "CA × contractjaren"
   },
