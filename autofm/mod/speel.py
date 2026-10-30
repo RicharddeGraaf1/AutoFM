@@ -457,6 +457,10 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             laatste = (beeld, HOEK)
         elif s.get("knop") == "NeedAction" or stil >= 2:
             stappen += 1
+            if stappen in (10, 20):
+                # FM27: soms reageert de hoekknop alleen op een echte muisklik (22 mrt 2027, Action message)
+                mod.hoek_muis(); log(soort="vangnet", datum=d, wat="hoekknop met de muis"); time.sleep(2)
+                laatste = None; continue
             if stappen > 30:
                 meld(f"✋ 30 modelstappen op {d} zonder dat de dag verder gaat; ik stop. Laatste knoppen: {knoppen[:12]}")
                 return

@@ -181,6 +181,16 @@ class Mod:
         except Exception:
             return False
 
+    def hoek_muis(self) -> bool:
+        """Muisklik op de hoekknop (FM27: /knop deed bij sommige 'Action messages' niets, een echte klik wel)."""
+        b = self._vraag("/boom", t="0:3")
+        el = next((e for e in b if e.get("naam") == "continue-button"), None) if isinstance(b, list) else None
+        if not el:
+            return False
+        w = self._vraag("/waar", t="Search")
+        schaal = (w["breed"] if w.get("ok") else 1920) / max(e["w"] for e in b)
+        return self.klik_xy(int((el["x"] + el["w"] / 2) * schaal), int((el["y"] + 20) * schaal))
+
     def fm_menu(self, item: str) -> bool:
         """FM-menu (opslaan/laden/afsluiten) openen en 'item' kiezen.
         FM26: knop #dashboard-hud-fm-button, items zijn knoppen. FM27: een keuzelijst (FMMenuDropdown, tandwiel
