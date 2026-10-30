@@ -1,5 +1,5 @@
 {
- "datum": "2027-04-10",
+ "datum": "2027-05-01",
  "save": "Richard de Graaf - Ajax - Netherlands - Claude",
  "werving_posities": {
   "rechtsback": [
@@ -35,50 +35,50 @@
  "staf_verlengen": [],
  "kort_contract": [
   "Youri Baas (CA 146, tot 2028-06-30)",
-  "Marc-André ter Stegen (CA 140, tot 2028-06-30)",
+  "Marc-André ter Stegen (CA 138, tot 2028-06-30)",
   "Sofyan Amrabat (CA 138, tot 2028-06-30)",
   "Thilo Kehrer (CA 132, tot 2028-06-30)",
   "Davy Klaassen (CA 129, tot 2027-06-30)",
   "Gastón Ávila (CA 129, tot 2028-06-30)",
   "Anton Gaaei (CA 127, tot 2028-06-30)",
   "Gerald Alders (CA 126, tot 2028-06-30)",
-  "Oliver Edvardsen (CA 126, tot 2028-06-30)",
-  "Owen Wijndal (CA 125, tot 2027-06-30)"
+  "Owen Wijndal (CA 125, tot 2027-06-30)",
+  "Oliver Edvardsen (CA 125, tot 2028-06-30)"
  ],
  "niveau": {
   "per_metriek": {
    "pogingen_pw": 0,
-   "ca_positie_gem": 25,
+   "ca_positie_gem": 24,
    "ca_top15": 29,
    "basis11": 0,
-   "diepte": 15,
+   "diepte": 16,
    "ca_top10_ned": 13,
-   "ca_contract": 20,
-   "pa_min_ca": 27,
+   "ca_contract": 18,
+   "pa_min_ca": 28,
    "karakter": 54,
    "model_citizens": 12,
    "pa_top30": 34,
    "pa_groei": 86,
    "pa_groei_ned": 60,
    "pa_top20_ned": 20,
-   "meerwaarde": 50,
+   "meerwaarde": 52,
    "aanwinsten": 100,
    "overtollig": 0,
-   "plan_gehaald": 33
+   "plan_gehaald": 0
   },
   "categorieen": {
    "prestatie": 0,
    "ontwikkeling": 22,
    "toekomst": 50,
-   "management": 46
+   "management": 38
   },
-  "totaal": 28,
+  "totaal": 27,
   "dekking": 70
  },
  "plan": [
   {
    "id": "werving",
-   "wat": "Wervingsronde elke maand (2 kandidaten via de zaakwaarnemer) + koopronde in de transferperiode; doel: aanwinsten met CA ≥ 130 of PA ≥ 156",
+   "wat": "Wervingsronde elke maand (2 kandidaten via de zaakwaarnemer) + koopronde in de transferperiode; doel: aanwinsten met CA ≥ 131 of PA ≥ 156",
    "routine": "transfers.werf_ronde / transfers.ronde",
    "waarom": "selectie moet sterker worden dan natuurlijke groei"
   },
@@ -108,7 +108,7 @@
   },
   {
    "id": "verlengen",
-   "wat": "Verlengronde: Youri Baas (CA 146, tot 2028-06-30), Marc-André ter Stegen (CA 140, tot 2028-06-30), Sofyan Amrabat (CA 138, tot 2028-06-30), Thilo Kehrer (CA 132, tot 2028-06-30), Gastón Ávila (CA 129, tot 2028-06-30), Anton Gaaei (CA 127, tot 2028-06-30), Gerald Alders (CA 126, tot 2028-06-30), Oliver Edvardsen (CA 126, tot 2028-06-30), Owen Wijndal (CA 125, tot 2027-06-30)",
+   "wat": "Verlengronde: Youri Baas (CA 146, tot 2028-06-30), Marc-André ter Stegen (CA 138, tot 2028-06-30), Sofyan Amrabat (CA 138, tot 2028-06-30), Thilo Kehrer (CA 132, tot 2028-06-30), Gastón Ávila (CA 129, tot 2028-06-30), Anton Gaaei (CA 127, tot 2028-06-30), Gerald Alders (CA 126, tot 2028-06-30), Owen Wijndal (CA 125, tot 2027-06-30), Oliver Edvardsen (CA 125, tot 2028-06-30)",
    "routine": "contract.verleng_ronde",
    "waarom": "CA × contractjaren"
   },
