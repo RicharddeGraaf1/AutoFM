@@ -484,6 +484,18 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             # media-uitnodiging voor deadline day: niet meedoen
             mod.klik_zeker("Decline"); log(soort="vangnet", datum=d, wat="deadline day: Decline")
             vorige, stil = None, 0
+        elif s.get("knop") == "NeedAction" and "Confirm Destination" in (alles_ := mod.tekst()):
+            # FM27 'Must Respond' met keuzelijst (trainingskamp, 4 jun 2027: model bleef 30 stappen hangen):
+            # lijst openen en een bestemming in Europa kiezen (korte reis), anders de eerste
+            mod.klik_muis("Confirm Destination"); time.sleep(1.5)
+            opties = [x for x in mod.tekst() if x not in alles_ and ", " in x]
+            keuze = next((o for o in opties if any(l in o for l in ("Netherlands", "Austria", "Germany", "Spain",
+                                                                     "Portugal", "Switzerland", "Belgium"))),
+                         opties[0] if opties else None)
+            if keuze:
+                mod.klik_muis(keuze); time.sleep(1.5)
+            log(soort="vangnet", datum=d, wat=f"trainingskamp: {keuze}")
+            vorige, stil = None, 0
         elif (fysio := next((b for b in vk if b.startswith("Leave To Physio")), None)):
             # blessure: medische staf laat het (gratis) afhandelen — vaste regel, niet het model
             mod.klik_zeker(fysio); log(soort="vangnet", datum=d, wat=f"blessure: {fysio}")
