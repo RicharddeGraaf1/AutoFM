@@ -313,7 +313,12 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             mod.klik_zeker("Confirm"); log(soort="vangnet", datum=d, wat="teambonussen: Normal + Confirm")
             print(f"💰 {d} teambonussen op Normal gezet")
         elif "Finalise Promises" in vk and any("before entering into proper contract talks" in t for t in vt):
-            routines.beloften_afronden(mod); log(soort="vangnet", datum=d, wat="voorlopige afspraken afgerond")
+            from autofm.mod.client import FM as _FM
+            if _FM != "26":
+                from autofm.mod.contract import beloften27
+                weg = beloften27(mod); log(soort="vangnet", datum=d, wat=f"beloften: geschrapt {weg}, afgerond")
+            else:
+                routines.beloften_afronden(mod); log(soort="vangnet", datum=d, wat="voorlopige afspraken afgerond")
         elif "Negotiate Contract" in vk:
             mod.klik_zeker("Negotiate Contract"); log(soort="vangnet", datum=d, wat="contractgesprek gestart")
         elif "Enter Contract Negotiations" in vk and (any(k.startswith("Hand Over to") for k in vk) or "Walk Away" in vk):
@@ -370,7 +375,12 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             tg = tr_.geheugen()
             # eigen aankoop (bod of werving: jonge spelers met hoge PA) → 5 jaar (Richard 27 okt)
             eigen = wie and (wie in tg.get("biedingen", {}) or wie in tg.get("werving", {}))
-            uitkomst = onderhandel(mod, log=print, min_jaren=5 if eigen else None)   # vaste routine i.p.v. het model
+            from autofm.mod.client import FM as _FM
+            from autofm.mod.contract import onderhandel27
+            uitkomst = (onderhandel27(mod, log=print, min_jaren=5 if eigen else None) if _FM != "26"
+                        else onderhandel(mod, log=print, min_jaren=5 if eigen else None))   # vaste routine, niet het model
+            if _FM != "26" and "Exit Talks" in mod.voorste_laag()[0]:
+                mod.klik_zeker("Exit Talks")
             print(f"📝 {d} contract {wie}: {uitkomst}"); log(soort="contract", datum=d, speler=wie, uitkomst=uitkomst)
         elif ir and rotatie_dag != laatst_d and "Quick Pick" in knoppen:
             # vóór de wedstrijd: opstelling roteren (routines.rotatie), daarna pas opslaan + Instant Result
