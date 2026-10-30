@@ -407,6 +407,10 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             r = routines.bod27(mod, vt, vk, str(GAMES / f"{scum['save']}.fm") if scum else None)
             log(soort="transfer", datum=d, inhoud=r)
             vorige, stil = None, 0
+        elif "Take Part" in vk and "Decline" in vk and any("deadline day" in x.lower() for x in vt):
+            # media-uitnodiging voor deadline day: niet meedoen
+            mod.klik_zeker("Decline"); log(soort="vangnet", datum=d, wat="deadline day: Decline")
+            vorige, stil = None, 0
         elif (fysio := next((b for b in vk if b.startswith("Leave To Physio")), None)):
             # blessure: medische staf laat het (gratis) afhandelen — vaste regel, niet het model
             mod.klik_zeker(fysio); log(soort="vangnet", datum=d, wat=f"blessure: {fysio}")
