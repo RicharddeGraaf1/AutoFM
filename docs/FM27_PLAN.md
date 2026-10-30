@@ -339,3 +339,14 @@ FM26-stand bevroren als git-tag `fm26` (hier en in `D:\FootballManager`, dat nu 
   (zo tekenden Lukaku en Ceara in seizoen 1).
 - FM27-staf in de save geijkt (`D:\FootballManager\tools\fm27_staf.py`): Determination p+27 (1-100); toplijsten
   jonge spelers/staf/clubloze staf via `tools\fm27_toplijsten.py`.
+
+### 11f. Seizoen 2 tot 17 sep 2027; Richard neemt over (30 okt 2026, middag)
+- Bot speelde tot 17 sep 2027 (laatste bot-save `Claude - AjaxNL - 2`, 15 sep; benchmark 16; tussenmeting 30 aug: 18).
+  Richard speelt zelf verder in `Claude - AjaxNL - 2x`; later benchmark-vergelijking op zijn save.
+- Bugs gerepareerd na de run: Oranje-selectie ('Use Suggested Squad' + bevestiging "suggested squad"), vertrokken
+  spelers niet wekelijks opnieuw op de transferlijst, model mag individuele training/zwakkere voet niet aanraken,
+  trainingskamp-keuzelijst, spelersgesprek Back Down achteraan, biedingen niet in bulk afwijzen.
+- Open: Ceara (binnengekomen via een door het model gedelegeerde transfer) lukt niet op de transferlijst; Ayyıldız
+  niet te vinden via zoeken; regie stopte één keer zonder foutmelding (exitcode 4).
+- Structureel: in de Champions League kost de selectie (basis-11 CA ±138) veel pogingen (14 sep: 8). Benchmark-
+  winst zit nu vooral in een sterkere selectie (werving FM27 nog niet gebouwd).
