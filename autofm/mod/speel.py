@@ -500,7 +500,13 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             # blessure: medische staf laat het (gratis) afhandelen — vaste regel, niet het model
             mod.klik_zeker(fysio); log(soort="vangnet", datum=d, wat=f"blessure: {fysio}")
             vorige, stil = None, 0
-        elif "Yes" in vk and any(x.startswith("Are you sure you wish to use") and "suggested team" in x for x in vt):
+        elif "Use Suggested Squad" in vk and not any(x.startswith("Are you sure") for x in vt):
+            # bondscoach (17 sep 2027): selectie voor Oranje via het voorstel van de assistent; het model klikte
+            # wel 'Use Suggested Squad' maar daarna 'No' en bleef 30 stappen rondlopen
+            mod.klik_zeker("Use Suggested Squad"); log(soort="vangnet", datum=d, wat="Oranje: voorgestelde selectie")
+            vorige, stil = None, 0
+        elif "Yes" in vk and any(x.startswith("Are you sure you wish to use")
+                                 and ("suggested team" in x or "suggested squad" in x) for x in vt):
             mod.klik_zeker("Yes"); log(soort="vangnet", datum=d, wat="voorgestelde elf bevestigd")
             vorige, stil = None, 0
         elif "Yes" in vk and any(x.startswith("Are you sure you want to delegate") for x in vt):

@@ -1130,6 +1130,9 @@ def transferlijst_zetten(mod: Mod, naam: str, volledig: str | None = None) -> bo
     from autofm.mod.transfers import profiel_openen
     if not profiel_openen(mod, naam, volledig):
         return False
+    kop = mod.voorste_laag()[1][:12]
+    if "Free Agent" in kop or not any("Ajax" in t for t in kop):     # Ajax, Jong Ajax, Ajax U19s
+        return None                                  # al vertrokken (de save kan dagen oud zijn, Kalokoh jul 2027)
     mod.klik_muis("Overview"); time.sleep(1.8)
     if not mod.klik_muis("Actions"):
         return False
@@ -1162,13 +1165,14 @@ def afstoten27(mod: Mod, save_pad: str, d: datetime.date, log=print, max_n: int 
     ongewenst = [{"naam": n} for n in g.get("ongewenst", []) if n in eigen_spelers(save_pad)]
     for s in ongewenst + overtollig(save_pad, d):
         if s["naam"] in lijst and not str(lijst[s["naam"]]).startswith("mislukt"):
-            continue
+            continue                                 # al op de lijst of vertrokken
         if len(gedaan) >= max_n:
             break
         ok = transferlijst_zetten(mod, s["naam"], s.get("volledig"))
-        g = geheugen(); g.setdefault("transferlijst", {})[s["naam"]] = d.isoformat() if ok else "mislukt " + d.isoformat()
+        g = geheugen(); g.setdefault("transferlijst", {})[s["naam"]] = (
+            d.isoformat() if ok else "vertrokken " + d.isoformat() if ok is None else "mislukt " + d.isoformat())
         bewaar(g)
-        gedaan.append(f"{s['naam']} ({'ok' if ok else 'mislukt'})")
+        gedaan.append(f"{s['naam']} ({'ok' if ok else 'vertrokken' if ok is None else 'mislukt'})")
     if gedaan:
         log(f"📤 transferlijst: {', '.join(gedaan)}")
     mod.klik("PORTAL"); time.sleep(2)
