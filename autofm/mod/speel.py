@@ -316,7 +316,7 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             routines.beloften_afronden(mod); log(soort="vangnet", datum=d, wat="voorlopige afspraken afgerond")
         elif "Negotiate Contract" in vk:
             mod.klik_zeker("Negotiate Contract"); log(soort="vangnet", datum=d, wat="contractgesprek gestart")
-        elif "Enter Contract Negotiations" in vk and any(k.startswith("Hand Over to") for k in vk):
+        elif "Enter Contract Negotiations" in vk and (any(k.startswith("Hand Over to") for k in vk) or "Walk Away" in vk):
             # 28 okt: het model gaf de contractgesprekken van Vieira/Sagnol aan de assistent ('Hand Over to …'),
             # dan gelden onze regels (5 jaar, min-fee-clausules weg) niet: zelf onderhandelen
             mod.klik_zeker("Enter Contract Negotiations"); log(soort="vangnet", datum=d, wat="contractgesprek zelf gestart")
