@@ -112,6 +112,34 @@ def in_transferraam(d: datetime.date) -> bool:
 GAMES = pathlib.Path.home() / "Documents" / "Sports Interactive" / VENSTER / "games"
 
 
+SEIZOEN_START = 2026          # eerste seizoen 2026/27 = 1
+
+
+def seizoen_save(mod: Mod, save: str, d: datetime.date) -> str | None:
+    """Einde seizoen: opslaan, benchmark op de save, kopie 'Claude - AjaxNL - <nr> - <score>.fm', die laden en
+    verder spelen (regie.json save/carriere bijgewerkt). Geeft de nieuwe savenaam of None."""
+    import shutil
+    from autofm.mod import benchmark
+    g = routines.geheugen(); g["seizoen_save"] = d.year; routines.bewaar(g)
+    if not mod.opslaan():
+        meld("⚠️ Seizoenssave: opslaan mislukt"); return None
+    try:
+        m = benchmark.meet(str(GAMES / f"{save}.fm"), carriere=ARCHIEF[0] or None, log=lambda *_: None)
+        score = m["niveau"]["totaal"]
+        pathlib.Path(__file__).resolve().parents[2].joinpath("data", "benchmark", f"fm27-claude-{m['datum']}.json")             .write_text(json.dumps(m, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    except Exception as e:
+        meld(f"⚠️ Seizoenssave: benchmark mislukt ({e!r})"); score = "x"
+    nr = d.year - SEIZOEN_START
+    nieuw = f"Claude - AjaxNL - {nr} - {score}"
+    shutil.copy(GAMES / f"{save}.fm", GAMES / f"{nieuw}.fm")
+    ins_pad = pathlib.Path(__file__).resolve().parents[2] / "config" / "regie.json"
+    ins = json.loads(ins_pad.read_text(encoding="utf-8")); ins["save"] = nieuw
+    ins_pad.write_text(json.dumps(ins, ensure_ascii=False, indent=1), encoding="utf-8")
+    ok = mod.herlaad(nieuw)
+    meld(f"🏆 Seizoen {nr} klaar: benchmark {score} → verder in '{nieuw}'" + ("" if ok else " (laden mislukt!)"))
+    return nieuw if ok else None
+
+
 def uitslagen_op(save: str, datum: datetime.date, clubs: set) -> list:
     """Uitslagen van onze clubs op 'datum', uit het savebestand (fm_uitslagen.py)."""
     import sys
@@ -549,6 +577,14 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
         elif d and aan("coaches") and s.get("knop") in ("CanContinue", "Messages") and routines.maandelijks("coaches", d):
             sterren = routines.coaches_verdelen(mod)
             log(soort="staf", datum=d, wat="coaches verdeeld", sterren=sterren)
+            vorige, stil = None, 0
+        elif (d and scum and d.month == 6 and s.get("knop") in ("CanContinue", "Messages")
+              and routines.geheugen().get("seizoen_save") != d.year):
+            # einde seizoen (Richard 30 okt 2026): opslaan, benchmark meten en verder in een nieuwe save
+            # 'Claude - AjaxNL - <seizoennummer> - <benchmarkscore>'
+            nieuw = seizoen_save(mod, scum["save"], d)
+            if nieuw:
+                scum["save"] = nieuw
             vorige, stil = None, 0
         elif d and aan("praise") and s.get("knop") in ("CanContinue", "Messages") and routines.praise_nodig(d):
             # eens per maand, op een rustig moment: spelers met trainingsrating > 8.0 prijzen
