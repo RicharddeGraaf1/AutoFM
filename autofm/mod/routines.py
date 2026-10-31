@@ -317,6 +317,100 @@ def opnieuw_scouten(mod: Mod, naam: str, d: datetime.date, log=print) -> str:
         log(f"🔭 {naam}: {uitkomst}")
 
 
+# ---- 2b. FM27: shortlist blijven scouten (Richard 31 okt 2026) --------------------------------------
+
+SHORTLIST_DAGEN = 14
+POOL_DUUR = ("Until Further Notice", "Indefinitely", "For 6 Months", "For 3 Months", "For 1 Month", "For 4 Matches")
+
+
+def shortlist_nodig(d: datetime.date) -> bool:
+    laatst = geheugen().get("shortlist_dag")
+    return not laatst or (d - datetime.date.fromisoformat(laatst)).days >= SHORTLIST_DAGEN
+
+
+def _shortlist_rijen(vt: list[str]) -> dict[str, str]:
+    """{naam: Player's Interest} uit de shortlisttabel: naam, leeftijd, land (3 hoofdletters), club, positie,
+    rol, interesse, waarde, ..."""
+    rijen = {}
+    for i in range(len(vt) - 7):
+        if vt[i + 1].isdigit() and len(vt[i + 2]) == 3 and vt[i + 2].isupper() and not vt[i].isdigit():
+            rijen[vt[i]] = vt[i + 6]
+    return rijen
+
+
+def shortlist_scouten(mod: Mod, d: datetime.date, log=print) -> dict[str, str]:
+    """Recruitment › Shortlists: rapporten maandelijks laten verversen en elke speler zonder lopende opdracht weer
+    laten scouten (rechtsklik › 'Fully Scout …'; 'Scouting In Progress' = loopt nog; anders Report › 'Assign to
+    Scouting Pool'). Houdt de
+    'Player's Interest' bij, zodat te zien is of iemand in januari wil komen. Geeft {naam: uitkomst}."""
+    g = geheugen(); g["shortlist_dag"] = d.isoformat(); bewaar(g)
+    mod.klik("RECRUITMENT"); time.sleep(2)
+    mod.klik("Shortlists"); time.sleep(2)
+    vt = mod.voorste_laag()[1]
+    if not any(t.startswith("Shortlists (") for t in vt):
+        log("🔭 shortlist: scherm niet gevonden"); return {}
+    if mod.lijst("Scout report updates:").get("tekst") == "Never":
+        mod.lijst("Scout report updates:", "1"); time.sleep(1.5)          # index 1 = '1 month'
+        if "Confirm" in mod.voorste_laag()[0]:
+            mod.klik_zeker("Confirm"); time.sleep(1.2)
+        log(f"🔭 shortlist: rapporten verversen → {mod.lijst('Scout report updates:').get('tekst')}")
+    # de tabel tekent ±20 rijen en scrollen met het muiswiel werkt niet (31 okt): tabel groot, dan op naam
+    # sorteren (oplopend en aflopend) zodat elke speler een keer in beeld komt
+    rijen, oud, uit = {}, g.get("shortlist", {}), {}
+    if "Expand Table" in mod.voorste_laag()[0]:
+        mod.klik("Expand Table"); time.sleep(2)
+    for sorteer in (False, True, True):
+        if sorteer:
+            mod.klik_muis("Name"); time.sleep(2)              # alleen een echte muisklik sorteert
+        alle = _shortlist_rijen(mod.voorste_laag()[1])
+        rijen.update(alle)
+        zicht = {n: i for n, i in alle.items() if n not in uit and mod._vraag("/waar", t=n).get("ok")}
+        _shortlist_ronde(mod, zicht, oud, uit, log)
+    if "Minimise Table" in mod.voorste_laag()[0]:
+        mod.klik("Minimise Table"); time.sleep(1)
+    for n in rijen:
+        uit.setdefault(n, "niet in beeld")
+    g = geheugen(); g["shortlist"] = rijen; bewaar(g)
+    nieuw = [n for n, u in uit.items() if u != "loopt"]
+    willen = [n for n, i in rijen.items() if i not in ("None", "No interest")]
+    log(f"🔭 shortlist {d}: {len(rijen)} spelers, {len(nieuw)} opnieuw/anders ({', '.join(f'{n}: {uit[n]}' for n in nieuw[:6])})"
+        + (f"; interesse: {', '.join(f'{n} ({rijen[n]})' for n in willen)}" if willen else ""))
+    return uit
+
+
+def _shortlist_ronde(mod: Mod, rijen: dict, oud: dict, uit: dict, log):
+    for naam, interesse in rijen.items():
+        if oud.get(naam) and oud[naam] != interesse:
+            log(f"🔭 {naam}: interesse {oud[naam]} → {interesse}")
+        uitkomst = "loopt"
+        try:
+            if not mod.klik_muis(naam, "right"):
+                continue
+            time.sleep(1.2)
+            menu = _menu(mod)
+            volledig = next((x for x in menu if x.startswith("Fully Scout")), None)
+            if volledig:                             # geen opdracht: 'Fully Scout (Any Scout - Until Extensive Knowledge)'
+                mod.klik_muis(volledig, haaks=True); time.sleep(1.0)
+                uitkomst = "volledig scouten"
+            elif "Scouting In Progress" in menu:
+                uitkomst = "loopt"
+            elif mod.klik_muis("Report", haaks=True):
+                time.sleep(1.2)
+                menu = _menu(mod)
+                if "Assign to Scouting Pool" in menu:
+                    mod.klik_muis("Assign to Scouting Pool", haaks=True); time.sleep(1.2)
+                    menu = _menu(mod)
+                    duur = next((x for x in POOL_DUUR if x in menu), None)
+                    if duur:
+                        mod.klik_muis(duur, haaks=True); time.sleep(1.0)
+                    uitkomst = f"opnieuw toegewezen ({duur or 'standaard'})"
+                elif "Cancel Assignment" not in menu:
+                    uitkomst = f"geen toewijzing in menu ({[x for x in menu if 'Scout' in x or 'Assign' in x][:4]})"
+        finally:
+            _esc(mod)
+        uit[naam] = uitkomst
+
+
 # ---- 3. selectie: onbeschikbare spelers eruit ------------------------------------------------------
 
 NIET_BESCHIKBAAR = re.compile(r"^(.+?) is not available and must be removed from the squad", re.IGNORECASE)

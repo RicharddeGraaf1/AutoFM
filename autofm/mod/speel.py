@@ -638,6 +638,11 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             for r in routines.afstoten27(mod, str(GAMES / f"{scum['save']}.fm"), d, log=meld):
                 log(soort="verkoop", datum=d, wat="transferlijst", inhoud=r)
             vorige, stil = None, 0
+        elif d and aan("shortlist") and s.get("knop") in ("CanContinue", "Messages") and routines.shortlist_nodig(d):
+            # Richard 31 okt 2026: shortlist blijven scouten, in de hoop dat ze in januari willen komen
+            r = routines.shortlist_scouten(mod, d, log=meld)
+            log(soort="scouting", datum=d, wat="shortlist", inhoud=r)
+            vorige, stil = None, 0
         elif d and aan("coaches") and s.get("knop") in ("CanContinue", "Messages") and routines.maandelijks("coaches", d):
             sterren = routines.coaches_verdelen(mod)
             log(soort="staf", datum=d, wat="coaches verdeeld", sterren=sterren)
