@@ -324,7 +324,9 @@ POOL_DUUR = ("Until Further Notice", "Indefinitely", "For 6 Months", "For 3 Mont
 
 
 def shortlist_nodig(d: datetime.date) -> bool:
-    laatst = geheugen().get("shortlist_dag")
+    g = geheugen(); laatst = g.get("shortlist_dag")
+    if g.get("shortlist_poging") == d.isoformat():
+        return False                                 # vandaag al geprobeerd (mislukt): morgen opnieuw
     return not laatst or (d - datetime.date.fromisoformat(laatst)).days >= SHORTLIST_DAGEN
 
 
@@ -343,12 +345,18 @@ def shortlist_scouten(mod: Mod, d: datetime.date, log=print) -> dict[str, str]:
     laten scouten (rechtsklik › 'Fully Scout …'; 'Scouting In Progress' = loopt nog; anders Report › 'Assign to
     Scouting Pool'). Houdt de
     'Player's Interest' bij, zodat te zien is of iemand in januari wil komen. Geeft {naam: uitkomst}."""
-    g = geheugen(); g["shortlist_dag"] = d.isoformat(); bewaar(g)
-    mod.klik("RECRUITMENT"); time.sleep(2)
+    g = geheugen(); g["shortlist_poging"] = d.isoformat(); bewaar(g)
+    if not mod.klik("RECRUITMENT").get("ok"):
+        # bondscoach (Richards save): FM staat soms in de Oranje-omgeving (NATIONAL POOL i.p.v. RECRUITMENT);
+        # 'First Team' bovenin brengt je terug naar de club
+        mod.klik("First Team"); time.sleep(2.5)
+        mod.klik("RECRUITMENT")
+    time.sleep(2)
     mod.klik("Shortlists"); time.sleep(2)
     vt = mod.voorste_laag()[1]
     if not any(t.startswith("Shortlists (") for t in vt):
         log("🔭 shortlist: scherm niet gevonden"); return {}
+    g = geheugen(); g["shortlist_dag"] = d.isoformat(); bewaar(g)
     if mod.lijst("Scout report updates:").get("tekst") == "Never":
         mod.lijst("Scout report updates:", "1"); time.sleep(1.5)          # index 1 = '1 month'
         if "Confirm" in mod.voorste_laag()[0]:
