@@ -413,34 +413,54 @@ def _shortlist_ronde(mod: Mod, rijen: dict, oud: dict, uit: dict, log):
 
 # ---- 3. selectie: onbeschikbare spelers eruit ------------------------------------------------------
 
-NIET_BESCHIKBAAR = re.compile(r"^(.+?) is not available and must be removed from the squad", re.IGNORECASE)
+NIET_BESCHIKBAAR = re.compile(r"^(.+?) (?:is|are) not available and must be removed from the squad", re.IGNORECASE)
+
+
+def _namen(deel: str) -> list[str]:
+    """'Virgil van Dijk and Donyell Malen' / 'A, B and C' → losse namen."""
+    return [n.strip() for n in re.split(r",\s*|\s+and\s+", deel) if n.strip()]
 
 
 def onbeschikbaren_eruit(mod: Mod, log=print) -> list[str]:
-    """Squad Registration (interland): 'Ask Assistant to Pick' laat geblesseerden staan en dan blijft
-    Confirm grijs. Per melding '<naam> is not available …' de registratieschakelaar (kolom Reg) van die
-    speler uitzetten. De rij moet in beeld zijn: zo nodig door de lijst scrollen."""
+    """Squad Registration (interland): 'Ask Assistant to Pick' laat geblesseerden/geschorsten staan en dan blijft
+    Confirm grijs. Per melding '<naam> is not available …' (FM27 ook: 'A and B are not available …', 17 sep 2027)
+    de registratieschakelaar (kolom Reg) van die speler uitzetten. De rij moet in beeld zijn; scrollen met het
+    muiswiel werkt in FM27 niet: dan 'Provisionally Registered players only' aan en op naam sorteren."""
     import pyautogui
     weg = []
-    for naam in [m.group(1) for m in map(NIET_BESCHIKBAAR.match, mod.tekst()) if m]:
-        reg = mod._vraag("/waar", t="Reg")
-        melding = mod._vraag("/waar", t=f"{naam} is not available")
-        if not (reg.get("ok") and melding.get("ok")):
-            continue
-        rij = None
-        for _ in range(40):
-            w = mod._vraag("/waar", t=naam)              # exacte naam = de rij; anders valt hij op de melding terug
-            if w.get("ok") and reg["y"] < w["y"] < melding["y"] - 25:
-                rij = w
-                break
-            mod.klik_xy(reg["x"] + 300, (reg["y"] + melding["y"]) // 2, alleen_bewegen=True)
-            pyautogui.scroll(-240); time.sleep(0.5)
-        if rij is None:
-            log(f"📋 selectie: {naam} niet gevonden in de lijst")
-            continue
-        mod.klik_xy(reg["x"] + 14, rij["y"]); time.sleep(1.5)
-        weg.append(naam)
-        log(f"📋 selectie: {naam} (niet beschikbaar) eruit gehaald")
+    meldingen = [(m.group(0), _namen(m.group(1))) for m in map(NIET_BESCHIKBAAR.match, mod.tekst()) if m]
+    filter_aan = False
+    for zin, namen in meldingen:
+        for naam in namen:
+            reg = mod._vraag("/waar", t="Reg")
+            melding = mod._vraag("/waar", t=zin[:40])
+
+            def rij():
+                w = mod._vraag("/waar", t=naam)          # exacte naam = de rij; anders valt hij op de melding terug
+                return w if w.get("ok") and reg["y"] < w["y"] < melding["y"] - 25 else None
+
+            if not (reg.get("ok") and melding.get("ok")):
+                continue
+            r = rij()
+            if r is None and not filter_aan:             # alleen de (±23) geregistreerde spelers, op naam
+                f = mod._vraag("/waar", t="Provisionally Registered players only")
+                if f.get("ok"):
+                    mod.klik_xy(f["x"] + 145, f["y"]); time.sleep(2)
+                    mod.klik_muis("Player"); time.sleep(2)
+                    filter_aan = True
+                    reg = mod._vraag("/waar", t="Reg")
+                    r = rij()
+            for _ in range(10 if r is None else 0):      # FM26: muiswiel
+                mod.klik_xy(reg["x"] + 300, (reg["y"] + melding["y"]) // 2, alleen_bewegen=True)
+                pyautogui.scroll(-240); time.sleep(0.5)
+                if (r := rij()):
+                    break
+            if r is None:
+                log(f"📋 selectie: {naam} niet gevonden in de lijst")
+                continue
+            mod.klik_xy(reg["x"] + 14, r["y"]); time.sleep(1.5)
+            weg.append(naam)
+            log(f"📋 selectie: {naam} (niet beschikbaar) eruit gehaald")
     return weg
 
 
