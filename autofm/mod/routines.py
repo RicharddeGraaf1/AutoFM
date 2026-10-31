@@ -433,40 +433,51 @@ def onbeschikbaren_eruit(mod: Mod, log=print) -> list[str]:
     """Squad Registration (interland): 'Ask Assistant to Pick' laat geblesseerden/geschorsten staan en dan blijft
     Confirm grijs. Per melding '<naam> is not available …' (FM27 ook: 'A and B are not available …', 17 sep 2027)
     de registratieschakelaar (kolom Reg) van die speler uitzetten. De rij moet in beeld zijn; scrollen met het
-    muiswiel werkt in FM27 niet: dan 'Provisionally Registered players only' aan en op naam sorteren."""
+    muiswiel werkt in FM27 niet. Dus achter elkaar: op naam sorteren (twee richtingen), filter 'Provisionally
+    Registered players only' omzetten, weer twee richtingen, tot de rij in beeld is (de stand van filter en
+    sortering is niet te lezen; 4 nov 2027 stond het filter nog aan van de vorige keer)."""
     import pyautogui
     weg = []
     meldingen = [(m.group(0), _namen(m.group(1))) for m in map(NIET_BESCHIKBAAR.match, mod.tekst()) if m]
-    filter_aan = False
     for zin, namen in meldingen:
         for naam in namen:
             reg = mod._vraag("/waar", t="Reg")
             melding = mod._vraag("/waar", t=zin[:40])
-
-            def rij():
-                w = mod._vraag("/waar", t=naam)          # exacte naam = de rij; anders valt hij op de melding terug
-                return w if w.get("ok") and reg["y"] < w["y"] < melding["y"] - 25 else None
-
             if not (reg.get("ok") and melding.get("ok")):
                 continue
-            r = rij()
-            if r is None and not filter_aan:             # alleen de (±23) geregistreerde spelers, op naam
+
+            def rij():
+                # een rij buiten beeld geeft soms een positie rechts in de tabel (x ±1250): alleen de naamkolom telt
+                w = mod._vraag("/waar", t=naam)
+                return w if (w.get("ok") and reg["y"] < w["y"] < melding["y"] - 25
+                             and reg["x"] < w["x"] < reg["x"] + 400) else None
+
+            def sorteer():
+                mod.klik_xy(reg["x"] + 104, reg["y"]); time.sleep(2)      # kolomkop 'Player' naast 'Reg'/'Inf'
+
+            def filter_om():
                 f = mod._vraag("/waar", t="Provisionally Registered players only")
                 if f.get("ok"):
                     mod.klik_xy(f["x"] + 145, f["y"]); time.sleep(2)
-                    mod.klik_muis("Player"); time.sleep(2)
-                    filter_aan = True
-                    reg = mod._vraag("/waar", t="Reg")
-                    r = rij()
-            for _ in range(10 if r is None else 0):      # FM26: muiswiel
-                mod.klik_xy(reg["x"] + 300, (reg["y"] + melding["y"]) // 2, alleen_bewegen=True)
-                pyautogui.scroll(-240); time.sleep(0.5)
-                if (r := rij()):
+
+            r = rij()
+            for stap in (sorteer, sorteer, filter_om, sorteer, sorteer):
+                if r:
                     break
+                stap(); r = rij()
+            if r is None:                                # FM26: muiswiel
+                for _ in range(10):
+                    mod.klik_xy(reg["x"] + 300, (reg["y"] + melding["y"]) // 2, alleen_bewegen=True)
+                    pyautogui.scroll(-240); time.sleep(0.5)
+                    if (r := rij()):
+                        break
             if r is None:
                 log(f"📋 selectie: {naam} niet gevonden in de lijst")
                 continue
             mod.klik_xy(reg["x"] + 14, r["y"]); time.sleep(1.5)
+            if any(naam in t and "not available" in t for t in mod.tekst()):
+                log(f"📋 selectie: {naam} aangeklikt, maar de melding staat er nog")
+                continue
             weg.append(naam)
             log(f"📋 selectie: {naam} (niet beschikbaar) eruit gehaald")
     return weg
