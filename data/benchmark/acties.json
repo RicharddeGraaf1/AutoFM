@@ -1,30 +1,30 @@
 {
- "datum": "2027-06-01",
- "save": "Richard de Graaf - Ajax - Netherlands - Claude",
+ "datum": "2027-09-04",
+ "save": "Claude - AjaxNL - 2R",
  "werving_posities": {
-  "keeper": [
-   "GK"
-  ],
   "rechtsback": [
    "DR",
    "WBR"
+  ],
+  "keeper": [
+   "GK"
   ]
  },
  "versterking": {
-  "GK": {
-   "codes": [
-    "GK"
-   ],
-   "naam": "Maarten Paes",
-   "ca": 122
-  },
   "RB": {
    "codes": [
     "DR",
     "WBR"
    ],
-   "naam": "Thilo Kehrer",
-   "ca": 132
+   "naam": "Youri Regeer",
+   "ca": 133
+  },
+  "CV": {
+   "codes": [
+    "DC"
+   ],
+   "naam": "Aaron Bouwman",
+   "ca": 134
   }
  },
  "opvolgers": {},
@@ -33,69 +33,58 @@
  "staf_zoek": {},
  "staf_verlengen": [],
  "kort_contract": [
-  "Youri Baas (CA 146, tot 2028-06-30)",
   "Sofyan Amrabat (CA 138, tot 2028-06-30)",
-  "Thilo Kehrer (CA 132, tot 2028-06-30)",
-  "Gastón Ávila (CA 129, tot 2028-06-30)",
-  "Davy Klaassen (CA 128, tot 2027-06-30)",
-  "Gerald Alders (CA 128, tot 2028-06-30)",
+  "Gastón Ávila (CA 130, tot 2028-06-30)",
   "Anton Gaaei (CA 127, tot 2028-06-30)",
-  "Owen Wijndal (CA 125, tot 2027-06-30)",
-  "Oliver Edvardsen (CA 125, tot 2028-06-30)",
-  "Julian Rijkhoff (CA 123, tot 2028-06-30)"
+  "Don-Angelo Konadu (CA 123, tot 2028-06-30)"
  ],
  "niveau": {
   "per_metriek": {
-   "pogingen_pw": 0,
-   "ca_positie_gem": 21,
-   "ca_top15": 28,
+   "pogingen_pw": 100,
+   "ca_positie_gem": 23,
+   "ca_top15": 27,
    "basis11": 0,
-   "diepte": 12,
-   "ca_top10_ned": 11,
-   "ca_contract": 17,
-   "pa_min_ca": 48,
+   "diepte": 14,
+   "ca_top10_ned": 0,
+   "ca_contract": 33,
+   "pa_min_ca": 29,
    "karakter": 52,
    "model_citizens": 0,
-   "pa_top30": 26,
-   "pa_groei": 8,
-   "pa_groei_ned": 20,
-   "pa_top20_ned": 16,
-   "meerwaarde": 35,
-   "aanwinsten": 33,
-   "overtollig": 0,
-   "plan_gehaald": 0
+   "pa_top30": 30,
+   "pa_top20_ned": 15,
+   "overtollig": 3
   },
   "categorieen": {
-   "prestatie": 0,
-   "ontwikkeling": 21,
-   "toekomst": 18,
-   "management": 17
+   "prestatie": 100,
+   "ontwikkeling": 20,
+   "toekomst": 22,
+   "management": 3
   },
-  "totaal": 15,
+  "totaal": 34,
   "dekking": 70
  },
  "plan": [
   {
    "id": "werving",
-   "wat": "Wervingsronde elke maand (2 kandidaten via de zaakwaarnemer) + koopronde in de transferperiode; doel: aanwinsten met CA ≥ 129 of PA ≥ 152",
+   "wat": "Wervingsronde elke maand (2 kandidaten via de zaakwaarnemer) + koopronde in de transferperiode; doel: aanwinsten met CA ≥ 129 of PA ≥ 153",
    "routine": "transfers.werf_ronde / transfers.ronde",
    "waarom": "selectie moet sterker worden dan natuurlijke groei"
   },
   {
-   "id": "basis-GK",
-   "wat": "basis GK: speler kopen die natuurlijk is op GK met CA ≥ 125 en PA ≥ 175 (nu Maarten Paes, 122)",
+   "id": "basis-RB",
+   "wat": "basis RB: speler kopen die natuurlijk is op DR/WBR met CA ≥ 136 en PA ≥ 175 (nu Youri Regeer, 133)",
    "routine": "transfers.kandidaten (versterking uit acties.json)",
    "waarom": "zwakste plekken basis-11"
   },
   {
-   "id": "basis-RB",
-   "wat": "basis RB: speler kopen die natuurlijk is op DR/WBR met CA ≥ 135 en PA ≥ 175 (nu Thilo Kehrer, 132)",
+   "id": "basis-CV",
+   "wat": "basis CV: speler kopen die natuurlijk is op DC met CA ≥ 137 en PA ≥ 175 (nu Aaron Bouwman, 134)",
    "routine": "transfers.kandidaten (versterking uit acties.json)",
    "waarom": "zwakste plekken basis-11"
   },
   {
    "id": "talent",
-   "wat": "Talenten ≤ 21 jaar met PA ≥ 152 halen of houden; youth intake: PA > 110 en Model Citizens tekenen",
+   "wat": "Talenten ≤ 21 jaar met PA ≥ 153 halen of houden; youth intake: PA > 110 en Model Citizens tekenen",
    "routine": "transfers.kandidaten / routines.youth_intake",
    "waarom": "PA van de selectie staat stil"
   },
@@ -107,7 +96,7 @@
   },
   {
    "id": "verlengen",
-   "wat": "Verlengronde: Youri Baas (CA 146, tot 2028-06-30), Sofyan Amrabat (CA 138, tot 2028-06-30), Thilo Kehrer (CA 132, tot 2028-06-30), Gastón Ávila (CA 129, tot 2028-06-30), Gerald Alders (CA 128, tot 2028-06-30), Anton Gaaei (CA 127, tot 2028-06-30), Owen Wijndal (CA 125, tot 2027-06-30), Oliver Edvardsen (CA 125, tot 2028-06-30), Julian Rijkhoff (CA 123, tot 2028-06-30)",
+   "wat": "Verlengronde: Sofyan Amrabat (CA 138, tot 2028-06-30), Gastón Ávila (CA 130, tot 2028-06-30), Anton Gaaei (CA 127, tot 2028-06-30), Don-Angelo Konadu (CA 123, tot 2028-06-30)",
    "routine": "contract.verleng_ronde",
    "waarom": "CA × contractjaren"
   },
