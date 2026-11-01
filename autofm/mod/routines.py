@@ -1355,6 +1355,10 @@ def transferlijst_zetten(mod: Mod, naam: str, volledig: str | None = None) -> bo
     # Agent' eronder ontbreekt bij sommige spelers, Tijn Peters 30 okt)
     w = mod._vraag("/waar", t="Add To National Squad Planner")
     if not w.get("ok"):
+        # 1 nov 2026: buitenlanders (Henrion, BEL) hebben geen National-item (Richard is bondscoach van Nederland);
+        # dan staat 'Transfer' twee regels onder 'Add To Club Squad Planner' (Club, Training, Transfer)
+        w = mod._vraag("/waar", t="Add To Club Squad Planner")
+    if not w.get("ok"):
         _esc(mod); return False
     mod.klik_xy(w["x"], w["y"] + 70); time.sleep(1.3)
     if not mod.klik_muis("Transfer Status"):

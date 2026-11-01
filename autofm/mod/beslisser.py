@@ -23,7 +23,9 @@ VERBODEN = ["promise", "target", "withdraw", "delay transfer", "holiday", "quit"
             # verantwoordelijkheden/training overnemen (2 jan 2027: model nam Mokio's individuele training over)
             "take control", "match report",
             # spelers/staf benaderen (29 mei 2027: model benaderde Lukaku en Ceara; aankopen alleen via transfers.py)
-            "approach to sign", "offer contract", "make offer"]
+            "approach to sign", "offer contract", "make offer",
+            # 2 jan 2028 (2J): model brak de onderhandeling met Ateya af op het beloftescherm (speel.py rondt dat af)
+            "cancel negotiations"]
 
 
 # navigatie/menu-knoppen die bij een beslissing niet relevant zijn
