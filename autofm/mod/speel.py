@@ -438,10 +438,16 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             van_ons = wie and any(n == wie or n.endswith(" " + wie.split()[-1]) and n.split()[0][0] == wie[0] for n in ajax)
             op_lijst = wie and any(n == wie or n.endswith(" " + wie.split()[-1]) for n in lijst)
             if _FM != "26" and wie and not eigen and (not van_ons or op_lijst):
-                if "Exit Talks" in mod.voorste_laag()[0]:
-                    mod.klik_zeker("Exit Talks")
+                # 7 dec 2027: contractverlenging (Ayyıldız) heeft alleen 'Cancel Negotiations' → 318× hetzelfde scherm
+                stop_knop = next((k for k in ("Exit Talks", "Cancel Negotiations", "Walk Away")
+                                  if k in mod.voorste_laag()[0]), None)
+                if stop_knop:
+                    mod.klik_zeker(stop_knop); time.sleep(1.5)
+                    bev = next((k for k in ("Confirm", "Yes") if k in mod.voorste_laag()[0]), None)
+                    if bev:                              # 'Are you sure you want to cancel negotiations?'
+                        mod.klik_zeker(bev)
                 else:
-                    mod.klik_zeker("Walk Away") if "Walk Away" in knoppen else routines._esc(mod)
+                    routines._esc(mod)
                 print(f"📝 {d} contract {wie}: niet onderhandeld ({'transferlijst' if op_lijst else 'geen eigen speler'})")
                 log(soort="contract", datum=d, speler=wie, uitkomst="gesprek beëindigd", reden="geen eigen speler of overtollig")
                 vorige, stil = None, 0

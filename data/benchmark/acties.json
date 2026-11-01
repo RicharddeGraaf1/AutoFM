@@ -1,5 +1,5 @@
 {
- "datum": "2027-09-15",
+ "datum": "2027-11-03",
  "save": "Claude - AjaxNL - 2R",
  "werving_posities": {
   "rechtsback": [
@@ -33,40 +33,39 @@
  "staf_zoek": {},
  "staf_verlengen": [],
  "kort_contract": [
-  "Sofyan Amrabat (CA 138, tot 2028-06-30)",
   "Gastón Ávila (CA 130, tot 2028-06-30)",
   "Anton Gaaei (CA 127, tot 2028-06-30)",
   "Don-Angelo Konadu (CA 123, tot 2028-06-30)"
  ],
  "niveau": {
   "per_metriek": {
-   "pogingen_pw": 75,
-   "ca_positie_gem": 23,
+   "pogingen_pw": 45,
+   "ca_positie_gem": 24,
    "ca_top15": 28,
    "basis11": 0,
    "diepte": 14,
    "ca_top10_ned": 0,
-   "ca_contract": 33,
-   "pa_min_ca": 29,
+   "ca_contract": 31,
+   "pa_min_ca": 32,
    "karakter": 52,
    "model_citizens": 0,
    "pa_top30": 30,
    "pa_top20_ned": 15,
-   "overtollig": 3
+   "overtollig": 0
   },
   "categorieen": {
-   "prestatie": 75,
+   "prestatie": 45,
    "ontwikkeling": 20,
    "toekomst": 22,
-   "management": 3
+   "management": 0
   },
-  "totaal": 29,
+  "totaal": 22,
   "dekking": 70
  },
  "plan": [
   {
    "id": "werving",
-   "wat": "Wervingsronde elke maand (2 kandidaten via de zaakwaarnemer) + koopronde in de transferperiode; doel: aanwinsten met CA ≥ 129 of PA ≥ 153",
+   "wat": "Wervingsronde elke maand (2 kandidaten via de zaakwaarnemer) + koopronde in de transferperiode; doel: aanwinsten met CA ≥ 130 of PA ≥ 153",
    "routine": "transfers.werf_ronde / transfers.ronde",
    "waarom": "selectie moet sterker worden dan natuurlijke groei"
   },
@@ -96,7 +95,7 @@
   },
   {
    "id": "verlengen",
-   "wat": "Verlengronde: Sofyan Amrabat (CA 138, tot 2028-06-30), Gastón Ávila (CA 130, tot 2028-06-30), Anton Gaaei (CA 127, tot 2028-06-30), Don-Angelo Konadu (CA 123, tot 2028-06-30)",
+   "wat": "Verlengronde: Gastón Ávila (CA 130, tot 2028-06-30), Anton Gaaei (CA 127, tot 2028-06-30), Don-Angelo Konadu (CA 123, tot 2028-06-30)",
    "routine": "contract.verleng_ronde",
    "waarom": "CA × contractjaren"
   },
