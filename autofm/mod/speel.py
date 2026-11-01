@@ -374,7 +374,10 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
                 mod.klik(k); time.sleep(0.6)
             mod.klik_zeker("Confirm"); log(soort="vangnet", datum=d, wat="teambonussen: Normal + Confirm")
             print(f"💰 {d} teambonussen op Normal gezet")
-        elif "Finalise Promises" in vk and any("before entering into proper contract talks" in t for t in vt):
+        elif "Finalise Promises" in vk and any("before entering into proper contract talks" in t
+                                               or "willing to enter into contract talks" in t for t in vt):
+            # 1 nov 2026 (Ateya): variant 'willing to enter into contract talks but … further incentives'; het
+            # model brak die af. Vaste routine: beloften schrappen en afronden
             from autofm.mod.client import FM as _FM
             if _FM != "26":
                 from autofm.mod.contract import beloften27

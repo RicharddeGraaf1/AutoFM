@@ -229,6 +229,15 @@ def bied27(mod: Mod, naam: str, max_nu: float | None = None, max_totaal: float |
     if advies:
         mod.klik_zeker(advies); time.sleep(3)
         vk, vt = mod.voorste_laag()
+    # Richard 1 nov 2026: 'Suggest' doen tot ze akkoord zijn → de club zijn eisen laten noemen (Ateya: het
+    # assistentbod werd afgewezen); daarna 'Accept Demands' als dat binnen de grenzen valt
+    for _ in range(3):
+        if "Suggest Terms" not in vk:
+            break
+        mod.klik_muis("Suggest Terms"); time.sleep(3.5)
+        vk, vt = mod.voorste_laag()
+        if "Accept Demands" in vk:
+            break
 
     def bedrag(label):
         return next((geld(vt[i + 1]) for i in range(len(vt) - 1) if vt[i].startswith(label)), None)
@@ -241,7 +250,7 @@ def bied27(mod: Mod, naam: str, max_nu: float | None = None, max_totaal: float |
         if "Exit Talks" in vk:
             mod.klik_zeker("Exit Talks"); time.sleep(2)
         return f"te duur: €{(nu_ or 0) / 1e6:.1f}M nu / €{(tot or 0) / 1e6:.1f}M totaal (budget €{budget / 1e6:.0f}M)"
-    mod.klik_zeker("Make Offer"); time.sleep(4)
+    mod.klik_zeker("Accept Demands" if "Accept Demands" in vk else "Make Offer"); time.sleep(4)
     vk, vt = mod.voorste_laag()
     ok = any("An offer has been made" in t for t in vt)
     if "Exit Talks" in vk:

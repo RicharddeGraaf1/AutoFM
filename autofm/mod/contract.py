@@ -32,9 +32,10 @@ def in_onderhandeling(mod: Mod) -> bool:
 
 def onderhandel27(mod: Mod, log=print, min_jaren: int | None = None) -> str:
     """FM27-onderhandelscherm (geijkt 1 nov 2026, Ouazane): alle vrijgaveclausules weg (prullenbak rechts op de regel,
-    x≈1453), 'Suggest Terms', en akkoord ('Finalise Deal') zodra er geen vrijgaveclausule meer in staat. Max 3 rondes."""
+    x≈1453), 'Suggest Terms', en akkoord ('Finalise Deal') zodra er geen vrijgaveclausule meer in staat. Richard 1 nov 2026:
+    'Suggest' blijven doen tot ze akkoord zijn → max 10 rondes (was 3)."""
     import time
-    for ronde in range(1, 4):
+    for ronde in range(1, 11):
         for _ in range(4):
             w = next((mod._vraag("/waar", t=k) for k in mod.tekst() if "Release Clause" in k), None)
             if not w or not w.get("ok"):
