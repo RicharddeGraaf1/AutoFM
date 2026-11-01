@@ -19,6 +19,7 @@ from autofm.mod.client import Mod, fm_voor
 GEHEUGEN = pathlib.Path(__file__).resolve().parents[2] / "logs" / "mod_transfers.json"
 from autofm.mod import club as _club
 AJAX = {_club.AJAX} | _club.JEUGD
+VROUWEN = range(44000, 46000)        # FM27-clubindexen van vrouwenteams (fm27_toplijsten.py)
 MAX_PER_RAAM = 6                      # Richard 27 okt: hij koopt per transferperiode meer dan 1-2 spelers
 MAX_TOTAAL_DEEL = 0.6                 # incl. termijnen/bonussen, als deel van het transferbudget
 MAX_BOD_DEEL = 0.35                  # hoogstens dit deel van het beschikbare transferbudget per speler
@@ -29,7 +30,11 @@ def geld(t: str) -> float | None:
     m = GELD.search(t or "")
     if not m:
         return None
-    v = float(m.group(1).replace(".", "").replace(",", ".")) if m.group(2) else float(m.group(1).replace(".", "").replace(",", ""))
+    from autofm.mod.client import FM
+    if FM != "26":
+        v = float(m.group(1).replace(",", ""))         # FM27: Engelse notatie (€20.5M, €1,250K); 1 nov 2026: €5.5M werd 55M
+    else:
+        v = float(m.group(1).replace(".", "").replace(",", ".")) if m.group(2) else float(m.group(1).replace(".", "").replace(",", ""))
     return v * {"K": 1e3, "M": 1e6}.get(m.group(2), 1)
 
 
@@ -202,6 +207,50 @@ def bied(mod: Mod, naam: str, budget: float, log=print) -> str:
     return f"bod uitgebracht: €{fee / 1e6:.1f}M" if ok else "bod niet bevestigd"
 
 
+def bied27(mod: Mod, naam: str, max_nu: float | None = None, max_totaal: float | None = None, log=print) -> str:
+    """FM27 (verkend 1 nov 2026 op Arena): profiel → Actions → Make An Offer → 'Use <assistent>' Suggestion'
+    (openingsbod van de assistent, deels in termijnen) → Make Offer → 'An offer has been made' → Exit Talks.
+    Grenzen standaard als deel van het transferbudget op het biedscherm (MAX_BOD_DEEL/MAX_TOTAAL_DEEL)."""
+    from autofm.mod import routines
+    if not profiel_openen(mod, naam):
+        return "profiel niet gevonden"
+    if not mod.klik_muis("Actions"):
+        return "Actions niet gevonden"
+    time.sleep(1.5)
+    menu = routines._menu(mod)
+    if "Make An Offer" not in menu:
+        routines._esc(mod)
+        return f"geen 'Make An Offer' ({', '.join(menu[1:6])})"
+    mod.klik_muis("Make An Offer", haaks=True); time.sleep(4)
+    vk, vt = mod.voorste_laag()
+    if "Make Offer" not in vk:
+        return "biedscherm niet herkend"
+    advies = next((k for k in vk if k.startswith("Use ") and k.endswith("Suggestion")), None)
+    if advies:
+        mod.klik_zeker(advies); time.sleep(3)
+        vk, vt = mod.voorste_laag()
+
+    def bedrag(label):
+        return next((geld(vt[i + 1]) for i in range(len(vt) - 1) if vt[i].startswith(label)), None)
+    nu_, tot = bedrag("Current Transfer Budget Cost"), bedrag("Future & Potential Total")
+    budget = next((geld(vt[i + 2]) for i in range(len(vt) - 2)
+                   if vt[i] == "Transfer" and vt[i + 1] == "Available" and geld(vt[i + 2])), None) or 0
+    max_nu = max_nu if max_nu is not None else MAX_BOD_DEEL * budget
+    max_totaal = max_totaal if max_totaal is not None else MAX_TOTAAL_DEEL * budget
+    if not nu_ or nu_ > max_nu or (tot or nu_) > max_totaal:
+        if "Exit Talks" in vk:
+            mod.klik_zeker("Exit Talks"); time.sleep(2)
+        return f"te duur: €{(nu_ or 0) / 1e6:.1f}M nu / €{(tot or 0) / 1e6:.1f}M totaal (budget €{budget / 1e6:.0f}M)"
+    mod.klik_zeker("Make Offer"); time.sleep(4)
+    vk, vt = mod.voorste_laag()
+    ok = any("An offer has been made" in t for t in vt)
+    if "Exit Talks" in vk:
+        mod.klik_zeker("Exit Talks"); time.sleep(2)
+    g = geheugen(); g.setdefault("biedingen", {})[naam] = {"nu": nu_, "totaal": tot}; bewaar(g)
+    return (f"bod uitgebracht: €{nu_ / 1e6:.1f}M nu, €{(tot or nu_) / 1e6:.1f}M totaal" if ok
+            else f"bod niet bevestigd ({vt[:3]})")
+
+
 DOORVERKOOP = ("Percentage Of Profit From Next Sale", "Percentage Of Next Sale")
 
 
@@ -306,6 +355,8 @@ def kandidaten(save_pad: str, nu: datetime.date, n: int = 40, min_pa: float = 0)
     for s in uit_save(save_pad, teams=set(range(65535 + 1)), nu=nu):
         lft, v = s.get("leeftijd"), s.get("verborgen", {})
         if lft is None or s["clubindex"] in AJAX or not (1 <= v.get("Professionalism", 0) <= 20):
+            continue
+        if s["clubindex"] in VROUWEN:                     # FM27: vrouwenclubs (Orschmann, Ndlovu stonden in de lijst)
             continue
         prof, det = v["Professionalism"], s["attributen"]["Determination"]
         mc = s.get("persoonlijkheid_afgeleid") == "Model Citizen"

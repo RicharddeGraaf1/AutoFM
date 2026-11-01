@@ -22,6 +22,10 @@ GEHEUGEN = pathlib.Path(__file__).resolve().parents[2] / "logs" / "mod_routines.
 PRAISE_DREMPEL = 8.0          # strikt groter dan (8.00 telt niet)
 PRAISE_INTERVAL = 30          # dagen per speler
 PRAISE_DREMPEL_27 = 7.0       # FM27: Richard wil altijd prijzen (29 okt 2026)
+# FM27 (1 nov 2026): de ronde viel op de 1e-3e van de maand en 30 dagen afkoeling sloeg zo elke tweede maand over
+# (2 sep → 1 okt = 29 dagen); nu om de 14 dagen een ronde en 25 dagen per speler
+PRAISE_INTERVAL_27 = 25
+PRAISE_RONDE_27 = 14
 PRAISE_DREMPEL_BAND = 7.0     # lagere drempel voor spelers zonder goede band met de manager (benchmark-actie)
 PRAISE_OPTIES = ("keep going", "well done", "keep it up")       # Quick Chat: training, ontwikkeling, positie/rol
 SCOUT_ZIN = re.compile(r"finished scouting (.+?)\.(?:\s|$)", re.IGNORECASE)   # zin loopt door na de naam
@@ -43,7 +47,12 @@ def bewaar(g: dict):
 def _menu(mod: Mod) -> list[str]:
     """Teksten van open contextmenu's (alles boven de bovenbalk en het gewone scherm)."""
     t = mod._vraag("/tekst2")
-    return [schoon(x["t"]) for x in t if x["boven"] > 2] if isinstance(t, list) else []
+    if not isinstance(t, list) or not t:
+        return []
+    # alleen de bovenste laag: in een geopend FM27-bericht (laag 6) telde anders het hele scherm als menu;
+    # het contextmenu zelf ligt daarboven (laag 19, 1 nov 2026)
+    top = max(x["boven"] for x in t)
+    return [schoon(x["t"]) for x in t if x["boven"] == top] if top > 2 else []
 
 
 def _esc(mod: Mod = None):
@@ -64,7 +73,13 @@ def _esc(mod: Mod = None):
 def praise_nodig(d: datetime.date) -> bool:
     """Eén ronde per kalendermaand (de eerste rustige dag van de maand); mislukt → de volgende dag opnieuw."""
     g = geheugen()
-    return bool(d) and g.get("praise_ronde", "")[:7] != d.isoformat()[:7] and g.get("praise_poging") != d.isoformat()
+    if not d or g.get("praise_poging") == d.isoformat():
+        return False
+    from autofm.mod.client import FM
+    if FM != "26":
+        laatst = g.get("praise_ronde")
+        return not laatst or (d - datetime.date.fromisoformat(laatst)).days >= PRAISE_RONDE_27
+    return g.get("praise_ronde", "")[:7] != d.isoformat()[:7]
 
 
 def _wacht_klik(mod: Mod, tekst: str, wacht: float = 8) -> bool:
@@ -158,6 +173,15 @@ def ratings27(mod: Mod) -> dict[str, float]:
         for i, x in enumerate(t):
             if RATING.match(x) and i >= 3 and t[i - 3] not in ("Player", "Training Rating"):
                 uit.setdefault(t[i - 3], float(x.replace(",", ".")))
+
+    # 1 nov 2026: bij een grote selectie staan alleen de eerste ±14 regels in beeld en het slepen hieronder
+    # werkte niet (Mokio, Ouazane, Rosa, Felida 8.8-9.5 nooit geprezen). Daarom eerst aflopend op rating
+    # sorteren (echte muisklik op de kop wisselt op/af): de hoogste staan dan altijd in beeld.
+    for _ in range(3):
+        rs = [float(x.replace(",", ".")) for x in mod.tekst() if RATING.match(x)]
+        if len(rs) < 2 or rs[0] >= rs[-1]:
+            break
+        mod.klik_muis("Training Rating"); time.sleep(2)
     lees()
     # de lijst is gevirtualiseerd (±14 regels in beeld): schuifbalk (x≈583) in stappen omlaag slepen
     try:
@@ -192,7 +216,7 @@ def praise27(mod: Mod, d: datetime.date, log=print) -> list[str]:
             if r < PRAISE_DREMPEL_27:
                 continue
             vorig = g["praise"].get(naam)
-            if vorig and (d - datetime.date.fromisoformat(vorig)).days < PRAISE_INTERVAL:
+            if vorig and (d - datetime.date.fromisoformat(vorig)).days < PRAISE_INTERVAL_27:
                 continue
             mod.klik("TRAINING"); time.sleep(2); mod.klik_muis("Individual Training"); time.sleep(2.5)
             if not mod.klik_muis(naam):                       # naam = link naar het profiel
@@ -317,9 +341,56 @@ def opnieuw_scouten(mod: Mod, naam: str, d: datetime.date, log=print) -> str:
         log(f"🔭 {naam}: {uitkomst}")
 
 
+SCOUT_ONDERWERP = re.compile(r"^Scouting Finished - (.+)$")
+DAGKOP = re.compile(r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \w{3} \d{1,2}\w\w$")
+
+
+def scoutberichten_nodig(d: datetime.date) -> bool:
+    return bool(d) and geheugen().get("scoutbericht_dag") != d.isoformat()
+
+
+def scoutberichten(mod: Mod, d: datetime.date, log=print) -> list[str]:
+    """FM27 (Richard 1 nov 2026: 'werkte altijd op het Scouting Finished-nieuwsbericht'): de bot ziet zo'n bericht
+    alleen als het toevallig vooraan staat (2R-run: 6× in 4 maanden). Daarom eens per dag Portal › Messages
+    doorlopen: elk nieuw 'Scouting Finished - <naam>' openen en de speler opnieuw in de scoutingpool zetten."""
+    g = geheugen()
+    g["scoutbericht_dag"] = d.isoformat(); bewaar(g)
+    gedaan = set(g.get("scoutberichten", []))
+    uit = []
+    clubweergave(mod)
+    mod.klik("PORTAL"); time.sleep(2)
+    if not mod.klik_muis("Messages"):
+        return uit
+    time.sleep(2.5)
+    dag, nieuw = "", []
+    for t in (schoon(x) for x in mod.tekst()):
+        if DAGKOP.match(t):
+            dag = t
+        elif (m := _scout_onderwerp(t)) and f"{m}|{dag}" not in gedaan and (m, dag) not in nieuw:
+            nieuw.append((m, dag))
+    for naam, dag in nieuw:
+        if mod.klik_muis(f"Scouting Finished - {naam}"):
+            time.sleep(2.5)
+            uit.append(f"{naam}: {opnieuw_scouten(mod, naam, d, log=log)}")
+        else:
+            uit.append(f"{naam}: bericht niet aan te klikken")
+        g = geheugen()
+        g["scoutberichten"] = (g.get("scoutberichten", []) + [f"{naam}|{dag}"])[-300:]
+        bewaar(g)
+    mod.klik("PORTAL"); time.sleep(1.5)
+    return uit
+
+
+def _scout_onderwerp(t: str) -> str | None:
+    m = SCOUT_ONDERWERP.match(t)
+    return m.group(1).strip() if m else None
+
+
 # ---- 2b. FM27: shortlist blijven scouten (Richard 31 okt 2026) --------------------------------------
 
-SHORTLIST_DAGEN = 14
+# 1 nov 2026: hoofdroute is weer het Scouting Finished-bericht (scoutberichten); de shortlistronde is het vangnet
+# voor spelers zonder lopende opdracht en leest de interesse
+SHORTLIST_DAGEN = 28
 POOL_DUUR = ("Until Further Notice", "Indefinitely", "For 6 Months", "For 3 Months", "For 1 Month", "For 4 Matches")
 
 

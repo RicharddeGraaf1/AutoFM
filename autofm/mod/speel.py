@@ -18,7 +18,7 @@ from autofm.mod import club as _club
 from autofm.mod import routines
 from autofm.mod.beslisser import HOEK, kies
 from autofm.mod.contract import in_onderhandeling, onderhandel
-from autofm.mod.client import VENSTER, Mod, speeldatum
+from autofm.mod.client import FM as _FMVERSIE, VENSTER, Mod, speeldatum
 
 LOG = pathlib.Path(__file__).resolve().parents[2] / "logs" / "mod_beslissingen.jsonl"
 
@@ -109,6 +109,7 @@ def in_transferraam(d: datetime.date) -> bool:
     return any((a <= (d.month, d.day) <= b) for a, b in TRANSFERRAMEN)
 
 
+_FM27 = _FMVERSIE != "26"
 GAMES = pathlib.Path.home() / "Documents" / "Sports Interactive" / VENSTER / "games"
 
 
@@ -179,6 +180,7 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
     kopie terugzetten en opnieuw laden, max. 'max' keer per wedstrijd."""
     import shutil
     laatst_d, wacht_uitslag, scum_gedaan, scum_pogingen = None, None, None, {}
+    niet_verloren = {}                                # wedstrijddag → eerste poging zonder nederlaag
     start_d = None                                    # startdatum: begon de run al ín een transferperiode, dan geen stop
     vorige, stil = None, 0
     geschiedenis, zonder_effect, laatste = [], {}, None   # zonder_effect: scherm -> al geprobeerde knoppen
@@ -223,10 +225,15 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             # wedstrijddag voorbij: opslaan en uitslag uit de save lezen
             mod.opslaan()
             rs = uitslagen_op(scum["save"], wacht_uitslag, scum["clubs"])
-            slecht = [r for r in rs if r["voor"] < r["tegendoel"]
-                      or (scum.get("gelijk") and r["voor"] == r["tegendoel"])]
-            tekst = ", ".join(f"{r['voor']}-{r['tegendoel']}" for r in rs) or "geen uitslag gevonden"
             n = scum_pogingen.get(wacht_uitslag, 0)
+            # gelijk: True = altijd opnieuw, getal = alleen binnen de eerste zoveel pogingen (Richard 1 nov 2026: 5)
+            gelijk = scum.get("gelijk")
+            gelijk_opnieuw = gelijk is True or (type(gelijk) is int and n < gelijk)
+            slecht = [r for r in rs if r["voor"] < r["tegendoel"]
+                      or (gelijk_opnieuw and r["voor"] == r["tegendoel"])]
+            if not any(r["voor"] < r["tegendoel"] for r in rs):
+                niet_verloren.setdefault(wacht_uitslag, n + 1)    # benchmark: simulaties tot winst of gelijk
+            tekst = ", ".join(f"{r['voor']}-{r['tegendoel']}" for r in rs) or "geen uitslag gevonden"
             if slecht and n >= scum.get("max", 50):
                 # Richard (22 okt): nooit een nederlaag accepteren; na het vangnet stoppen, niet doorspelen
                 meld(f"✋ {wacht_uitslag}: na {n + 1} pogingen nog steeds verloren ({tekst}); gestopt zonder te accepteren.")
@@ -247,7 +254,9 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             else:
                 meld(f"✅ {wacht_uitslag}: {tekst}" + (f" (na {n + 1} pogingen)" if n else ""))
                 info = routines.wedstrijd_info(mod, wacht_uitslag)
-                log(soort="uitslag", datum=wacht_uitslag, pogingen=n + 1,
+                # pogingen = simulaties tot de eerste winst of gelijkspel (zo meet de benchmark); gelijkspellen die
+                # we daarna nog overspeelden staan in 'herhaald'
+                log(soort="uitslag", datum=wacht_uitslag, pogingen=niet_verloren.pop(wacht_uitslag, n + 1), herhaald=n + 1,
                     uitslagen=[(r["team"], r["voor"], r["tegendoel"]) for r in rs],
                     info=[info if r["team"] == _club.AJAX else {} for r in rs])
             wacht_uitslag = None
@@ -643,6 +652,14 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             # benchmark 'overtollig': spelers buiten de beste 30 (CA én PA) op de transferlijst
             for r in routines.afstoten27(mod, str(GAMES / f"{scum['save']}.fm"), d, log=meld):
                 log(soort="verkoop", datum=d, wat="transferlijst", inhoud=r)
+            vorige, stil = None, 0
+        elif (d and aan("scouten") and _FM27 and s.get("knop") in ("CanContinue", "Messages")
+              and routines.scoutberichten_nodig(d)):
+            # Scouting Finished-berichten in de inbox: die spelers opnieuw scouten (interesse warm houden)
+            r = routines.scoutberichten(mod, d, log=print)
+            if r:
+                meld(f"🔭 {d} scoutberichten: {', '.join(r)}")
+            log(soort="scouting", datum=d, wat="berichten", inhoud=r)
             vorige, stil = None, 0
         elif d and aan("shortlist") and s.get("knop") in ("CanContinue", "Messages") and routines.shortlist_nodig(d):
             # Richard 31 okt 2026: shortlist blijven scouten, in de hoop dat ze in januari willen komen
