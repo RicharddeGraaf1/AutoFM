@@ -314,15 +314,23 @@ def scout_naam(teksten: list[str]) -> str | None:
     return None
 
 
-def opnieuw_scouten(mod: Mod, naam: str, d: datetime.date, log=print) -> str:
-    """Rechtsklik op de naam-link → Report → Assign to Scouting Pool → For 4 Matches."""
+def opnieuw_scouten(mod: Mod, naam: str, d: datetime.date, log=print, via_profiel: bool = False) -> str:
+    """Rechtsklik op de naam-link → Report → Assign to Scouting Pool → For 4 Matches. via_profiel: eerst het
+    profiel via de zoekbalk openen en het menu onder 'Actions' gebruiken (zelfde items, FM27)."""
     g = geheugen()
     if g["gescout"].get(naam) == d.isoformat():
         return "al gedaan"
     g["gescout"][naam] = d.isoformat(); bewaar(g)
     uitkomst = "gestrand"
     try:
-        if not mod.klik_muis(naam, "right"):
+        if via_profiel:
+            from autofm.mod.transfers import profiel_openen
+            if not profiel_openen(mod, naam):
+                uitkomst = "profiel niet gevonden"
+                return uitkomst
+            if not mod.klik_muis("Actions"):
+                return "Actions niet gevonden"
+        elif not mod.klik_muis(naam, "right"):
             return "naam niet gevonden"
         time.sleep(1.2)
         for stap in ("Report", "Assign to Scouting Pool", "For 4 Matches"):
@@ -373,7 +381,9 @@ def scoutberichten(mod: Mod, d: datetime.date, log=print) -> list[str]:
             time.sleep(2.5)
             uit.append(f"{naam}: {opnieuw_scouten(mod, naam, d, log=log)}")
         else:
-            uit.append(f"{naam}: bericht niet aan te klikken")
+            # 1 nov 2026: oudere berichten staan buiten beeld in de (gevirtualiseerde) lijst → via het profiel
+            uit.append(f"{naam}: {opnieuw_scouten(mod, naam, d, log=log, via_profiel=True)} (via profiel)")
+            mod.klik("PORTAL"); time.sleep(1.5); mod.klik_muis("Messages"); time.sleep(2)
         g = geheugen()
         g["scoutberichten"] = (g.get("scoutberichten", []) + [f"{naam}|{dag}"])[-300:]
         bewaar(g)

@@ -207,7 +207,8 @@ def bied(mod: Mod, naam: str, budget: float, log=print) -> str:
     return f"bod uitgebracht: €{fee / 1e6:.1f}M" if ok else "bod niet bevestigd"
 
 
-def bied27(mod: Mod, naam: str, max_nu: float | None = None, max_totaal: float | None = None, log=print) -> str:
+def bied27(mod: Mod, naam: str, max_nu: float | None = None, max_totaal: float | None = None, log=print,
+           naar_max: bool = False) -> str:
     """FM27 (verkend 1 nov 2026 op Arena): profiel → Actions → Make An Offer → 'Use <assistent>' Suggestion'
     (openingsbod van de assistent, deels in termijnen) → Make Offer → 'An offer has been made' → Exit Talks.
     Grenzen standaard als deel van het transferbudget op het biedscherm (MAX_BOD_DEEL/MAX_TOTAAL_DEEL)."""
@@ -229,6 +230,16 @@ def bied27(mod: Mod, naam: str, max_nu: float | None = None, max_totaal: float |
     if advies:
         mod.klik_zeker(advies); time.sleep(3)
         vk, vt = mod.voorste_laag()
+    if naar_max:
+        # tweede poging na een afwijzing (Ateya, Schütze): het directe bedrag ophogen tot het maximum van de assistent
+        # ("... but don't go above €12M"); '+' op de Fee-regel = €0,25M
+        grens = next((geld(t.split("go above", 1)[1]) for t in vt if "go above" in t), None)
+        for _ in range(60):
+            tot_ = next((geld(vt[i + 1]) for i in range(len(vt) - 1) if vt[i].startswith("Future & Potential Total")), None)
+            if not grens or not tot_ or tot_ + 250_000 > grens:
+                break
+            mod.klik("+", rij="Fee"); time.sleep(0.5)
+            vk, vt = mod.voorste_laag()
     # Richard 1 nov 2026: 'Suggest' doen tot ze akkoord zijn → de club zijn eisen laten noemen (Ateya: het
     # assistentbod werd afgewezen); daarna 'Accept Demands' als dat binnen de grenzen valt
     for _ in range(3):
