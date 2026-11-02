@@ -705,7 +705,7 @@ def youth_intake27(mod: Mod, save_pad: str, d: datetime.date, log=print) -> list
     for i, t in enumerate(vt):
         if t.endswith(")") and "Prospects" in t:
             sectie = t.split(" Prospects")[0]
-        elif sectie and i + 2 < len(vt) and re.match(r"^(GK|SW|D|DM|M|AM|ST|WB)", vt[i + 2]):
+        elif sectie and i + 2 < len(vt) and re.match(r"^(GK|SW|D|DM|M|AM|ST|WB)\b", vt[i + 2]):
             # rij: naam, land, positie, rol, 'Offer Contract'
             if sectie in ("Elite", "Top") or pa.get(t, 0) >= JEUGD_PA_27:
                 kies.append((t, sectie))
