@@ -680,8 +680,63 @@ def jeugd_kandidaten(mod: Mod) -> list[str]:
     return uit
 
 
+JEUGD_PA_27 = 140             # FM27: 'Good Prospects' alleen met PA (save) vanaf hier; Elite/Top altijd
+
+
+def youth_intake27(mod: Mod, save_pad: str, d: datetime.date, log=print) -> list[tuple[str, str]]:
+    """FM27 (verkend 2 apr 2028 in 2RF): Squad › Youth Setup › Youth Candidates; per rij 'Offer Contract' (x≈1780) →
+    beloftenscherm (beloften27) → Negotiate Contract → onderhandel27. Elite en Top Prospects altijd, Good Prospects
+    vanaf JEUGD_PA_27 (verborgen PA uit de save). Vorig jaar kreeg Felida (PA 180) zo geen contract."""
+    from autofm.mod.clubmodel import uit_save
+    from autofm.mod.contract import beloften27, onderhandel27
+    g = geheugen(); g["jeugd_poging"] = d.isoformat(); bewaar(g)
+    pa = {s["naam"]: s["pa"] for s in uit_save(save_pad, nu=d) if (s.get("leeftijd") or 99) <= 17}
+
+    def naar():
+        clubweergave(mod)
+        mod.klik("SQUAD"); time.sleep(2.5); mod.klik_muis("Youth Setup"); time.sleep(1.2)
+        mod.klik_muis("Youth Candidates"); time.sleep(3.5)
+        return mod.voorste_laag()[1]
+    vt = naar()
+    if not any(t.startswith(("Elite Prospects", "Top Prospects", "Good Prospects")) for t in vt):
+        log("🌱 youth intake: (nog) geen kandidaten"); mod.klik("PORTAL"); time.sleep(2)
+        return []
+    sectie, kies = "", []
+    for i, t in enumerate(vt):
+        if t.endswith(")") and "Prospects" in t:
+            sectie = t.split(" Prospects")[0]
+        elif sectie and i + 2 < len(vt) and re.match(r"^(GK|SW|D|DM|M|AM|ST|WB)", vt[i + 2]):
+            # rij: naam, land, positie, rol, 'Offer Contract'
+            if sectie in ("Elite", "Top") or pa.get(t, 0) >= JEUGD_PA_27:
+                kies.append((t, sectie))
+    g = geheugen(); g["jeugd_jaar"] = d.year; g["jeugd_datum"] = d.isoformat(); bewaar(g)
+    uit = []
+    for naam, sectie in kies:
+        naar()
+        w = mod._vraag("/waar", t=naam)
+        if not w.get("ok"):
+            uit.append((naam, "niet in beeld")); continue
+        mod.klik_xy(1780, w["y"] + 8); time.sleep(3.5)
+        vk = mod.voorste_laag()[0]
+        if vk[:1] != [naam]:
+            uit.append((naam, "geen contractgesprek")); continue
+        if "Finalise Promises" in vk:
+            beloften27(mod); time.sleep(2)
+        if "Negotiate Contract" in mod.voorste_laag()[0]:
+            mod.klik_zeker("Negotiate Contract"); time.sleep(3)
+        r = onderhandel27(mod, log=lambda *_: None)
+        if "Exit Talks" in mod.voorste_laag()[0]:
+            mod.klik_zeker("Exit Talks"); time.sleep(2.5)
+        uit.append((naam, f"aangeboden ({sectie}, PA {pa.get(naam, '?')}): {r}"))
+    mod.klik("PORTAL"); time.sleep(2)
+    return uit
+
+
 def youth_intake(mod: Mod, save_pad: str, d: datetime.date, log=print) -> list[tuple[str, str]]:
     """Alle kandidaten langs: aanbieden of intrekken volgens de regel. PA/persoonlijkheid uit de save."""
+    from autofm.mod.client import FM
+    if FM != "26":
+        return youth_intake27(mod, save_pad, d, log)
     from autofm.mod.clubmodel import uit_save
     import pyautogui
     g = geheugen()
