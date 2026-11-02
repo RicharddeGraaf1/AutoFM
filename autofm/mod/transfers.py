@@ -109,6 +109,11 @@ def _profiel_openen(mod: Mod, naam: str, zoek: str | None = None) -> bool:
     if not ok:
         return False
     time.sleep(1.5)
+    # 2 nov 2026: staat het zoekvak niet open, dan werkt de spatie in de naam als 'Continue' (de dag sprong door tijdens
+    # een praise-ronde). Zonder nieuw voorste scherm dus niet typen.
+    nu = mod.voorste_laag()[1]
+    if nu == vt and not (len(nu) > 1 and nu[1].startswith("See All Results")):
+        return False
     if not _typ(zoek or naam):
         return False
     from autofm.mod.client import schoon

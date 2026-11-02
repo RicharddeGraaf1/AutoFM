@@ -26,6 +26,8 @@ PRAISE_DREMPEL_27 = 7.0       # FM27: Richard wil altijd prijzen (29 okt 2026)
 # (2 sep → 1 okt = 29 dagen); nu om de 14 dagen een ronde en 25 dagen per speler
 PRAISE_INTERVAL_27 = 25
 PRAISE_RONDE_27 = 14
+PRAISE_DREMPEL_JEUGD = 8.0    # Jong Ajax en U19: strikt boven de 8 (Richard 2 nov 2026)
+JEUGDTEAMS_27 = ("Jong Ajax", "Ajax U19s")
 PRAISE_DREMPEL_BAND = 7.0     # lagere drempel voor spelers zonder goede band met de manager (benchmark-actie)
 PRAISE_OPTIES = ("keep going", "well done", "keep it up")       # Quick Chat: training, ontwikkeling, positie/rol
 SCOUT_ZIN = re.compile(r"finished scouting (.+?)\.(?:\s|$)", re.IGNORECASE)   # zin loopt door na de naam
@@ -171,7 +173,8 @@ def ratings27(mod: Mod) -> dict[str, float]:
     def lees():
         t = [schoon(x) for x in mod.tekst()]
         for i, x in enumerate(t):
-            if RATING.match(x) and i >= 3 and t[i - 3] not in ("Player", "Training Rating"):
+            if (RATING.match(x) and i >= 3 and t[i - 3] not in ("Player", "Training Rating")
+                    and "(" not in t[i - 3] and len(t[i - 3]) > 3):      # niet de opstellingsrijen van een verborgen tab
                 uit.setdefault(t[i - 3], float(x.replace(",", ".")))
 
     # 1 nov 2026: bij een grote selectie staan alleen de eerste ±14 regels in beeld en het slepen hieronder
@@ -197,12 +200,62 @@ def ratings27(mod: Mod) -> dict[str, float]:
     return uit
 
 
+def ratings_team27(mod: Mod, team: str) -> dict[str, float]:
+    """Trainingscijfers van Jong Ajax of de U19: SQUAD (pijltje) › team › Individual Training. Het filter op het
+    trainingsscherm van het eerste elftal toont deze spelers niet (2 nov 2026)."""
+    mod.klik("SQUAD"); time.sleep(2.5)
+    w = mod._vraag("/waar", t="SQUAD")
+    if not w.get("ok"):
+        return {}
+    mod.klik_xy(w["x"] + 38, w["y"]); time.sleep(1.2)
+    menu = _menu(mod)
+    if team not in menu:
+        _esc(mod); return {}
+    # op positie: op tekst kan de klik op een clublink elders in beeld belanden (2 nov 2026). Regels: y = 67 + 34,3 per stuk
+    mod.klik_xy(357, round(67 + 34.3 * menu.index(team))); time.sleep(1.2)
+    if "Individual Training" not in _menu(mod) or not mod.klik_muis("Individual Training", haaks=True):
+        _esc(mod); return {}
+    time.sleep(4)
+    return ratings27(mod)
+
+
+def _prijs27(mod: Mod, g: dict, naam: str, r: float, d: datetime.date, geprezen: list[str]) -> None:
+    """Op een open spelersprofiel: Actions › Interaction › Praise › 'Praise Training…' (of anders 'Praise Conduct')."""
+    if not (mod.klik_muis("Actions") and (time.sleep(1.2) or mod.klik_muis("Interaction"))):
+        _esc(mod); return
+    time.sleep(1.2)
+    if not mod.klik_muis("Praise"):
+        _esc(mod); return
+    time.sleep(1.2)
+    items = [x for x in mod.tekst() if x.startswith("Praise ") and x != "Praise"]
+    item = next((x for x in items if "Training" in x or "Development" in x), None) or \
+        next((x for x in items if "Conduct" in x), None)
+    if not item or not mod.klik_muis(item):
+        g["praise"][naam] = d.isoformat(); _esc(mod); return
+    time.sleep(2.5)
+    vk = mod.voorste_laag()[0]
+    optie = next((k for o in PRAISE_OPTIES for k in vk if o in k.lower()), None)
+    if optie:
+        mod.klik_zeker(optie); time.sleep(2)
+    if "End Chat" in mod.voorste_laag()[0]:
+        mod.klik_zeker("End Chat"); time.sleep(1.5)
+    g["praise"][naam] = d.isoformat()
+    geprezen.append(f"{naam} ({r:.2f}, {item.replace('Praise ', '').lower()})" if optie else f"{naam}: geen optie")
+    bewaar(g)
+
+
 def praise27(mod: Mod, d: datetime.date, log=print) -> list[str]:
-    """FM27: prijzen via spelersprofiel › Actions › Interaction › Praise › 'Praise Training…' (of anders 'Praise
-    Conduct'). Richard (29 okt 2026): altijd spelers prijzen → drempel 7.0, elke speler hooguit eens per 30 dagen."""
+    """FM27: prijzen via spelersprofiel. Eerste elftal vanaf 7.0 (Richard 29 okt 2026: altijd spelers prijzen), Jong Ajax
+    en U19 strikt boven de 8 (2 nov 2026); elke speler hooguit eens per PRAISE_INTERVAL_27 dagen."""
+    from autofm.mod.transfers import profiel_openen
     g = geheugen()
     g["praise_poging"] = d.isoformat(); bewaar(g)
     geprezen = []
+
+    def aan_de_beurt(naam: str) -> bool:
+        vorig = g["praise"].get(naam)
+        return not vorig or (d - datetime.date.fromisoformat(vorig)).days >= PRAISE_INTERVAL_27
+
     try:
         clubweergave(mod)
         mod.klik("TRAINING"); time.sleep(2.5)
@@ -213,35 +266,26 @@ def praise27(mod: Mod, d: datetime.date, log=print) -> list[str]:
             return geprezen
         g["praise_ronde"] = d.isoformat()
         for naam, r in sorted(rs.items(), key=lambda x: -x[1]):
-            if r < PRAISE_DREMPEL_27:
+            if r < PRAISE_DREMPEL_27 or not aan_de_beurt(naam):
                 continue
-            vorig = g["praise"].get(naam)
-            if vorig and (d - datetime.date.fromisoformat(vorig)).days < PRAISE_INTERVAL_27:
+            # via zoeken: de trainingslijst blijft na het inlezen weggescrold, dan stonden juist de hoogste cijfers
+            # buiten beeld en werden die stil overgeslagen (Arena 9.60, Felida 9.69; 2 nov 2026)
+            if not profiel_openen(mod, naam):
+                log(f"🏋️ praise: profiel {naam} niet gevonden")
                 continue
-            mod.klik("TRAINING"); time.sleep(2); mod.klik_muis("Individual Training"); time.sleep(2.5)
-            if not mod.klik_muis(naam):                       # naam = link naar het profiel
+            time.sleep(1.5); mod.klik_muis("Overview"); time.sleep(1.8)
+            _prijs27(mod, g, naam, r, d, geprezen)
+        jeugd = {}
+        for team in JEUGDTEAMS_27:
+            jeugd.update(ratings_team27(mod, team))
+        for naam, r in sorted(jeugd.items(), key=lambda x: -x[1]):
+            if r <= PRAISE_DREMPEL_JEUGD or naam in rs or not aan_de_beurt(naam):
                 continue
-            time.sleep(2.5)
-            if not (mod.klik_muis("Actions") and (time.sleep(1.2) or mod.klik_muis("Interaction"))):
-                _esc(); continue
-            time.sleep(1.2)
-            if not mod.klik_muis("Praise"):
-                _esc(); continue
-            time.sleep(1.2)
-            items = [x for x in mod.tekst() if x.startswith("Praise ") and x != "Praise"]
-            item = next((x for x in items if "Training" in x or "Development" in x), None) or                 next((x for x in items if "Conduct" in x), None)
-            if not item or not mod.klik_muis(item):
-                g["praise"][naam] = d.isoformat(); _esc(); continue
-            time.sleep(2.5)
-            vk = mod.voorste_laag()[0]
-            optie = next((k for o in PRAISE_OPTIES for k in vk if o in k.lower()), None)
-            if optie:
-                mod.klik_zeker(optie); time.sleep(2)
-            if "End Chat" in mod.voorste_laag()[0]:
-                mod.klik_zeker("End Chat"); time.sleep(1.5)
-            g["praise"][naam] = d.isoformat()
-            geprezen.append(f"{naam} ({r:.2f}, {item.replace('Praise ', '').lower()})" if optie else f"{naam}: geen optie")
-            bewaar(g)
+            if not profiel_openen(mod, naam):
+                log(f"🏋️ praise: profiel {naam} niet gevonden")
+                continue
+            time.sleep(1.5); mod.klik_muis("Overview"); time.sleep(1.8)
+            _prijs27(mod, g, naam, r, d, geprezen)
         return geprezen
     finally:
         bewaar(g)
@@ -1312,7 +1356,93 @@ def wizard(mod: Mod) -> bool:
     return any(t in ("Create New Tactic", "Choose a Tactical Style") for t in mod.voorste_laag()[1])
 
 
-def rotatie(mod: Mod, log=print, poging: int = 0) -> str:
+# Richard 2 nov 2026: Accorsini zo veel mogelijk ontwikkelen, in mindere mate Arena, Amaaouch en Megnan. Quick Pick zet
+# Accorsini (16, CA 94) er anders uit. Rust: de conditie is niet leesbaar (hartje), dus een maximum aan basisplaatsen per
+# 14 dagen. Vanaf poging TALENT_POGINGEN de beste elf, anders blijft een wedstrijd eindeloos overgespeeld worden.
+TALENTEN_27 = (("Orlando Accorsini", "O. Accorsini", "AM (L)", 0, 4), ("Aymen Amaaouch", "A. Amaaouch", "DM", 1, 5))
+SPITSEN_27 = (("Antonio Arena", "A. Arena"), ("Laciné Megnan", "L. Megnan"))
+SPITS_MAX_14 = 5
+TALENT_POGINGEN = 3
+NATIONAAL = ("World Cup", "European Championship", "Nations League", "International")
+ONBESCHIKBAAR = {"Inj", "Sus", "Ine", "Unf", "Int", "Ban", "Unr"}
+SLOT = re.compile(r"^(GK|SW|DM|D \([RLC]\)|WB \([RL]\)|M \([RLC]\)|AM \([RLC]\)|ST \(C\))$")
+
+
+def _rijen(mod: Mod) -> list[tuple[str, str]]:
+    """Basiself op het tactiekscherm als (positie, naam): rij = positie, IP-rol, OOP-rol, [rugnummer], naam."""
+    t = [schoon(x) for x in mod.tekst()]
+    if "Av Rat" not in t:
+        return []
+    i, rijen = t.index("Av Rat") + 1, []
+    while i < len(t) - 4 and len(rijen) < 11:
+        if SLOT.match(t[i]) and t[i + 1].isalpha() and t[i + 2].isalpha():      # positiekolom: daarna 'PR', '0' o.i.d.
+            naam = t[i + 4] if t[i + 3].isdigit() else t[i + 3]
+            rijen.append((t[i], naam)); i += 4
+        else:
+            i += 1
+    return rijen
+
+
+def _zet_talent(mod: Mod, vol: str, kort: str, slot: str, nde: int) -> str:
+    """Zet een speler via de keuzelijst op de spelerscel (x≈1205) in de elf. Geeft 'ok', 'stond al' of de reden terug."""
+    rijen = _rijen(mod)
+    if any(n == kort for _, n in rijen):
+        return "stond al"
+    bezet = [n for s, n in rijen if s == slot]
+    if len(bezet) <= nde:
+        return f"geen positie {slot}"
+    w = mod._vraag("/waar", t=bezet[nde])
+    if not w.get("ok"):
+        return "rij niet gevonden"
+    mod.klik_xy(1205, w["y"]); time.sleep(1.5)
+    menu = _menu(mod)
+    if "Go to Player Selection" not in menu:
+        _esc(mod); return "geen keuzelijst"
+    if vol not in menu:
+        mod.klik_muis("All Players", haaks=True); time.sleep(1.3)
+        menu = _menu(mod)
+    if vol not in menu:
+        _esc(mod); return "niet in de lijst"
+    i = menu.index(vol)
+    if ONBESCHIKBAAR & set(menu[i + 1:i + 3]):
+        _esc(mod); return "niet beschikbaar"
+    mod.klik_muis(vol, haaks=True); time.sleep(1.5)
+    if "Go to Player Selection" in _menu(mod):
+        _esc(mod)
+    return "ok" if any(n == kort for _, n in _rijen(mod)) else "keuze niet doorgekomen"
+
+
+def talenten_opstellen(mod: Mod, dag, comp: str, poging: int, top: bool, log=print) -> str:
+    """Na de rotatie de talenten in de elf; per wedstrijddag telt één basisplaats, ook bij overspelen."""
+    d = dag if isinstance(dag, datetime.date) else datetime.date.fromisoformat(str(dag))
+    if poging >= TALENT_POGINGEN or any(n in comp for n in NATIONAAL) or "NATION" in mod.tekst()[:10]:
+        return ""
+    g = geheugen(); starts = g.setdefault("talent_starts", {})
+
+    def gestart(naam: str) -> int:
+        return sum(1 for x in starts.get(naam, []) if 0 < (d - datetime.date.fromisoformat(x)).days < 14)
+
+    def zet(vol: str, kort: str, slot: str, nde: int) -> str:
+        r = _zet_talent(mod, vol, kort, slot, nde)
+        if r in ("ok", "stond al"):
+            rij = starts.setdefault(vol, [])
+            if d.isoformat() not in rij:
+                rij.append(d.isoformat())
+            starts[vol] = rij[-12:]
+        return f"{kort} {r}"
+
+    uit = []
+    for vol, kort, slot, nde, maximum in TALENTEN_27:
+        uit.append(zet(vol, kort, slot, nde) if gestart(vol) < maximum else f"{kort} rust")
+    # spits: Arena in topduels, anders wie de minste basisplaatsen had
+    spitsen = sorted(SPITSEN_27, key=lambda x: (0 if top and x[0].startswith("Antonio") else 1, gestart(x[0])))
+    vol, kort = next((x for x in spitsen if gestart(x[0]) < SPITS_MAX_14), spitsen[0])
+    uit.append(zet(vol, kort, "ST (C)", 0))
+    bewaar(g)
+    return ", ".join(uit)
+
+
+def rotatie(mod: Mod, log=print, poging: int = 0, dag=None) -> str:
     """Op het opstellingsscherm: beste elf voor topduels, jeugd voor oefenwedstrijden, anders geroteerd.
     poging: zoveel keer is deze wedstrijd al opnieuw gespeeld. Vanaf de tweede poging de beste elf (30 okt: minder
     pogingen per wedstrijd = hogere benchmark; 29 okt: een
@@ -1372,6 +1502,11 @@ def rotatie(mod: Mod, log=print, poging: int = 0) -> str:
         log(f"✋ opstelling: {r}")
         return r
     r = f"{tegen or '?'} ({comp or '?'}): {keuze}{'' if ok else ' — klik mislukt'}"
+    if dag:
+        top = any(k in comp for k in TOPDUELS) or any(c == tegen.strip() for c in TOPCLUBS)
+        talenten = talenten_opstellen(mod, dag, comp, poging, top, log)
+        if talenten:
+            r += f" | {talenten}"
     log(f"🔄 opstelling: {r}")
     return r
 

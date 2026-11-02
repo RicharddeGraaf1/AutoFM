@@ -472,7 +472,8 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
         elif ir and rotatie_dag != laatst_d and "Quick Pick" in knoppen:
             # vóór de wedstrijd: opstelling roteren (routines.rotatie), daarna pas opslaan + Instant Result
             rotatie_dag = laatst_d
-            log(soort="rotatie", datum=laatst_d, keuze=routines.rotatie(mod, poging=scum_pogingen.get(laatst_d, 0)))
+            log(soort="rotatie", datum=laatst_d, keuze=routines.rotatie(mod, poging=scum_pogingen.get(laatst_d, 0),
+                                                                  dag=laatst_d if aan("talenten") else None))
         elif ir:
             # één klik opent het bevestigingsvenster (geen herhaalklikken: die stapelen vensters)
             if scum and scum_gedaan != laatst_d:
