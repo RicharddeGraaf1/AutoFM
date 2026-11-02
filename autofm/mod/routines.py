@@ -1425,6 +1425,7 @@ def transferlijst_zetten(mod: Mod, naam: str, volledig: str | None = None) -> bo
     time.sleep(2)
     if "Yes" in mod.voorste_laag()[0]:
         mod.klik_zeker("Yes"); time.sleep(2)
+        return True                                  # in de zomerstop toont de badge 'Hol' i.p.v. 'Lst' (2 nov 2026)
     return "Lst" in mod.voorste_laag()[1][:12]
 
 
