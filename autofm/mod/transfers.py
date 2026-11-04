@@ -14,11 +14,12 @@ import pathlib
 import re
 import time
 
-from autofm.mod.client import Mod, fm_voor
+from autofm.mod.client import FM, Mod, fm_voor, schoon
 
 GEHEUGEN = pathlib.Path(__file__).resolve().parents[2] / "logs" / "mod_transfers.json"
 from autofm.mod import club as _club
 AJAX = {_club.AJAX} | _club.JEUGD
+ZOEKRAND = (218, 113, 254)           # FM27: kleur van het zoekvak op (960, 115)
 VROUWEN = range(44000, 46000)        # FM27-clubindexen van vrouwenteams (fm27_toplijsten.py)
 MAX_PER_RAAM = 6                      # Richard 27 okt: hij koopt per transferperiode meer dan 1-2 spelers
 MAX_TOTAAL_DEEL = 0.6                 # incl. termijnen/bonussen, als deel van het transferbudget
@@ -66,21 +67,60 @@ def doelwitten(save_pad: str, nu: datetime.date, n: int = 8) -> list[dict]:
     return sorted(uit, key=score, reverse=True)[:n]
 
 
-def _typ(tekst: str) -> bool:
-    import pyautogui
-    if not fm_voor():
-        return False                                     # nooit typen in een ander programma
+def _kaal(tekst: str) -> str:
     import unicodedata
     # pyautogui typt geen letters met accenten (César werd "Csar"): zonder accenten typen, FM zoekt daar ook op
     kaal = "".join(c for c in unicodedata.normalize("NFKD", tekst) if not unicodedata.combining(c))
     # letters zonder ontleding (Ayyıldız, Ødegaard, Łukasz, Đuričić): zelf vervangen, anders typt pyautogui niets
-    kaal = kaal.translate(str.maketrans({"ı": "i", "ø": "o", "Ø": "O", "ł": "l", "Ł": "L", "đ": "d", "Đ": "D",
+    return kaal.translate(str.maketrans({"ı": "i", "ø": "o", "Ø": "O", "ł": "l", "Ł": "L", "đ": "d", "Đ": "D",
                                          "ß": "ss", "æ": "ae", "Æ": "AE", "œ": "oe", "þ": "th", "ð": "d"}))
+
+
+def _typ(tekst: str) -> bool:
+    import pyautogui
+    if not fm_voor():
+        return False                                     # nooit typen in een ander programma
+    kaal = _kaal(tekst)
     # oude zoektekst weg: ctrl+a pakte niet altijd (30 okt: "Luca NLausca Nas"), dus naar het eind en wissen
     pyautogui.hotkey("ctrl", "a"); time.sleep(0.2)
     pyautogui.press("end"); pyautogui.press("backspace", presses=45, interval=0.01); time.sleep(0.2)
     pyautogui.write(kaal, interval=0.05)
     return True
+
+
+def _zoekvak_open() -> bool:
+    """FM27: de mod ziet het lege zoekvak niet, de roze rand (1920x1080) wel."""
+    import pyautogui
+    return pyautogui.pixel(960, 115) == ZOEKRAND
+
+
+def _zoekvak_dicht():
+    """FM27: Escape wist alleen de zoekterm; het vak blijft open en houdt geen toetsenbordfocus (3 nov 2026)."""
+    import pyautogui
+    if fm_voor() and _zoekvak_open():
+        pyautogui.click(1000, 106)                       # lege plek rechts van het kruimelpad
+        time.sleep(1)
+
+
+def _typ_zoekterm(mod: Mod, term: str) -> bool:
+    """FM27: zonder focus op het zoekvak werkt een spatie als 'Continue' (de dag sprong door in een praise-ronde).
+    Dus eerst het eerste woord; de spatie pas als er resultaten staan."""
+    import pyautogui
+    if not (fm_voor() and _zoekvak_open()):
+        return False
+    eerste, _, rest = term.partition(" ")
+    if not _typ(eerste):
+        return False
+    if not rest:
+        return True
+    for _ in range(6):
+        time.sleep(1)
+        if "Entities" in [schoon(x["t"]) for x in mod._vraag("/tekst2") if x["boven"] > 2]:
+            if not fm_voor():
+                return False
+            pyautogui.write(_kaal(" " + rest), interval=0.05)
+            return True
+    return False
 
 
 def profiel_openen(mod: Mod, naam: str, volledig: str | None = None) -> bool:
@@ -91,8 +131,10 @@ def profiel_openen(mod: Mod, naam: str, volledig: str | None = None) -> bool:
         zoek = " ".join(volledig.split()[:2]) if (poging == 1 and volledig and volledig != naam) else None
         if _profiel_openen(mod, naam, zoek):
             return True
-        import pyautogui
-        if fm_voor():
+        if FM != "26":
+            _zoekvak_dicht()
+        elif fm_voor():
+            import pyautogui
             pyautogui.press("esc")                       # zoekvenster dicht
         time.sleep(1.5)
     return False
@@ -105,16 +147,13 @@ def _profiel_openen(mod: Mod, naam: str, zoek: str | None = None) -> bool:
         # komt de nieuwe tekst nergens terecht (22 okt: tweede en volgende zoekopdrachten deden niets)
         ok = mod.klik_muis(vt[0])
     else:
+        if FM != "26":
+            _zoekvak_dicht()                             # een achtergebleven vak heeft geen focus meer
         ok = mod.klik_muis("Search")
     if not ok:
         return False
     time.sleep(1.5)
-    # 2 nov 2026: staat het zoekvak niet open, dan werkt de spatie in de naam als 'Continue' (de dag sprong door tijdens
-    # een praise-ronde). Zonder nieuw voorste scherm dus niet typen.
-    nu = mod.voorste_laag()[1]
-    if nu == vt and not (len(nu) > 1 and nu[1].startswith("See All Results")):
-        return False
-    if not _typ(zoek or naam):
+    if not (_typ(zoek or naam) if FM == "26" else _typ_zoekterm(mod, zoek or naam)):
         return False
     from autofm.mod.client import schoon
     achter = (zoek or naam).split()[-1]

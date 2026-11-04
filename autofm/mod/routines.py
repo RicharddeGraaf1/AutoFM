@@ -16,6 +16,7 @@ import pathlib
 import re
 import time
 
+from autofm.mod import pauze
 from autofm.mod.client import Mod, schoon
 
 GEHEUGEN = pathlib.Path(__file__).resolve().parents[2] / "logs" / "mod_routines.json"
@@ -30,6 +31,8 @@ PRAISE_DREMPEL_JEUGD = 8.0    # Jong Ajax en U19: strikt boven de 8 (Richard 2 n
 JEUGDTEAMS_27 = ("Jong Ajax", "Ajax U19s")
 PRAISE_DREMPEL_BAND = 7.0     # lagere drempel voor spelers zonder goede band met de manager (benchmark-actie)
 PRAISE_OPTIES = ("keep going", "well done", "keep it up")       # Quick Chat: training, ontwikkeling, positie/rol
+PRAISE_ITEM = "Praise Training/Development"
+PRAISE_TERUG = ("won't push the issue", "leave you be")     # speler vindt dat hij het niet verdient: niet doordrukken
 SCOUT_ZIN = re.compile(r"finished scouting (.+?)\.(?:\s|$)", re.IGNORECASE)   # zin loopt door na de naam
 RATING = re.compile(r"^\d{1,2}[.,]\d{1,2}$")
 
@@ -44,6 +47,24 @@ def geheugen() -> dict:
 def bewaar(g: dict):
     GEHEUGEN.parent.mkdir(exist_ok=True)
     GEHEUGEN.write_text(json.dumps(g, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def geheugen_bewaar(naam: str):
+    """Geheugen vastleggen bij een herlaadpunt: wat de routines ná dat punt doen, is na het laden in FM niet gebeurd."""
+    import shutil
+    from autofm.mod import transfers
+    for f in (GEHEUGEN, transfers.GEHEUGEN):
+        shutil.copy(f, f.with_suffix(f".{naam}.json"))
+
+
+def geheugen_terug(naam: str):
+    """Praise, verlengingen e.d. uit een herladen poging tellen niet (3 nov 2026: praise 'gedaan' maar in de save verdwenen)."""
+    import shutil
+    from autofm.mod import transfers
+    for f in (GEHEUGEN, transfers.GEHEUGEN):
+        kopie = f.with_suffix(f".{naam}.json")
+        if kopie.exists():
+            shutil.copy(kopie, f)
 
 
 def _menu(mod: Mod) -> list[str]:
@@ -200,96 +221,153 @@ def ratings27(mod: Mod) -> dict[str, float]:
     return uit
 
 
-def ratings_team27(mod: Mod, team: str) -> dict[str, float]:
-    """Trainingscijfers van Jong Ajax of de U19: SQUAD (pijltje) › team › Individual Training. Het filter op het
-    trainingsscherm van het eerste elftal toont deze spelers niet (2 nov 2026)."""
-    mod.klik("SQUAD"); time.sleep(2.5)
-    w = mod._vraag("/waar", t="SQUAD")
-    if not w.get("ok"):
-        return {}
-    mod.klik_xy(w["x"] + 38, w["y"]); time.sleep(1.2)
+def naar_individuele_training(mod: Mod, team: str = "First Team") -> bool:
+    """Individual Training van 'team' openen en controleren dat het scherm er echt staat: TRAINING opende na een
+    wedstrijd of team-selectie soms niets (19-29 dec 2028: vier praise-rondes zonder cijfers, 3 nov 2026)."""
+    for poging in range(3):
+        _esc(mod); time.sleep(0.6)
+        clubweergave(mod)
+        if team == "First Team":
+            mod.klik("TRAINING"); time.sleep(2.5)
+            mod.klik_muis("Individual Training"); time.sleep(3)
+        else:
+            # het filter op het trainingsscherm van het eerste elftal toont deze spelers niet (2 nov 2026)
+            mod.klik("SQUAD"); time.sleep(2.5)
+            w = mod._vraag("/waar", t="SQUAD")
+            if not w.get("ok"):
+                continue
+            mod.klik_xy(w["x"] + 38, w["y"]); time.sleep(1.2)
+            menu = _menu(mod)
+            if team not in menu:
+                continue
+            # op positie: op tekst kan de klik op een clublink elders in beeld belanden (2 nov 2026). Regels: y = 67 + 34,3 per stuk
+            mod.klik_xy(357, round(67 + 34.3 * menu.index(team))); time.sleep(1.2)
+            if "Individual Training" not in _menu(mod) or not mod.klik_muis("Individual Training", haaks=True):
+                continue
+            time.sleep(4)
+        t = mod.voorste_laag()[1]
+        if "Training Rating" in t and "Detailed" in t:
+            return True
+        mod.klik("PORTAL"); time.sleep(2.5)
+    return False
+
+
+def _prijs27(mod: Mod, g: dict, naam: str, r: float, d: datetime.date, geprezen: list[str]) -> bool:
+    """Rij is gekozen op Individual Training: paneel-Actions › 'Praise Training/Development'. Die regel ontbreekt als de
+    speler net iets gehoord heeft of verhuurd is (Bouwman en Janse, 6 feb 2029); dan niet alsnog over iets anders prijzen.
+    Antwoordt de speler dat hij het niet verdient, dan niet doordrukken. → False als het menu niet openging."""
+    import pyautogui
+    from autofm.mod.training27 import ACTIONS_XY
+    pyautogui.click(*ACTIONS_XY); time.sleep(1.5)
     menu = _menu(mod)
-    if team not in menu:
-        _esc(mod); return {}
-    # op positie: op tekst kan de klik op een clublink elders in beeld belanden (2 nov 2026). Regels: y = 67 + 34,3 per stuk
-    mod.klik_xy(357, round(67 + 34.3 * menu.index(team))); time.sleep(1.2)
-    if "Individual Training" not in _menu(mod) or not mod.klik_muis("Individual Training", haaks=True):
-        _esc(mod); return {}
-    time.sleep(4)
-    return ratings27(mod)
-
-
-def _prijs27(mod: Mod, g: dict, naam: str, r: float, d: datetime.date, geprezen: list[str]) -> None:
-    """Op een open spelersprofiel: Actions › Interaction › Praise › 'Praise Training…' (of anders 'Praise Conduct')."""
-    if not (mod.klik_muis("Actions") and (time.sleep(1.2) or mod.klik_muis("Interaction"))):
-        _esc(mod); return
-    time.sleep(1.2)
-    if not mod.klik_muis("Praise"):
-        _esc(mod); return
-    time.sleep(1.2)
-    items = [x for x in mod.tekst() if x.startswith("Praise ") and x != "Praise"]
-    item = next((x for x in items if "Training" in x or "Development" in x), None) or \
-        next((x for x in items if "Conduct" in x), None)
-    if not item or not mod.klik_muis(item):
-        g["praise"][naam] = d.isoformat(); _esc(mod); return
+    if PRAISE_ITEM not in menu:
+        _esc(mod); time.sleep(0.6)
+        if "Request Training Report" not in menu:
+            return False
+        g["praise"][naam] = d.isoformat(); bewaar(g)
+        geprezen.append(f"{naam}: geen optie")
+        return True
+    if not mod.klik_muis(PRAISE_ITEM):
+        _esc(mod); return False
     time.sleep(2.5)
     vk = mod.voorste_laag()[0]
     optie = next((k for o in PRAISE_OPTIES for k in vk if o in k.lower()), None)
     if optie:
         mod.klik_zeker(optie); time.sleep(2)
-    if "End Chat" in mod.voorste_laag()[0]:
-        mod.klik_zeker("End Chat"); time.sleep(1.5)
-    g["praise"][naam] = d.isoformat()
-    geprezen.append(f"{naam} ({r:.2f}, {item.replace('Praise ', '').lower()})" if optie else f"{naam}: geen optie")
-    bewaar(g)
+    for _ in range(3):
+        vk = mod.voorste_laag()[0]
+        if "End Chat" in vk:
+            mod.klik_zeker("End Chat"); time.sleep(1.5)
+            break
+        terug = next((k for o in PRAISE_TERUG for k in vk if o in k), None)
+        if not terug:
+            break
+        mod.klik_zeker(terug); time.sleep(2)
+    g["praise"][naam] = d.isoformat(); bewaar(g)
+    geprezen.append(f"{naam} ({r:.2f})" if optie else f"{naam}: geen optie")
+    return True
+
+
+def _prijs_team(mod: Mod, team: str, doelen: dict[str, float], g: dict, d: datetime.date, geprezen: list[str], log=print) -> int:
+    """De lijst van Individual Training langs (geen zoekvak, Richard 3 nov 2026). → aantal spelers dat niet gelukt is."""
+    from autofm.mod import training27 as tr
+    from autofm.mod.client import fm_voor
+    open_ = dict(doelen)
+    for _ in range(1 if pauze.gepauzeerd() else 2):      # tweede keer vanaf boven: rijen die boven de schuifpositie bleven staan
+        tr._naar_boven()
+        while open_ and fm_voor() and not pauze.gepauzeerd():
+            rijen = [n for n, _p in tr._rijen(tr._lijst(mod)[1]) if n in open_]
+            naam = next((n for n in rijen if tr._kies_rij(mod, n)), None)
+            if naam is None:
+                if not tr._omlaag():
+                    break
+                continue
+            r = open_.pop(naam)
+            if not _prijs27(mod, g, naam, r, d, geprezen):
+                log(f"🏋️ praise {team}: {naam}: Actions-menu niet goed")
+            if "Training Rating" not in mod.voorste_laag()[1]:   # gesprek hield het scherm vast
+                if not naar_individuele_training(mod, team):
+                    return len(open_)
+                tr._naar_boven()
+        if not open_:
+            break
+    if pauze.gepauzeerd():
+        return len(open_)
+    for naam in open_:
+        log(f"🏋️ praise {team}: {naam} niet in de lijst te kiezen")
+    return len(open_)
 
 
 def praise27(mod: Mod, d: datetime.date, log=print) -> list[str]:
-    """FM27: prijzen via spelersprofiel. Eerste elftal vanaf 7.0 (Richard 29 okt 2026: altijd spelers prijzen), Jong Ajax
+    """FM27: prijzen vanaf Individual Training. Eerste elftal vanaf 7.0 (Richard 29 okt 2026: altijd spelers prijzen), Jong Ajax
     en U19 strikt boven de 8 (2 nov 2026); elke speler hooguit eens per PRAISE_INTERVAL_27 dagen."""
-    from autofm.mod.transfers import profiel_openen
     g = geheugen()
     g["praise_poging"] = d.isoformat(); bewaar(g)
     geprezen = []
+    mislukt = 0
+    jeugd_gelezen = False
+    vorige_ronde = g.get("praise_ronde")
 
     def aan_de_beurt(naam: str) -> bool:
         vorig = g["praise"].get(naam)
         return not vorig or (d - datetime.date.fromisoformat(vorig)).days >= PRAISE_INTERVAL_27
 
+    def cijfers(team: str) -> dict[str, float]:
+        for _ in range(2):                               # 5 feb 2029: één keer geen cijfers van Jong Ajax
+            rs = ratings27(mod) if naar_individuele_training(mod, team) else {}
+            if rs:
+                return rs
+        return {}
+
     try:
-        clubweergave(mod)
-        mod.klik("TRAINING"); time.sleep(2.5)
-        mod.klik_muis("Individual Training"); time.sleep(3)
-        rs = ratings27(mod)
+        rs = cijfers("First Team")
         if not rs:
             log("🏋️ praise: geen trainingsratings gelezen — morgen opnieuw")
             return geprezen
         g["praise_ronde"] = d.isoformat()
-        for naam, r in sorted(rs.items(), key=lambda x: -x[1]):
-            if r < PRAISE_DREMPEL_27 or not aan_de_beurt(naam):
-                continue
-            # via zoeken: de trainingslijst blijft na het inlezen weggescrold, dan stonden juist de hoogste cijfers
-            # buiten beeld en werden die stil overgeslagen (Arena 9.60, Felida 9.69; 2 nov 2026)
-            if not profiel_openen(mod, naam):
-                log(f"🏋️ praise: profiel {naam} niet gevonden")
-                continue
-            time.sleep(1.5); mod.klik_muis("Overview"); time.sleep(1.8)
-            _prijs27(mod, g, naam, r, d, geprezen)
-        jeugd = {}
+        mislukt += _prijs_team(mod, "First Team", {n: r for n, r in rs.items() if r >= PRAISE_DREMPEL_27 and aan_de_beurt(n)},
+                               g, d, geprezen, log)
+        jeugd_gelezen = True
         for team in JEUGDTEAMS_27:
-            jeugd.update(ratings_team27(mod, team))
-        for naam, r in sorted(jeugd.items(), key=lambda x: -x[1]):
-            if r <= PRAISE_DREMPEL_JEUGD or naam in rs or not aan_de_beurt(naam):
-                continue
-            if not profiel_openen(mod, naam):
-                log(f"🏋️ praise: profiel {naam} niet gevonden")
-                continue
-            time.sleep(1.5); mod.klik_muis("Overview"); time.sleep(1.8)
-            _prijs27(mod, g, naam, r, d, geprezen)
+            if pauze.gepauzeerd():
+                jeugd_gelezen = False
+                break
+            cijf = cijfers(team)
+            if not cijf:
+                jeugd_gelezen = False
+                log(f"🏋️ praise: geen cijfers van {team} — morgen opnieuw")
+            mislukt += _prijs_team(mod, team, {n: r for n, r in cijf.items()
+                                               if r > PRAISE_DREMPEL_JEUGD and n not in rs and aan_de_beurt(n)},
+                                   g, d, geprezen, log)
         return geprezen
     finally:
+        g["praise_mislukt"] = mislukt
+        if mislukt or not jeugd_gelezen:                 # 3 nov 2026: mislukte rondes telden toch als gedaan; wie al geprezen is slaat aan_de_beurt over
+            g["praise_ronde"] = vorige_ronde
         bewaar(g)
-        mod.klik("PORTAL"); time.sleep(2)
+        if not pauze.gepauzeerd():
+            _esc(mod); time.sleep(0.6)
+            mod.klik("PORTAL"); time.sleep(2)
 
 
 def praise(mod: Mod, d: datetime.date, log=print) -> list[str]:
@@ -421,6 +499,8 @@ def scoutberichten(mod: Mod, d: datetime.date, log=print) -> list[str]:
         elif (m := _scout_onderwerp(t)) and f"{m}|{dag}" not in gedaan and (m, dag) not in nieuw:
             nieuw.append((m, dag))
     for naam, dag in nieuw:
+        if pauze.gepauzeerd():
+            break
         if mod.klik_muis(f"Scouting Finished - {naam}"):
             time.sleep(2.5)
             uit.append(f"{naam}: {opnieuw_scouten(mod, naam, d, log=log)}")
@@ -493,6 +573,8 @@ def shortlist_scouten(mod: Mod, d: datetime.date, log=print) -> dict[str, str]:
     if "Expand Table" in mod.voorste_laag()[0]:
         mod.klik("Expand Table"); time.sleep(2)
     for sorteer in (False, True, True):
+        if pauze.gepauzeerd():
+            return uit
         if sorteer:
             mod.klik_muis("Name"); time.sleep(2)              # alleen een echte muisklik sorteert
         alle = _shortlist_rijen(mod.voorste_laag()[1])
@@ -513,6 +595,8 @@ def shortlist_scouten(mod: Mod, d: datetime.date, log=print) -> dict[str, str]:
 
 def _shortlist_ronde(mod: Mod, rijen: dict, oud: dict, uit: dict, log):
     for naam, interesse in rijen.items():
+        if pauze.gepauzeerd():
+            return
         if oud.get(naam) and oud[naam] != interesse:
             log(f"🔭 {naam}: interesse {oud[naam]} → {interesse}")
         uitkomst = "loopt"
@@ -727,36 +811,41 @@ def jeugd_kandidaten(mod: Mod) -> list[str]:
 JEUGD_PA_27 = 140             # FM27: 'Good Prospects' alleen met PA (save) vanaf hier; Elite/Top altijd
 
 
-def youth_intake27(mod: Mod, save_pad: str, d: datetime.date, log=print) -> list[tuple[str, str]]:
-    """FM27 (verkend 2 apr 2028 in 2RF): Squad › Youth Setup › Youth Candidates; per rij 'Offer Contract' (x≈1780) →
-    beloftenscherm (beloften27) → Negotiate Contract → onderhandel27. Elite en Top Prospects altijd, Good Prospects
-    vanaf JEUGD_PA_27 (verborgen PA uit de save). Vorig jaar kreeg Felida (PA 180) zo geen contract."""
-    from autofm.mod.clubmodel import uit_save
-    from autofm.mod.contract import beloften27, onderhandel27
-    g = geheugen(); g["jeugd_poging"] = d.isoformat(); bewaar(g)
-    pa = {s["naam"]: s["pa"] for s in uit_save(save_pad, nu=d) if (s.get("leeftijd") or 99) <= 17}
+def _naar_kandidaten27(mod: Mod) -> list[str]:
+    clubweergave(mod)
+    mod.klik("SQUAD"); time.sleep(2.5); mod.klik_muis("Youth Setup"); time.sleep(1.2)
+    mod.klik_muis("Youth Candidates"); time.sleep(3.5)
+    return mod.voorste_laag()[1]
 
-    def naar():
-        clubweergave(mod)
-        mod.klik("SQUAD"); time.sleep(2.5); mod.klik_muis("Youth Setup"); time.sleep(1.2)
-        mod.klik_muis("Youth Candidates"); time.sleep(3.5)
-        return mod.voorste_laag()[1]
-    vt = naar()
-    if not any(t.startswith(("Elite Prospects", "Top Prospects", "Good Prospects")) for t in vt):
-        log("🌱 youth intake: (nog) geen kandidaten"); mod.klik("PORTAL"); time.sleep(2)
-        return []
-    sectie, kies = "", []
+
+def _kandidaten27(vt: list[str]) -> list[tuple[str, str]]:
+    """Rijen van Youth Candidates: naam, land, positie, rol, 'Offer Contract'. → [(naam, sectie: Elite/Top/Good)]"""
+    sectie, uit = "", []
     for i, t in enumerate(vt):
         if t.endswith(")") and "Prospects" in t:
             sectie = t.split(" Prospects")[0]
         elif sectie and i + 2 < len(vt) and re.match(r"^(GK|SW|D|DM|M|AM|ST|WB)\b", vt[i + 2]):
-            # rij: naam, land, positie, rol, 'Offer Contract'
-            if sectie in ("Elite", "Top") or pa.get(t, 0) >= JEUGD_PA_27:
-                kies.append((t, sectie))
+            uit.append((t, sectie))
+    return uit
+
+
+def youth_intake27(mod: Mod, save_pad: str, d: datetime.date, log=print, info: dict | None = None) -> list[tuple[str, str]]:
+    """FM27 (verkend 2 apr 2028 in 2RF): Squad › Youth Setup › Youth Candidates; per rij 'Offer Contract' (x≈1780) →
+    beloftenscherm (beloften27) → Negotiate Contract → onderhandel27. Elite en Top Prospects altijd, Good Prospects
+    vanaf JEUGD_PA_27 (verborgen PA uit de save) of als Model Citizen. Vorig jaar kreeg Felida (PA 180) zo geen contract."""
+    from autofm.mod.contract import beloften27, onderhandel27
+    g = geheugen(); g["jeugd_poging"] = d.isoformat(); bewaar(g)
+    rijen = _kandidaten27(_naar_kandidaten27(mod))
+    if not rijen:
+        log("🌱 youth intake: (nog) geen kandidaten"); mod.klik("PORTAL"); time.sleep(2)
+        return []
+    info = info if info is not None else _kandidaat_info(save_pad, [n for n, _ in rijen], d)
+    kies = [(n, x) for n, x in rijen if x in ("Elite", "Top") or info.get(n, {}).get("pa", 0) >= JEUGD_PA_27
+            or info.get(n, {}).get("persoonlijkheid_afgeleid") == "Model Citizen"]
     g = geheugen(); g["jeugd_jaar"] = d.year; g["jeugd_datum"] = d.isoformat(); bewaar(g)
     uit = []
     for naam, sectie in kies:
-        naar()
+        _naar_kandidaten27(mod)
         w = mod._vraag("/waar", t=naam)
         if not w.get("ok"):
             uit.append((naam, "niet in beeld")); continue
@@ -771,9 +860,92 @@ def youth_intake27(mod: Mod, save_pad: str, d: datetime.date, log=print) -> list
         r = onderhandel27(mod, log=lambda *_: None)
         if "Exit Talks" in mod.voorste_laag()[0]:
             mod.klik_zeker("Exit Talks"); time.sleep(2.5)
-        uit.append((naam, f"aangeboden ({sectie}, PA {pa.get(naam, '?')}): {r}"))
+        uit.append((naam, f"aangeboden ({sectie}, PA {info.get(naam, {}).get('pa', '?')}): {r}"))
     mod.klik("PORTAL"); time.sleep(2)
     return uit
+
+
+# Save-scum op de intake (Richard 3 nov 2026): opnieuw vanaf de dag ervoor tot er een kandidaat met PA > 180 of twee
+# Model Citizens bij zitten; "een beetje", dus maximaal INTAKE_MAX keer, en dan de beste lichting tot dan toe.
+# Namen, CA en PA blijven gelijk bij herladen vanaf de dag ervoor (27 mrt 2029, drie pogingen): alleen persoonlijkheid kan nog schuiven.
+INTAKE_PA, INTAKE_MC, INTAKE_MAX = 180, 2, 5
+
+
+def _kandidaat_info(save_pad: str, namen: list[str], d: datetime.date) -> dict[str, dict]:
+    """Kandidaten staan nog bij geen team: alle clubs lezen, leeftijd als extra check op naamgenoten."""
+    from autofm.mod.clubmodel import uit_save
+    uit = {}
+    for s in uit_save(save_pad, teams=set(range(65536)), nu=d):
+        if s["naam"] in namen and (s.get("leeftijd") or 99) <= 18:
+            uit.setdefault(s["naam"], s)
+    return uit
+
+
+def intake_nodig(d: datetime.date) -> bool:
+    g = geheugen()
+    return g.get("jeugd_jaar") != d.year and (3, 20) <= (d.month, d.day) and d.month <= 5 and g.get("jeugd_poging") != d.isoformat()
+
+
+def intake_na_wedstrijd(d: datetime.date):
+    """Herlaadpunt ook ná de wedstrijd van die dag, anders speelt elke intakepoging die wedstrijd opnieuw (interland 26 mrt 2029)."""
+    g = geheugen()
+    if g.get("jeugd_jaar") != d.year and g.get("jeugd_poging") == d.isoformat():
+        g["jeugd_poging"] = ""; bewaar(g)
+
+
+def intake27(mod: Mod, spel: pathlib.Path, d: datetime.date, log=print) -> str:
+    """Eén stap. → 'geen' (nog geen kandidaten: dit is het herlaadpunt), 'herlaad' (save teruggezet,
+    de aanroeper moet laden), 'klaar'. Het geheugen gaat mee terug naar het herlaadpunt, op de tellers na."""
+    import shutil
+    basis, beste = spel.with_name(f"{spel.stem} - intake basis.fm"), spel.with_name(f"{spel.stem} - intake beste.fm")
+    g = geheugen(); g["jeugd_poging"] = d.isoformat(); bewaar(g)
+    rijen = _kandidaten27(_naar_kandidaten27(mod))
+    mod.klik("PORTAL"); time.sleep(2)
+    if not rijen:
+        if mod.opslaan():
+            shutil.copy(spel, basis)
+            geheugen_bewaar("intake")
+        return "geen"
+    if not mod.opslaan():
+        log(f"⚠️ {d} intake: opslaan mislukt"); return "geen"
+    info = _kandidaat_info(str(spel), [n for n, _ in rijen], d)
+    pa = max((s["pa"] for s in info.values()), default=0)
+    mc = sum(s.get("persoonlijkheid_afgeleid") == "Model Citizen" for s in info.values())
+    g = geheugen(); poging = g.get("intake_poging", 0) + 1; g["intake_poging"] = poging; bewaar(g)
+    log(f"🌱 {d} intake poging {poging}: {len(rijen)} kandidaten, {len(info)} in de save, hoogste PA {pa}, {mc} Model Citizens: "
+        + ", ".join(f"{n} {info.get(n, {}).get('pa', '?')}" + (" MC" if info.get(n, {}).get("persoonlijkheid_afgeleid") == "Model Citizen" else "")
+                    for n, _ in rijen))
+    with open(GEHEUGEN.with_name("intake_pogingen.jsonl"), "a", encoding="utf-8") as f:
+        f.write(json.dumps({"poging": poging, "datum": d.isoformat(), "spelers": {n: {"pa": s["pa"], "ca": s["ca"], "pers": s.get("persoonlijkheid_afgeleid"),
+                                                                                    "v": s["verborgen"]} for n, s in info.items()}}, ensure_ascii=False) + "\n")
+    raak = pa > INTAKE_PA or mc >= INTAKE_MC
+    score = pa + 10 * mc
+    if not raak and not g.get("intake_definitief") and basis.exists():
+        if score > g.get("intake_score", -1):
+            shutil.copy(spel, beste)
+            g["intake_score"] = score; bewaar(g)
+        if poging < INTAKE_MAX:
+            teller = {k: g[k] for k in ("intake_poging", "intake_score") if k in g}
+            shutil.copy(basis, spel)
+            geheugen_terug("intake")
+            g = geheugen(); g.update(teller); bewaar(g)
+            return "herlaad"
+        if score < g["intake_score"] and beste.exists():     # maximum bereikt: terug naar de beste lichting
+            shutil.copy(beste, spel)
+            g["intake_definitief"] = True; g["jeugd_poging"] = ""; bewaar(g)
+            log(f"🌱 maximum van {INTAKE_MAX} pogingen: terug naar de beste lichting (score {g['intake_score']})")
+            return "herlaad"
+    uit = youth_intake27(mod, str(spel), d, log, info)
+    for naam, r in uit:
+        log(f"🌱 {naam}: {r}")
+    mod.opslaan()
+    g = geheugen()
+    for k in ("intake_poging", "intake_score", "intake_definitief"):
+        g.pop(k, None)
+    bewaar(g)
+    for f in (basis, beste):
+        f.unlink(missing_ok=True)
+    return "klaar"
 
 
 def youth_intake(mod: Mod, save_pad: str, d: datetime.date, log=print) -> list[tuple[str, str]]:

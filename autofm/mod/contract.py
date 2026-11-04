@@ -30,14 +30,16 @@ def in_onderhandeling(mod: Mod) -> bool:
     return "Current Offer" in t and "Contract Length" in t and any(k in t for k in ("Suggest Terms", "Finalise Deal"))
 
 
-def onderhandel27(mod: Mod, log=print, min_jaren: int | None = None) -> str:
+def onderhandel27(mod: Mod, log=print, min_jaren: int | None = None, verlenging: bool = False) -> str:
     """FM27-onderhandelscherm (geijkt 1 nov 2026, Ouazane): alle vrijgaveclausules weg (prullenbak rechts op de regel,
     x≈1453), 'Suggest Terms', en akkoord ('Finalise Deal') zodra er geen vrijgaveclausule meer in staat. Richard 1 nov 2026:
-    'Suggest' blijven doen tot ze akkoord zijn → max 10 rondes (was 3)."""
+    'Suggest' blijven doen tot ze akkoord zijn → max 10 rondes (was 3). Bij een verlenging ook nooit een jaarlijkse
+    loonstijging (Richard 3 nov 2026); blijft die erin staan, dan geen akkoord."""
     import time
+    weg = ("Release Clause", "Yearly Wage Rise") if verlenging else ("Release Clause",)
     for ronde in range(1, 11):
         for _ in range(4):
-            w = next((mod._vraag("/waar", t=k) for k in mod.tekst() if "Release Clause" in k), None)
+            w = next((mod._vraag("/waar", t=k) for k in mod.tekst() if any(c in k for c in weg)), None)
             if not w or not w.get("ok"):
                 break
             mod.klik_xy(1453, w["y"] + 10); time.sleep(1.2)
@@ -49,29 +51,32 @@ def onderhandel27(mod: Mod, log=print, min_jaren: int | None = None) -> str:
         if "Suggest Terms" in vk:
             mod.klik_zeker("Suggest Terms"); time.sleep(3)
             continue
-        if "Finalise Deal" in vk and not any("Release Clause" in x for x in mod.tekst()):
+        if "Finalise Deal" in vk and not any(c in x for x in mod.tekst() for c in weg):
             mod.klik_zeker("Finalise Deal"); time.sleep(3)
             return f"akkoord (ronde {ronde})"
-    return "geen akkoord zonder vrijgaveclausule"
+    return "geen akkoord zonder vrijgaveclausule" + (" en loonstijging" if verlenging else "")
 
 
 def beloften27(mod: Mod) -> list[str]:
-    """FM27 'Finalise Promises': extra beloften verwijderen (Richard: nooit beloften), 'Suggest Promises', door."""
+    """FM27 'Finalise Promises': extra beloften verwijderen (Richard: nooit beloften, zeker geen 'Will find loan move'),
+    'Suggest Promises', door. Een jeugdkandidaat gaat daarna gewoon akkoord (Dadić, 27 mrt 2029); zet Suggest er een terug,
+    dan nog een keer weg."""
     import time
     weg = []
-    for _ in range(4):
-        t = mod.tekst()
-        if "Additional Promises" not in t:
+    for _ in range(3):
+        for _ in range(4):
+            t = mod.tekst()
+            if "Additional Promises" not in t:
+                break
+            i = t.index("Additional Promises") + 1
+            if i >= len(t) or t[i] in ("Reset", "PLAYING TIME"):
+                break
+            w = mod._vraag("/waar", t=t[i])
+            if not w.get("ok"):
+                break
+            weg.append(t[i]); mod.klik_xy(1453, w["y"] + 10); time.sleep(1.2)
+        if "Suggest Promises" not in mod.voorste_laag()[0]:
             break
-        i = t.index("Additional Promises") + 1
-        if i >= len(t) or t[i] in ("Reset", "PLAYING TIME"):
-            break
-        w = mod._vraag("/waar", t=t[i])
-        if not w.get("ok"):
-            break
-        weg.append(t[i]); mod.klik_xy(1453, w["y"] + 10); time.sleep(1.2)
-    vk = mod.voorste_laag()[0]
-    if "Suggest Promises" in vk:
         mod.klik_zeker("Suggest Promises"); time.sleep(3)
     if "Finalise Promises" in mod.voorste_laag()[0]:
         mod.klik_zeker("Finalise Promises"); time.sleep(3)
@@ -233,7 +238,7 @@ def verleng(mod, naam: str, log=print, max_jaren: int | None = None, min_jaren_:
         mod.klik_zeker("Negotiate Contract"); time.sleep(2.5)
     if not in_onderhandeling(mod):
         return "onderhandelscherm niet herkend"
-    uit = (onderhandel27(mod, log=log, min_jaren=min_jaren_) if FM != "26"
+    uit = (onderhandel27(mod, log=log, min_jaren=min_jaren_, verlenging=True) if FM != "26"
            else onderhandel(mod, log=log, max_jaren=max_jaren, min_jaren=min_jaren_)); time.sleep(2)
     vt = mod.voorste_laag()[1]
     looptijd = next((t for t in vt if "years (" in t or "year (" in t), "")

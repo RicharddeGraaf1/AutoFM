@@ -11,7 +11,8 @@ import urllib.request
 INSTRUCTIES = pathlib.Path(__file__).resolve().parents[2] / "config" / "llm_instructies.md"
 
 # knoppen die nooit door de bot gedrukt worden, ongeacht wat het model wil (kleine letters, 'bevat')
-VERBODEN = ["promise", "target", "withdraw", "delay transfer", "holiday", "quit", "resign", "delete", "apply for job", "attend", "go to match", "watch", "retire",
+# 2029: het model startte een trait-training (Mokio) en zette Bissouma op vertrek ("Set For Release")
+VERBODEN = ["delegate", "assign all", "start training", "set for release", "promise", "target", "withdraw", "delay transfer", "holiday", "quit", "resign", "delete", "apply for job", "attend", "go to match", "watch", "retire",
             # FM27 (29 okt 2026): het model maakte in de introductie een TransferRoom-wens aan
             "requirement", "transferroom", "scouting assignment",
             # biedingen accepteren/afwijzen doet alleen de vaste routine (routines.biedingen_afwijzen)
@@ -25,7 +26,10 @@ VERBODEN = ["promise", "target", "withdraw", "delay transfer", "holiday", "quit"
             # spelers/staf benaderen (29 mei 2027: model benaderde Lukaku en Ceara; aankopen alleen via transfers.py)
             "approach to sign", "offer contract", "make offer",
             # 2 jan 2028 (2J): model brak de onderhandeling met Ateya af op het beloftescherm (speel.py rondt dat af)
-            "cancel negotiations"]
+            "cancel negotiations",
+            # 3 nov 2026: stafadviezen ('Apply Available Actions', 'Actions (8)', 'Apply Advice') beëindigden individuele
+            # training en wijzigden focus; 'Propose Playing Time' is een belofte
+            "apply", "actions (", "playing time", "trait"]
 
 
 # navigatie/menu-knoppen die bij een beslissing niet relevant zijn

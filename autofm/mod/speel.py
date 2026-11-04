@@ -16,6 +16,7 @@ import time
 
 from autofm.mod import club as _club
 from autofm.mod import routines
+from autofm.mod import training27
 from autofm.mod.beslisser import HOEK, kies
 from autofm.mod.contract import in_onderhandeling, onderhandel
 from autofm.mod.client import FM as _FMVERSIE, VENSTER, Mod, speeldatum
@@ -243,6 +244,7 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             if slecht:
                 scum_pogingen[wacht_uitslag] = n + 1
                 shutil.copy(GAMES / f"{scum['save']} - voor wedstrijd.fm", GAMES / f"{scum['save']}.fm")
+                routines.geheugen_terug("voor-wedstrijd")
                 meld(f"🔁 {wacht_uitslag}: {tekst} → opnieuw (poging {n + 2})")
                 if not herlaad_voor(mod, scum["save"], wacht_uitslag):
                     # 18 okt 2026 (FM27): het laden mislukte stil en de bot speelde door met de nederlaag
@@ -366,6 +368,8 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             # 'Proceed with simulate match?' — soms is de vraagtekst niet leesbaar, alleen de titel
             mod.klik_zeker("Yes"); log(soort="instant_result", datum=d, knop="Yes")             # IR-keten stap 3
             print(f"⚽ wedstrijd gesimuleerd"); ir_pogingen = 0
+            if laatst_d:
+                routines.intake_na_wedstrijd(laatst_d)
             if scum:
                 wacht_uitslag = laatst_d
         elif "Confirm" in vk and any("collective win bonuses" in t for t in vt):
@@ -464,7 +468,7 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
                 log(soort="contract", datum=d, speler=wie, uitkomst="gesprek beëindigd", reden="geen eigen speler of overtollig")
                 vorige, stil = None, 0
                 continue
-            uitkomst = (onderhandel27(mod, log=print, min_jaren=5 if eigen else None) if _FM != "26"
+            uitkomst = (onderhandel27(mod, log=print, min_jaren=5 if eigen else None, verlenging=bool(van_ons) and not eigen) if _FM != "26"
                         else onderhandel(mod, log=print, min_jaren=5 if eigen else None))   # vaste routine, niet het model
             if _FM != "26" and "Exit Talks" in mod.voorste_laag()[0]:
                 mod.klik_zeker("Exit Talks")
@@ -480,6 +484,7 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
                 # vóór de wedstrijd: opslaan + kopie (de kopie is het herlaadpunt bij verlies)
                 if mod.opslaan():
                     shutil.copy(GAMES / f"{scum['save']}.fm", GAMES / f"{scum['save']} - voor wedstrijd.fm")
+                    routines.geheugen_bewaar("voor-wedstrijd")
                     print(f"💾 {laatst_d} opgeslagen vóór de wedstrijd")
                 scum_gedaan = laatst_d
                 continue
@@ -528,14 +533,14 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
                                  and ("suggested team" in x or "suggested squad" in x) for x in vt):
             mod.klik_zeker("Yes"); log(soort="vangnet", datum=d, wat="voorgestelde elf bevestigd")
             vorige, stil = None, 0
-        elif "Yes" in vk and any(x.startswith("Are you sure you want to delegate") for x in vt):
+        elif "Yes" in vk and any(x.startswith("Are you sure you want to delegate") and "press" in x.lower() for x in vt):
             mod.klik_zeker("Yes"); log(soort="vangnet", datum=d, wat="delegeren bevestigd")
             vorige, stil = None, 0
-        elif (pers := next((b for b in vk if b.startswith("Delegate to ")), None)
-                      or ("Send Assistant" if "Send Assistant" in vk else None)) and (
-                s.get("knop") == "PressConference" or any("press conference" in x.lower() for x in vt)):
-            # persconferentie (FM27): delegeren aan de assistent, anders Send Assistant — nooit zelf, nooit het model
-            mod.klik_zeker(pers); log(soort="vangnet", datum=d, wat=f"persconferentie: {pers}")
+        elif "Send Assistant" in vk and (s.get("knop") == "PressConference" or any("press conference" in x.lower() for x in vt)):
+            # persconferentie (FM27): de assistent sturen. Nooit 'Delegate to …': die knop hoort bij stafadvies en geeft de
+            # individuele training van een team weg; de oude test sloeg ook aan op nieuwskoppen in de inbox (De Blois en
+            # Van Breugel, feb 2029: 45 van de 49 jeugdspelers teruggezet, 3 nov 2026)
+            mod.klik_zeker("Send Assistant"); log(soort="vangnet", datum=d, wat="persconferentie: Send Assistant")
             vorige, stil = None, 0
         elif (intro := next((b for b in INTRO_UIT if b in vk), None)):
             # FM27 (29 okt): tientallen introductierondleidingen; voor de bot nutteloos en het model verdwaalt erin
@@ -558,6 +563,28 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
         elif (door := next((b for b in INTRO_DOOR if b in vk), None)):
             mod.klik_zeker(door); log(soort="vangnet", datum=d, wat=f"rondleiding: {door}")
             vorige, stil = None, 0
+        elif "Confirm pre-season dates" in vt:
+            # taak bij deelname aan het WK voor clubs (28 mei 2029): keuzelijst, de voorgestelde datum houden; het model zag hem niet
+            mod.klik_muis("Confirm pre-season dates"); time.sleep(1.5)
+            datum = next((x for x in routines._menu(mod) if "Pre-season lasts" in x), None)
+            if datum:
+                mod.klik_muis(datum); time.sleep(2)
+            log(soort="vangnet", datum=d, wat=f"voorseizoen: {datum}")
+            vorige, stil = None, 0
+        elif (d and scum and _FM27 and aan("jeugd") and s.get("knop") in ("CanContinue", "Messages", "NeedAction")
+              and routines.intake_nodig(d)):
+            # vóór de berichten: de kandidaten staan er zodra de intakedag begint; opnieuw vanaf de dag ervoor (Richard 3 nov 2026)
+            r = routines.intake27(mod, GAMES / f"{scum['save']}.fm", d, log=meld)
+            if r == "herlaad":
+                # terug naar de beste lichting is dezelfde dag; anders moet de datum echt terug zijn
+                doel = d if routines.geheugen().get("intake_definitief") else d - datetime.timedelta(days=1)
+                if not herlaad_voor(mod, scum["save"], doel):
+                    meld(f"✋ {d}: de save van vóór de intake laadt niet; gestopt.")
+                    return
+                scum_gedaan, rotatie_dag = None, None
+            elif r == "klaar":
+                meld(f"🌱 {d} youth intake klaar")
+            vorige, stil, zonder_effect, ir_pogingen, hoek_dagen = None, 0, {}, 0, set()
         elif s.get("knop") == "NeedAction" and d and d not in hoek_dagen:
             # eerst FM zelf laten wijzen: de hoekknop brengt je naar het item dat een antwoord vraagt
             print(f"➡️  {d} NeedAction: hoekknop '{hoekknop_label(knoppen)}'")
@@ -686,7 +713,13 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             # eens per maand, op een rustig moment: spelers met trainingsrating > 8.0 prijzen
             geprezen = routines.praise(mod, d)
             log(soort="praise", datum=d, spelers=geprezen)
-            print(f"🏋️ {d} praise: {', '.join(geprezen) or 'niemand aan de beurt'}")
+            mislukt = routines.geheugen().get("praise_mislukt", 0)
+            print(f"🏋️ {d} praise: {', '.join(geprezen) or 'niemand geprezen'}"
+                  + (f"; {mislukt} niet gelukt" if mislukt else ""))
+            vorige, stil = None, 0
+        elif d and aan("training") and s.get("knop") in ("CanContinue", "Messages") and training27.training_nodig(d):
+            # focus Quickness/Agility en IP-rol op de wedstrijdpositie (Richard, 3 nov 2026)
+            training27.ronde(mod, d)
             vorige, stil = None, 0
         else:
             mod.hoekknop()
