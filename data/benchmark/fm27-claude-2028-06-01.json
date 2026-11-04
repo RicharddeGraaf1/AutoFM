@@ -1,0 +1,1381 @@
+{
+ "save": "Claude - AjaxNL - 2RF",
+ "datum": "2028-06-01",
+ "van": "2027-12-02",
+ "spelers": 98,
+ "waarden": {
+  "ca_positie_gem": 147.3,
+  "ca_top15": 138.9,
+  "basis11": 141.0,
+  "diepte": 127.8,
+  "overtollig": 51,
+  "ca_top10_ned": 120.7,
+  "ca_contract": 335.5,
+  "pa_min_ca": 37.0,
+  "karakter": 12.8,
+  "model_citizens": 0,
+  "pa_top30": 155.9,
+  "pa_top20_ned": 146.2,
+  "gespeeld": 36,
+  "gewonnen": 31,
+  "winstpct": 86.1,
+  "doelsaldo": 64,
+  "herladen": 14,
+  "pogingen_pw": 1.52
+ },
+ "uitleg": {
+  "ca_positie_gem": {
+   "keeper": "Dominik Livaković 136",
+   "centrale verdediger": "Jorthy Mokio 154",
+   "linksback": "Jorthy Mokio 154",
+   "rechtsback": "Youri Regeer 133",
+   "verdedigende middenvelder": "Jorthy Mokio 154",
+   "centrale middenvelder": "Jorthy Mokio 154",
+   "linkervleugel": "Abdellah Ouazane 151",
+   "rechtervleugel": "Viktor Tsygankov 146",
+   "aanvallende middenvelder": "Abdellah Ouazane 151",
+   "spits": "Maher Carrizo 140"
+  },
+  "basis11": [
+   "GK: Dominik Livaković 136",
+   "RB: Youri Regeer 133",
+   "CV: Josip Šutalo 137",
+   "CV: Aaron Bouwman 141",
+   "LB: Jorthy Mokio 154",
+   "DM: Sofyan Amrabat 137",
+   "DM/CM: Abdellah Ouazane 151",
+   "RV: Rayane Bounida 137",
+   "AM: Viktor Tsygankov 146",
+   "LV: Julian Brandt 139",
+   "ST: Maher Carrizo 140"
+  ],
+  "diepte": [
+   "GK: Paul Reverson 117",
+   "RB: Lucas Rosa 130",
+   "CV: Gastón Ávila 131",
+   "CV: Dies Janse 130",
+   "LB: Jofre Torrents 122",
+   "DM: Yves Bissouma 128",
+   "DM/CM: Belal Ateya 121",
+   "RV: Aymen Amaaouch 125",
+   "AM: Kasper Dolberg 134",
+   "LV: Caio Henrique 134",
+   "ST: Antonio Arena 134"
+  ],
+  "overtollig": [
+   "Jan Faberski (22 jr, CA 109/PA 145)",
+   "Nafairon Landvreugd (19 jr, CA 105/PA 143)",
+   "Hasan Ayyıldız (20 jr, CA 100/PA 142)",
+   "Mylo van der Lans (21 jr, CA 97/PA 139)",
+   "Sesynijo Tilborg (20 jr, CA 92/PA 139)",
+   "Jinairo Johnson (21 jr, CA 102/PA 138)",
+   "Luca Messori (20 jr, CA 101/PA 138)",
+   "Marvyn Muzungu (20 jr, CA 109/PA 138)",
+   "Jano Monserrate (22 jr, CA 90/PA 137)",
+   "Paulo Da Silva (20 jr, CA 92/PA 134)",
+   "Thijmen Romers (20 jr, CA 89/PA 133)",
+   "Eniola Owolabi (18 jr, CA 95/PA 133)",
+   "Gerónimo Spina (23 jr, CA 90/PA 131)",
+   "Niilo Tarvajärvi (18 jr, CA 101/PA 131)",
+   "Samory Kone (18 jr, CA 102/PA 131)",
+   "Joshua Bastien (18 jr, CA 109/PA 130)",
+   "Marley Álvarez Pérez (19 jr, CA 96/PA 129)",
+   "Ky-an Martis (18 jr, CA 94/PA 129)",
+   "Giovanni van der Wijst (19 jr, CA 88/PA 128)",
+   "Roméo Garnier (19 jr, CA 97/PA 127)",
+   "Imran Talai (19 jr, CA 89/PA 127)",
+   "Bianief Peters (18 jr, CA 83/PA 127)",
+   "Ryan van de Pavert (22 jr, CA 103/PA 125)",
+   "Martin Henrion (20 jr, CA 90/PA 125)",
+   "Guus Olgers (18 jr, CA 88/PA 125)",
+   "Elias Mechrouh (20 jr, CA 88/PA 124)",
+   "Avery Appiah (22 jr, CA 105/PA 123)",
+   "Marouane Bentaleb (19 jr, CA 100/PA 123)",
+   "Joeri Heerkens (22 jr, CA 103/PA 122)",
+   "Mark Verkuijl (22 jr, CA 113/PA 121)",
+   "Fouad Zahouani (22 jr, CA 108/PA 121)",
+   "Kennynho Kasanwirjo (20 jr, CA 92/PA 121)",
+   "Luca Nas (19 jr, CA 90/PA 121)",
+   "Aymean El Hani (21 jr, CA 87/PA 120)",
+   "Mark Engel (20 jr, CA 94/PA 119)",
+   "Luca de Baat (19 jr, CA 85/PA 119)",
+   "Tijn Peters (22 jr, CA 95/PA 118)",
+   "Enes Işik (18 jr, CA 87/PA 118)",
+   "Xander Newstead (19 jr, CA 96/PA 117)",
+   "Charly van Oosterhout (18 jr, CA 101/PA 117)",
+   "Branko Kroesbergen (18 jr, CA 78/PA 117)",
+   "Mohammed Tatuh (18 jr, CA 90/PA 116)",
+   "Valentijn van der Velde (21 jr, CA 90/PA 114)",
+   "Luuk Beekman (20 jr, CA 87/PA 112)",
+   "Jens Bouhuis (18 jr, CA 81/PA 112)",
+   "Anass Moumane (20 jr, CA 87/PA 111)",
+   "Leroy Fränkel (19 jr, CA 85/PA 109)",
+   "Joeri Cruden (20 jr, CA 84/PA 108)",
+   "Damián van der Vaart (22 jr, CA 95/PA 106)",
+   "Tyrese Teuwsen (19 jr, CA 76/PA 104)",
+   "Jay Amour (20 jr, CA 91/PA 101)"
+  ],
+  "model_citizens": [],
+  "kort_contract": [
+   "Viktor Tsygankov (CA 146, tot 2029-06-30)",
+   "Julian Brandt (CA 139, tot 2029-06-30)",
+   "Sofyan Amrabat (CA 137, tot 2029-06-30)",
+   "Kasper Dolberg (CA 134, tot 2029-06-30)",
+   "Gastón Ávila (CA 131, tot 2028-06-30)",
+   "Yves Bissouma (CA 128, tot 2029-06-30)",
+   "Anton Gaaei (CA 127, tot 2028-06-30)"
+  ],
+  "wedstrijden": "36 gespeeld: 31W 5G 0V"
+ },
+ "selectie": [
+  {
+   "naam": "Irdjoailly Felida",
+   "leeftijd": 17,
+   "ca": 111,
+   "pa": 180,
+   "nationaliteit_code": 110,
+   "posities": {
+    "DM": 16,
+    "MC": 20,
+    "AMR": 11,
+    "WBL": 12
+   }
+  },
+  {
+   "naam": "Abdellah Ouazane",
+   "leeftijd": 19,
+   "ca": 151,
+   "pa": 172,
+   "nationaliteit_code": 29,
+   "posities": {
+    "DM": 12,
+    "ML": 18,
+    "MC": 18,
+    "MR": 12,
+    "AML": 18,
+    "AMC": 20,
+    "AMR": 12,
+    "ST": 10
+   }
+  },
+  {
+   "naam": "Antonio Arena",
+   "leeftijd": 19,
+   "ca": 134,
+   "pa": 168,
+   "nationaliteit_code": 150,
+   "posities": {
+    "ST": 20
+   }
+  },
+  {
+   "naam": "Belal Ateya",
+   "leeftijd": 20,
+   "ca": 121,
+   "pa": 165,
+   "nationaliteit_code": 11,
+   "posities": {
+    "ML": 12,
+    "MC": 17,
+    "AML": 13,
+    "AMC": 20
+   }
+  },
+  {
+   "naam": "Rudina Katroshi",
+   "leeftijd": 15,
+   "ca": 82,
+   "pa": 165,
+   "nationaliteit_code": 145,
+   "posities": {
+    "DL": 15,
+    "DC": 20,
+    "MC": 15
+   }
+  },
+  {
+   "naam": "Jorthy Mokio",
+   "leeftijd": 20,
+   "ca": 154,
+   "pa": 163,
+   "nationaliteit_code": 48,
+   "posities": {
+    "DL": 17,
+    "DC": 17,
+    "DM": 20,
+    "MC": 18,
+    "AMC": 10,
+    "WBL": 14
+   }
+  },
+  {
+   "naam": "Aymen Amaaouch",
+   "leeftijd": 18,
+   "ca": 125,
+   "pa": 160,
+   "nationaliteit_code": 143,
+   "posities": {
+    "DM": 16,
+    "MC": 20,
+    "AMC": 16,
+    "AMR": 16
+   }
+  },
+  {
+   "naam": "Dies Janse",
+   "leeftijd": 22,
+   "ca": 130,
+   "pa": 159,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DL": 17,
+    "DC": 20,
+    "DM": 13,
+    "WBL": 11
+   }
+  },
+  {
+   "naam": "Julian Brandt",
+   "leeftijd": 32,
+   "ca": 139,
+   "pa": 158,
+   "nationaliteit_code": 145,
+   "posities": {
+    "DM": 14,
+    "ML": 12,
+    "MC": 18,
+    "MR": 12,
+    "AML": 15,
+    "AMC": 20,
+    "AMR": 15,
+    "ST": 10
+   }
+  },
+  {
+   "naam": "José Martins",
+   "leeftijd": 17,
+   "ca": 70,
+   "pa": 158,
+   "nationaliteit_code": 1,
+   "posities": {
+    "GK": 20
+   }
+  },
+  {
+   "naam": "Jeshurun Simeon",
+   "leeftijd": 18,
+   "ca": 111,
+   "pa": 157,
+   "nationaliteit_code": 158,
+   "posities": {
+    "ML": 12,
+    "MR": 14,
+    "AML": 18,
+    "AMR": 20,
+    "ST": 15
+   }
+  },
+  {
+   "naam": "Kasper Dolberg",
+   "leeftijd": 30,
+   "ca": 134,
+   "pa": 156,
+   "nationaliteit_code": 138,
+   "posities": {
+    "AML": 10,
+    "AMC": 15,
+    "AMR": 10,
+    "ST": 20
+   }
+  },
+  {
+   "naam": "Billy-Paul Mavudia",
+   "leeftijd": 19,
+   "ca": 94,
+   "pa": 156,
+   "nationaliteit_code": 48,
+   "posities": {
+    "DM": 17,
+    "MC": 20,
+    "AMC": 16
+   }
+  },
+  {
+   "naam": "Yves Bissouma",
+   "leeftijd": 31,
+   "ca": 128,
+   "pa": 155,
+   "nationaliteit_code": 26,
+   "posities": {
+    "DM": 20,
+    "MC": 17,
+    "WBR": 12
+   }
+  },
+  {
+   "naam": "Sofyan Amrabat",
+   "leeftijd": 31,
+   "ca": 137,
+   "pa": 155,
+   "nationaliteit_code": 29,
+   "posities": {
+    "DL": 10,
+    "DC": 13,
+    "DR": 10,
+    "DM": 20,
+    "ML": 10,
+    "MC": 17,
+    "MR": 10
+   }
+  },
+  {
+   "naam": "Robert Braber",
+   "leeftijd": 17,
+   "ca": 89,
+   "pa": 155,
+   "nationaliteit_code": 158,
+   "posities": {
+    "ML": 14,
+    "AML": 20,
+    "AMC": 15,
+    "AMR": 15
+   }
+  },
+  {
+   "naam": "Denzel Darko",
+   "leeftijd": 18,
+   "ca": 103,
+   "pa": 153,
+   "nationaliteit_code": 158,
+   "posities": {
+    "AML": 20,
+    "AMC": 19,
+    "ST": 14
+   }
+  },
+  {
+   "naam": "Mohamed Abdalla",
+   "leeftijd": 18,
+   "ca": 113,
+   "pa": 151,
+   "nationaliteit_code": 158,
+   "posities": {
+    "MC": 20,
+    "AMC": 20
+   }
+  },
+  {
+   "naam": "Geraïn van Loon",
+   "leeftijd": 18,
+   "ca": 114,
+   "pa": 151,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DR": 20,
+    "MR": 12,
+    "WBR": 16
+   }
+  },
+  {
+   "naam": "Dominik Livaković",
+   "leeftijd": 33,
+   "ca": 136,
+   "pa": 150,
+   "nationaliteit_code": 135,
+   "posities": {
+    "GK": 20
+   }
+  },
+  {
+   "naam": "Viktor Tsygankov",
+   "leeftijd": 30,
+   "ca": 146,
+   "pa": 150,
+   "nationaliteit_code": 174,
+   "posities": {
+    "ML": 16,
+    "MC": 11,
+    "MR": 19,
+    "AML": 17,
+    "AMC": 16,
+    "AMR": 20,
+    "ST": 10,
+    "WBL": 14,
+    "WBR": 14
+   }
+  },
+  {
+   "naam": "Rayane Bounida",
+   "leeftijd": 22,
+   "ca": 137,
+   "pa": 150,
+   "nationaliteit_code": 29,
+   "posities": {
+    "ML": 12,
+    "MC": 15,
+    "MR": 12,
+    "AML": 18,
+    "AMC": 20,
+    "AMR": 18,
+    "ST": 12
+   }
+  },
+  {
+   "naam": "Levi Acheampong",
+   "leeftijd": 20,
+   "ca": 94,
+   "pa": 150,
+   "nationaliteit_code": 16,
+   "posities": {
+    "MC": 17,
+    "AMC": 20
+   }
+  },
+  {
+   "naam": "Emre Ünüvar",
+   "leeftijd": 20,
+   "ca": 106,
+   "pa": 150,
+   "nationaliteit_code": 158,
+   "posities": {
+    "AML": 10,
+    "AMC": 10,
+    "ST": 20
+   }
+  },
+  {
+   "naam": "Miles Aalbersberg",
+   "leeftijd": 18,
+   "ca": 106,
+   "pa": 150,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DC": 20,
+    "DM": 16
+   }
+  },
+  {
+   "naam": "Aaron Bouwman",
+   "leeftijd": 20,
+   "ca": 141,
+   "pa": 149,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DC": 20
+   }
+  },
+  {
+   "naam": "Bas Post",
+   "leeftijd": 17,
+   "ca": 91,
+   "pa": 149,
+   "nationaliteit_code": 158,
+   "posities": {
+    "AMR": 12,
+    "ST": 20
+   }
+  },
+  {
+   "naam": "Josip Šutalo",
+   "leeftijd": 28,
+   "ca": 137,
+   "pa": 148,
+   "nationaliteit_code": 135,
+   "posities": {
+    "DC": 20,
+    "DR": 10
+   }
+  },
+  {
+   "naam": "Aykan Soykan",
+   "leeftijd": 18,
+   "ca": 101,
+   "pa": 148,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DC": 20
+   }
+  },
+  {
+   "naam": "Caio Henrique",
+   "leeftijd": 30,
+   "ca": 134,
+   "pa": 147,
+   "nationaliteit_code": 189,
+   "posities": {
+    "DL": 20,
+    "DM": 12,
+    "ML": 15,
+    "MC": 13,
+    "AML": 10,
+    "WBL": 20
+   }
+  },
+  {
+   "naam": "Maher Carrizo",
+   "leeftijd": 22,
+   "ca": 140,
+   "pa": 146,
+   "nationaliteit_code": 187,
+   "posities": {
+    "MR": 12,
+    "AML": 14,
+    "AMC": 14,
+    "AMR": 20,
+    "ST": 18
+   }
+  },
+  {
+   "naam": "Jan Faberski",
+   "leeftijd": 22,
+   "ca": 109,
+   "pa": 145,
+   "nationaliteit_code": 161,
+   "posities": {
+    "ML": 12,
+    "MC": 12,
+    "MR": 15,
+    "AML": 18,
+    "AMC": 16,
+    "AMR": 20
+   }
+  },
+  {
+   "naam": "Darnell Keumo",
+   "leeftijd": 20,
+   "ca": 123,
+   "pa": 145,
+   "nationaliteit_code": 145,
+   "posities": {
+    "DL": 18,
+    "ML": 14,
+    "AML": 12,
+    "WBL": 20
+   }
+  },
+  {
+   "naam": "Anton Gaaei",
+   "leeftijd": 25,
+   "ca": 127,
+   "pa": 144,
+   "nationaliteit_code": 138,
+   "posities": {
+    "DL": 10,
+    "DR": 20,
+    "ML": 10,
+    "MR": 17,
+    "AML": 10,
+    "AMR": 12,
+    "WBL": 10,
+    "WBR": 19
+   }
+  },
+  {
+   "naam": "Jofre Torrents",
+   "leeftijd": 21,
+   "ca": 122,
+   "pa": 144,
+   "nationaliteit_code": 170,
+   "posities": {
+    "DL": 20,
+    "DC": 12,
+    "ML": 14,
+    "AML": 12,
+    "WBL": 18
+   }
+  },
+  {
+   "naam": "Cino Cloos",
+   "leeftijd": 17,
+   "ca": 88,
+   "pa": 144,
+   "nationaliteit_code": 158,
+   "posities": {
+    "GK": 20
+   }
+  },
+  {
+   "naam": "Nafairon Landvreugd",
+   "leeftijd": 19,
+   "ca": 105,
+   "pa": 143,
+   "nationaliteit_code": 158,
+   "posities": {
+    "ML": 12,
+    "MR": 16,
+    "AML": 17,
+    "AMR": 20,
+    "ST": 14
+   }
+  },
+  {
+   "naam": "Hasan Ayyıldız",
+   "leeftijd": 20,
+   "ca": 100,
+   "pa": 142,
+   "nationaliteit_code": 173,
+   "posities": {
+    "DM": 13,
+    "MC": 17,
+    "AMC": 20
+   }
+  },
+  {
+   "naam": "Marcos Leonardo",
+   "leeftijd": 25,
+   "ca": 128,
+   "pa": 141,
+   "nationaliteit_code": 189,
+   "posities": {
+    "AMC": 15,
+    "ST": 20
+   }
+  },
+  {
+   "naam": "Saviola Engelander",
+   "leeftijd": 16,
+   "ca": 78,
+   "pa": 141,
+   "nationaliteit_code": 158,
+   "posities": {
+    "MC": 12,
+    "AML": 12,
+    "AMC": 20
+   }
+  },
+  {
+   "naam": "Youri Regeer",
+   "leeftijd": 24,
+   "ca": 133,
+   "pa": 140,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DL": 14,
+    "DC": 14,
+    "DR": 18,
+    "DM": 20,
+    "ML": 10,
+    "MC": 19,
+    "MR": 14,
+    "AML": 10,
+    "AMC": 10,
+    "AMR": 10,
+    "WBL": 10,
+    "WBR": 17
+   }
+  },
+  {
+   "naam": "Mylo van der Lans",
+   "leeftijd": 21,
+   "ca": 97,
+   "pa": 139,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DC": 20
+   }
+  },
+  {
+   "naam": "Sesynijo Tilborg",
+   "leeftijd": 20,
+   "ca": 92,
+   "pa": 139,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DC": 20,
+    "DM": 16,
+    "MC": 12
+   }
+  },
+  {
+   "naam": "Gastón Ávila",
+   "leeftijd": 26,
+   "ca": 131,
+   "pa": 138,
+   "nationaliteit_code": 187,
+   "posities": {
+    "DL": 17,
+    "DC": 20,
+    "WBL": 10
+   }
+  },
+  {
+   "naam": "Paul Reverson",
+   "leeftijd": 22,
+   "ca": 117,
+   "pa": 138,
+   "nationaliteit_code": 16,
+   "posities": {
+    "GK": 20
+   }
+  },
+  {
+   "naam": "Jinairo Johnson",
+   "leeftijd": 21,
+   "ca": 102,
+   "pa": 138,
+   "nationaliteit_code": 108,
+   "posities": {
+    "DC": 19,
+    "DM": 20,
+    "MC": 17
+   }
+  },
+  {
+   "naam": "Luca Messori",
+   "leeftijd": 20,
+   "ca": 101,
+   "pa": 138,
+   "nationaliteit_code": 158,
+   "posities": {
+    "ML": 14,
+    "MC": 12,
+    "MR": 14,
+    "AML": 20,
+    "AMC": 16,
+    "AMR": 19
+   }
+  },
+  {
+   "naam": "Marvyn Muzungu",
+   "leeftijd": 20,
+   "ca": 109,
+   "pa": 138,
+   "nationaliteit_code": 143,
+   "posities": {
+    "DC": 20
+   }
+  },
+  {
+   "naam": "Jano Monserrate",
+   "leeftijd": 22,
+   "ca": 90,
+   "pa": 137,
+   "nationaliteit_code": 170,
+   "posities": {
+    "MC": 16,
+    "AML": 14,
+    "AMC": 20,
+    "AMR": 14,
+    "ST": 11
+   }
+  },
+  {
+   "naam": "Pharell Nash",
+   "leeftijd": 20,
+   "ca": 120,
+   "pa": 135,
+   "nationaliteit_code": 158,
+   "posities": {
+    "ML": 17,
+    "AML": 20,
+    "AMC": 14,
+    "AMR": 16,
+    "ST": 16
+   }
+  },
+  {
+   "naam": "Lucas Rosa",
+   "leeftijd": 28,
+   "ca": 130,
+   "pa": 134,
+   "nationaliteit_code": 189,
+   "posities": {
+    "DL": 16,
+    "DC": 13,
+    "DR": 20,
+    "ML": 12,
+    "MR": 16,
+    "AMR": 12,
+    "WBL": 15,
+    "WBR": 20
+   }
+  },
+  {
+   "naam": "Paulo Da Silva",
+   "leeftijd": 20,
+   "ca": 92,
+   "pa": 134,
+   "nationaliteit_code": 158,
+   "posities": {
+    "ML": 12,
+    "MR": 12,
+    "AML": 20,
+    "AMC": 15,
+    "AMR": 20,
+    "ST": 16
+   }
+  },
+  {
+   "naam": "Eloi Gómez",
+   "leeftijd": 19,
+   "ca": 113,
+   "pa": 134,
+   "nationaliteit_code": 170,
+   "posities": {
+    "DL": 10,
+    "DC": 12,
+    "DR": 14,
+    "DM": 20,
+    "MC": 16,
+    "WBR": 12
+   }
+  },
+  {
+   "naam": "Thijmen Romers",
+   "leeftijd": 20,
+   "ca": 89,
+   "pa": 133,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DM": 16,
+    "MC": 20,
+    "AMC": 14
+   }
+  },
+  {
+   "naam": "Eniola Owolabi",
+   "leeftijd": 18,
+   "ca": 95,
+   "pa": 133,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DL": 20,
+    "DC": 12,
+    "DR": 15,
+    "WBL": 17
+   }
+  },
+  {
+   "naam": "Gerónimo Spina",
+   "leeftijd": 23,
+   "ca": 90,
+   "pa": 131,
+   "nationaliteit_code": 187,
+   "posities": {
+    "DC": 20
+   }
+  },
+  {
+   "naam": "Niilo Tarvajärvi",
+   "leeftijd": 18,
+   "ca": 101,
+   "pa": 131,
+   "nationaliteit_code": 142,
+   "posities": {
+    "DL": 20,
+    "DC": 18,
+    "DM": 16,
+    "WBL": 16
+   }
+  },
+  {
+   "naam": "Samory Kone",
+   "leeftijd": 18,
+   "ca": 102,
+   "pa": 131,
+   "nationaliteit_code": 131,
+   "posities": {
+    "ML": 12,
+    "MR": 14,
+    "AML": 18,
+    "AMR": 20,
+    "ST": 15
+   }
+  },
+  {
+   "naam": "Don-Angelo Konadu",
+   "leeftijd": 22,
+   "ca": 123,
+   "pa": 130,
+   "nationaliteit_code": 158,
+   "posities": {
+    "ML": 10,
+    "MC": 10,
+    "MR": 10,
+    "AML": 13,
+    "AMC": 17,
+    "AMR": 10,
+    "ST": 20
+   }
+  },
+  {
+   "naam": "Joshua Bastien",
+   "leeftijd": 18,
+   "ca": 109,
+   "pa": 130,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DL": 20,
+    "AML": 14,
+    "WBL": 17
+   }
+  },
+  {
+   "naam": "Marley Álvarez Pérez",
+   "leeftijd": 19,
+   "ca": 96,
+   "pa": 129,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DL": 13,
+    "DR": 20,
+    "WBR": 14
+   }
+  },
+  {
+   "naam": "Ky-an Martis",
+   "leeftijd": 18,
+   "ca": 94,
+   "pa": 129,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DC": 20,
+    "DR": 13,
+    "DM": 16
+   }
+  },
+  {
+   "naam": "Giovanni van der Wijst",
+   "leeftijd": 19,
+   "ca": 88,
+   "pa": 128,
+   "nationaliteit_code": 158,
+   "posities": {
+    "GK": 20
+   }
+  },
+  {
+   "naam": "Roméo Garnier",
+   "leeftijd": 19,
+   "ca": 97,
+   "pa": 127,
+   "nationaliteit_code": 143,
+   "posities": {
+    "ST": 20
+   }
+  },
+  {
+   "naam": "Imran Talai",
+   "leeftijd": 19,
+   "ca": 89,
+   "pa": 127,
+   "nationaliteit_code": 29,
+   "posities": {
+    "DC": 13,
+    "DM": 20,
+    "MC": 20,
+    "AMC": 12
+   }
+  },
+  {
+   "naam": "Bianief Peters",
+   "leeftijd": 18,
+   "ca": 83,
+   "pa": 127,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DL": 16,
+    "DR": 20,
+    "WBL": 12,
+    "WBR": 16
+   }
+  },
+  {
+   "naam": "Breki Blöndal Sölvason",
+   "leeftijd": 15,
+   "ca": 78,
+   "pa": 127,
+   "nationaliteit_code": 148,
+   "posities": {
+    "DM": 20,
+    "MC": 13
+   }
+  },
+  {
+   "naam": "Ryan van de Pavert",
+   "leeftijd": 22,
+   "ca": 103,
+   "pa": 125,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DL": 12,
+    "DC": 18,
+    "DR": 20,
+    "DM": 18,
+    "WBR": 18
+   }
+  },
+  {
+   "naam": "Martin Henrion",
+   "leeftijd": 20,
+   "ca": 90,
+   "pa": 125,
+   "nationaliteit_code": 131,
+   "posities": {
+    "GK": 20
+   }
+  },
+  {
+   "naam": "Guus Olgers",
+   "leeftijd": 18,
+   "ca": 88,
+   "pa": 125,
+   "nationaliteit_code": 158,
+   "posities": {
+    "GK": 20
+   }
+  },
+  {
+   "naam": "Elias Mechrouh",
+   "leeftijd": 20,
+   "ca": 88,
+   "pa": 124,
+   "nationaliteit_code": 158,
+   "posities": {
+    "ML": 14,
+    "AML": 20,
+    "AMR": 12
+   }
+  },
+  {
+   "naam": "Avery Appiah",
+   "leeftijd": 22,
+   "ca": 105,
+   "pa": 123,
+   "nationaliteit_code": 16,
+   "posities": {
+    "DR": 18,
+    "DM": 20,
+    "MC": 18,
+    "WBR": 17
+   }
+  },
+  {
+   "naam": "Marouane Bentaleb",
+   "leeftijd": 19,
+   "ca": 100,
+   "pa": 123,
+   "nationaliteit_code": 29,
+   "posities": {
+    "DC": 17,
+    "DR": 14,
+    "DM": 20,
+    "MC": 15
+   }
+  },
+  {
+   "naam": "Joeri Heerkens",
+   "leeftijd": 22,
+   "ca": 103,
+   "pa": 122,
+   "nationaliteit_code": 137,
+   "posities": {
+    "GK": 20
+   }
+  },
+  {
+   "naam": "Mark Verkuijl",
+   "leeftijd": 22,
+   "ca": 113,
+   "pa": 121,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DC": 17,
+    "DM": 20,
+    "MC": 17
+   }
+  },
+  {
+   "naam": "Fouad Zahouani",
+   "leeftijd": 22,
+   "ca": 108,
+   "pa": 121,
+   "nationaliteit_code": 29,
+   "posities": {
+    "DL": 20,
+    "DC": 16,
+    "ML": 10,
+    "WBL": 16
+   }
+  },
+  {
+   "naam": "Kennynho Kasanwirjo",
+   "leeftijd": 20,
+   "ca": 92,
+   "pa": 121,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DC": 20,
+    "DR": 18,
+    "DM": 12,
+    "WBR": 12
+   }
+  },
+  {
+   "naam": "Luca Nas",
+   "leeftijd": 19,
+   "ca": 90,
+   "pa": 121,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DL": 10,
+    "ML": 17,
+    "AML": 20,
+    "AMR": 18,
+    "WBL": 12
+   }
+  },
+  {
+   "naam": "Aymean El Hani",
+   "leeftijd": 21,
+   "ca": 87,
+   "pa": 120,
+   "nationaliteit_code": 29,
+   "posities": {
+    "GK": 20
+   }
+  },
+  {
+   "naam": "Mark Engel",
+   "leeftijd": 20,
+   "ca": 94,
+   "pa": 119,
+   "nationaliteit_code": 158,
+   "posities": {
+    "GK": 20
+   }
+  },
+  {
+   "naam": "Luca de Baat",
+   "leeftijd": 19,
+   "ca": 85,
+   "pa": 119,
+   "nationaliteit_code": 158,
+   "posities": {
+    "MR": 14,
+    "AML": 12,
+    "AMR": 20
+   }
+  },
+  {
+   "naam": "Tijn Peters",
+   "leeftijd": 22,
+   "ca": 95,
+   "pa": 118,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DM": 17,
+    "MC": 20,
+    "AMC": 15
+   }
+  },
+  {
+   "naam": "Enes Işik",
+   "leeftijd": 18,
+   "ca": 87,
+   "pa": 118,
+   "nationaliteit_code": 173,
+   "posities": {
+    "DC": 20
+   }
+  },
+  {
+   "naam": "Xander Newstead",
+   "leeftijd": 19,
+   "ca": 96,
+   "pa": 117,
+   "nationaliteit_code": 120,
+   "posities": {
+    "MC": 20,
+    "AMC": 19
+   }
+  },
+  {
+   "naam": "Charly van Oosterhout",
+   "leeftijd": 18,
+   "ca": 101,
+   "pa": 117,
+   "nationaliteit_code": 158,
+   "posities": {
+    "AMC": 14,
+    "ST": 20
+   }
+  },
+  {
+   "naam": "Branko Kroesbergen",
+   "leeftijd": 18,
+   "ca": 78,
+   "pa": 117,
+   "nationaliteit_code": 158,
+   "posities": {
+    "GK": 20
+   }
+  },
+  {
+   "naam": "Mohammed Tatuh",
+   "leeftijd": 18,
+   "ca": 90,
+   "pa": 116,
+   "nationaliteit_code": 29,
+   "posities": {
+    "DC": 10,
+    "DM": 16,
+    "MC": 20,
+    "AMC": 15,
+    "AMR": 16,
+    "ST": 14
+   }
+  },
+  {
+   "naam": "Tijmen Vis",
+   "leeftijd": 17,
+   "ca": 93,
+   "pa": 116,
+   "nationaliteit_code": 158,
+   "posities": {
+    "MC": 20,
+    "AMC": 16
+   }
+  },
+  {
+   "naam": "Valentijn van der Velde",
+   "leeftijd": 21,
+   "ca": 90,
+   "pa": 114,
+   "nationaliteit_code": 158,
+   "posities": {
+    "GK": 20
+   }
+  },
+  {
+   "naam": "Luuk Beekman",
+   "leeftijd": 20,
+   "ca": 87,
+   "pa": 112,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DL": 12,
+    "DC": 15,
+    "DR": 20,
+    "MR": 12,
+    "WBR": 18
+   }
+  },
+  {
+   "naam": "Jens Bouhuis",
+   "leeftijd": 18,
+   "ca": 81,
+   "pa": 112,
+   "nationaliteit_code": 158,
+   "posities": {
+    "GK": 20
+   }
+  },
+  {
+   "naam": "Anass Moumane",
+   "leeftijd": 20,
+   "ca": 87,
+   "pa": 111,
+   "nationaliteit_code": 29,
+   "posities": {
+    "MC": 12,
+    "MR": 14,
+    "AMC": 16,
+    "AMR": 20
+   }
+  },
+  {
+   "naam": "Leroy Fränkel",
+   "leeftijd": 19,
+   "ca": 85,
+   "pa": 109,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DC": 16,
+    "DR": 20,
+    "WBR": 12
+   }
+  },
+  {
+   "naam": "Joeri Cruden",
+   "leeftijd": 20,
+   "ca": 84,
+   "pa": 108,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DC": 18,
+    "DM": 20,
+    "MC": 15
+   }
+  },
+  {
+   "naam": "Damián van der Vaart",
+   "leeftijd": 22,
+   "ca": 95,
+   "pa": 106,
+   "nationaliteit_code": 158,
+   "posities": {
+    "MC": 20,
+    "AMC": 18,
+    "ST": 10
+   }
+  },
+  {
+   "naam": "Tyrese Teuwsen",
+   "leeftijd": 19,
+   "ca": 76,
+   "pa": 104,
+   "nationaliteit_code": 158,
+   "posities": {
+    "ST": 20
+   }
+  },
+  {
+   "naam": "Jay Amour",
+   "leeftijd": 20,
+   "ca": 91,
+   "pa": 101,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DL": 15,
+    "DC": 20,
+    "WBL": 16
+   }
+  },
+  {
+   "naam": "Youssef van der Vegt",
+   "leeftijd": 15,
+   "ca": 71,
+   "pa": 100,
+   "nationaliteit_code": 158,
+   "posities": {
+    "DC": 20
+   }
+  }
+ ],
+ "niveau": {
+  "per_metriek": {
+   "pogingen_pw": 48,
+   "ca_positie_gem": 31,
+   "ca_top15": 32,
+   "basis11": 0,
+   "diepte": 16,
+   "ca_top10_ned": 1,
+   "ca_contract": 27,
+   "pa_min_ca": 32,
+   "karakter": 53,
+   "model_citizens": 0,
+   "pa_top30": 35,
+   "pa_top20_ned": 14,
+   "overtollig": 0
+  },
+  "categorieen": {
+   "prestatie": 48,
+   "ontwikkeling": 21,
+   "toekomst": 24,
+   "management": 0
+  },
+  "totaal": 23,
+  "dekking": 70
+ }
+}
