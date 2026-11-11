@@ -14,7 +14,7 @@ from autofm.mod import pauze, routines
 FOCUS_VELD = "Quickness"
 FOCUS_KEEPER = "Agility and Balance"
 TEAMS = ("First Team", "Jong Ajax", "Ajax U19s")
-RONDE_DAGEN = 14
+RONDE_DAGEN = 91                 # Richard 10 nov 2026: eens per kwartaal (focus verandert alleen bij delegeren)
 POSITIE = re.compile(r"^(GK|SW|DM|D|WB|M|AM|ST)\b|/")
 GEEN_NAAM = {"Detailed", "Summary", "Filter", "Player", "Position"}
 FOCUS_XY, IP_XY, ACTIONS_XY = (1390, 272), (1390, 339), (1818, 1010)

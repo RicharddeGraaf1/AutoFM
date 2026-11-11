@@ -68,7 +68,7 @@ HOEK = "CORNER BUTTON"          # pseudo-knop: de hoekknop rechtsboven (FM breng
 TRANSFER_CONTEXT = ("Offer made", "Transfer Offer", "Confirm Transfer", "Contract Negotiation", "loan back",
                     "Loan Offer", "Negotiate Contract", "Finalise Deal", "transfer offer", "Approach To Sign",
                     # FM27-bericht: 'Diriyah make €575K offer for Berghuis' met knoppen View Offer / Accept (30 jul 2026)
-                    " offer for ", "View Offer")
+                    " offer for ", " approach for ", "View Offer")
 AFBREKEN = ("cancel", "reject", "withdraw", "walk away", "exit talks", "delay", "decline", "remove", "leave",
             "not interested", "refuse", "end negotiations", "break off")
 

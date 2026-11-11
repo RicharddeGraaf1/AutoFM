@@ -1,10 +1,10 @@
 {
- "save": "Claude - AjaxNL - 4",
+ "save": "Claude - AjaxNL - 6b2",
  "opnieuw": true,
  "opslaan": true,
  "afsluiten": true,
  "transferstop": false,
- "carriere": "FM27 Claude 4",
+ "carriere": "FM27 Claude 6b2",
  "telegram": false,
  "benchmark": false,
  "routines": [

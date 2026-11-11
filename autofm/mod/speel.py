@@ -115,6 +115,7 @@ GAMES = pathlib.Path.home() / "Documents" / "Sports Interactive" / VENSTER / "ga
 
 
 SEIZOEN_START = 2026          # eerste seizoen 2026/27 = 1
+ORANJE_ZELF = datetime.date(2030, 4, 20)   # vanaf hier kiest Richard de Oranje-selectie zelf
 
 
 def seizoen_save(mod: Mod, save: str, d: datetime.date) -> str | None:
@@ -429,6 +430,14 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             # Scouting Finished: dezelfde speler opnieuw scouten (houdt zijn interesse in onze club warm)
             uitkomst = routines.opnieuw_scouten(mod, scout, d)
             log(soort="scouting", datum=d, speler=scout, uitkomst=uitkomst)
+        elif d and d >= ORANJE_ZELF and ("Ask Assistant to Pick" in knoppen or ("Use Suggested Squad" in vk
+                                         and not any(x.startswith("Are you sure") for x in vt))):
+            # Richard 10 nov 2026: de WK-selectie kiest hij zelf → opslaan en stoppen, niets kiezen. In run 6 kwam die
+            # op 14 mei via het registratiescherm ('Ask Assistant to Pick'), niet via 'Use Suggested Squad'
+            meld(f"✋ {d}: Oranje-selectie in beeld; die kies jij. Ik sla op en stop.")
+            if opslaan:
+                meld("💾 Opgeslagen." if mod.opslaan() else "⚠️ Opslaan is NIET gelukt.")
+            return "klaar"
         elif "Ask Assistant to Pick" in knoppen and selectie_dag != d:
             # selectie/registratie (bv. interlandselectie): de assistent kiest, dan indienen en bevestigen
             selectie_dag = d
@@ -493,10 +502,10 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
                 meld(f"✋ Instant Result lukt niet na 3 pogingen ({d}); voorste venster: {vk[:8]} {vt[:3]}")
                 return
             r = mod.klik(ir); log(soort="instant_result", datum=d, knop=ir, antwoord=r)
-        elif (d and aan("biedingen") and any(" offer for " in x.lower() for x in vt)
-              and ({"View Offer", "Accept"} & set(vk)) and bod_gezien.get(next(x for x in vt if " offer for " in x.lower())) != d):
+        elif (d and aan("biedingen") and ({"View Offer", "Accept"} & set(vk)) and (bkop := routines.bod_kop(vt))
+              and bod_gezien.get(bkop) != d):
             # FM27-biedingsbericht: vaste regels (routines.bod27), nooit het model
-            bod_gezien[next(x for x in vt if " offer for " in x.lower())] = d
+            bod_gezien[bkop] = d
             r = routines.bod27(mod, vt, vk, str(GAMES / f"{scum['save']}.fm") if scum else None)
             log(soort="transfer", datum=d, inhoud=r)
             vorige, stil = None, 0

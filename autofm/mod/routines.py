@@ -808,7 +808,7 @@ def jeugd_kandidaten(mod: Mod) -> list[str]:
     return uit
 
 
-JEUGD_PA_27 = 140             # FM27: 'Good Prospects' alleen met PA (save) vanaf hier; Elite/Top altijd
+JEUGD_PA_27 = 130             # Richard 11 nov 2026: alleen de PA (save) telt, niet het label Elite/Top/Good
 
 
 def _naar_kandidaten27(mod: Mod) -> list[str]:
@@ -831,8 +831,8 @@ def _kandidaten27(vt: list[str]) -> list[tuple[str, str]]:
 
 def youth_intake27(mod: Mod, save_pad: str, d: datetime.date, log=print, info: dict | None = None) -> list[tuple[str, str]]:
     """FM27 (verkend 2 apr 2028 in 2RF): Squad › Youth Setup › Youth Candidates; per rij 'Offer Contract' (x≈1780) →
-    beloftenscherm (beloften27) → Negotiate Contract → onderhandel27. Elite en Top Prospects altijd, Good Prospects
-    vanaf JEUGD_PA_27 (verborgen PA uit de save) of als Model Citizen. Vorig jaar kreeg Felida (PA 180) zo geen contract."""
+    beloftenscherm (beloften27) → Negotiate Contract → onderhandel27. Contract vanaf JEUGD_PA_27 (verborgen PA uit de
+    save); is die onbekend, dan alleen Elite en Top Prospects. Vorig jaar kreeg Felida (PA 180) zo geen contract."""
     from autofm.mod.contract import beloften27, onderhandel27
     g = geheugen(); g["jeugd_poging"] = d.isoformat(); bewaar(g)
     rijen = _kandidaten27(_naar_kandidaten27(mod))
@@ -840,8 +840,7 @@ def youth_intake27(mod: Mod, save_pad: str, d: datetime.date, log=print, info: d
         log("🌱 youth intake: (nog) geen kandidaten"); mod.klik("PORTAL"); time.sleep(2)
         return []
     info = info if info is not None else _kandidaat_info(save_pad, [n for n, _ in rijen], d)
-    kies = [(n, x) for n, x in rijen if x in ("Elite", "Top") or info.get(n, {}).get("pa", 0) >= JEUGD_PA_27
-            or info.get(n, {}).get("persoonlijkheid_afgeleid") == "Model Citizen"]
+    kies = [(n, x) for n, x in rijen if info.get(n, {}).get("pa", 999 if x in ("Elite", "Top") else 0) >= JEUGD_PA_27]
     g = geheugen(); g["jeugd_jaar"] = d.year; g["jeugd_datum"] = d.isoformat(); bewaar(g)
     uit = []
     for naam, sectie in kies:
@@ -919,7 +918,7 @@ def intake27(mod: Mod, spel: pathlib.Path, d: datetime.date, log=print) -> str:
         f.write(json.dumps({"poging": poging, "datum": d.isoformat(), "spelers": {n: {"pa": s["pa"], "ca": s["ca"], "pers": s.get("persoonlijkheid_afgeleid"),
                                                                                     "v": s["verborgen"]} for n, s in info.items()}}, ensure_ascii=False) + "\n")
     raak = pa > INTAKE_PA or mc >= INTAKE_MC
-    score = pa + 10 * mc
+    score = pa * 100 + mc                    # Richard 10 nov 2026: hoogste PA van één speler telt; Model Citizens bij gelijke PA
     if not raak and not g.get("intake_definitief") and basis.exists():
         if score > g.get("intake_score", -1):
             shutil.copy(spel, beste)
@@ -1022,6 +1021,10 @@ def _biedlijst(t: list[str]) -> list[tuple[str, str]]:
 NEDERLAND = 158
 GOED_BOD = 1.5                 # buitenlander: verkopen vanaf 1,5× de marktwaarde (bovenkant van FM's schatting)
 GOED_BOD_TALENT = 2.5          # … en vanaf 2,5× bij PA ≥ 180 en hoogstens 23 jaar
+# Richard 10 nov 2026 (Sunderland bood €86M op Bouwman, PA 149, en de bot wees af): PA onder 160 verkopen vanaf €70M
+# (totaalbedrag in de kop), ongeacht nationaliteit, leeftijd of basisplaats
+GROOT_BOD = 70e6               # geld() geeft euro's
+GROOT_BOD_PA = 160
 BIEDSCHERM_LOG = pathlib.Path(__file__).resolve().parents[2] / "logs" / "biedscherm.jsonl"
 
 
@@ -1046,7 +1049,17 @@ def bod_bedragen(t: list[str]) -> list[float]:
 
 
 BOD27 = re.compile(r"^(?P<club>.+?) (?:make|makes|submit|submits|have made|has made) (?:an? )?(?P<bedrag>€[\d.,]+[KM]?)?\s*"
-                   r"(?P<soort>loan |transfer )?offer for (?P<naam>.+?)\.?$", re.I)
+                   r"(?P<soort>loan |transfer )?(?:offer|approach) for (?P<naam>.+?)\.?$", re.I)
+
+
+def bod_kop(vt: list[str]) -> str:
+    """Kop van het geopende biedingsbericht ('Southampton make loan approach for Lucas Rosa'). 24 aug 2029: in de
+    berichtenlijst staan ook koppen van andere biedingen ('Fulham make loan approach for Cristão'); de open kop heeft
+    de berichttekst vlak eronder."""
+    koppen = [i for i, x in enumerate(vt) if len(x) < 120 and BOD27.match(schoon(x))]
+    open_ = [i for i in koppen if any(len(y) > 120 for y in vt[i + 1:i + 4])]
+    i = (open_ or koppen or [None])[-1]
+    return schoon(vt[i]) if i is not None else ""
 
 
 def bod27(mod: Mod, vt: list[str], vk: list[str], save_pad: str | None, log=print) -> str:
@@ -1055,7 +1068,7 @@ def bod27(mod: Mod, vt: list[str], vk: list[str], save_pad: str | None, log=prin
     huur zonder koopoptie → accepteren (geen kernspeler); buitenlander (of Nederlander met te weinig PA) met een
     goed bod (verkoopgrens) → accepteren; anders afwijzen. Nooit accepteren zonder marktwaarde en speler uit de save."""
     from autofm.mod.transfers import geld
-    kop = next((schoon(x) for x in vt if " offer for " in x.lower()), "")
+    kop = bod_kop(vt)
     m = BOD27.match(kop)
     BIEDSCHERM_LOG.parent.mkdir(exist_ok=True)
     with BIEDSCHERM_LOG.open("a", encoding="utf-8") as f:
@@ -1080,19 +1093,24 @@ def bod27(mod: Mod, vt: list[str], vk: list[str], save_pad: str | None, log=prin
         # verkoopbelofte (bv. Klaassen 12 nov 2026): elk transferbod accepteren, zodat de belofte wordt nagekomen
         mod.klik_muis(knop_ja); g.setdefault("verkocht", {})[belofte] = str(datetime.date.today()); bewaar(g)
         uit = f"verkocht (belofte): {kop}"
-    elif (not huur and knop_ja and (tl := next((n for n in g.get("transferlijst", {}) if naam and (n == naam or n.endswith(" " + naam))
-                                                and not str(g["transferlijst"][n]).startswith("mislukt")), None))):
-        # overtollig (benchmark 'selectiebalans', Richard 30 okt): elk transferbod accepteren
-        mod.klik_muis(knop_ja); g.setdefault("verkocht", {})[tl] = str(datetime.date.today()); bewaar(g)
-        uit = f"verkocht (transferlijst): {kop}"
+    elif (knop_ja and (tl := next((n for n in g.get("transferlijst", {}) if naam and (n == naam or n.endswith(" " + naam))
+                                   and not str(g["transferlijst"][n]).startswith("mislukt")), None))):
+        # overtollig (benchmark 'selectiebalans', Richard 30 okt) en lage PA (Richard 5 nov 2026): elk bod accepteren,
+        # ook huur (Rosa, 24 aug 2029: Southampton huurt hem met €16,5M na 20 wedstrijden)
+        mod.klik_muis(knop_ja); g.setdefault("verhuren" if huur else "verkocht", {})[tl] = str(datetime.date.today()); bewaar(g)
+        uit = f"{'verhuurd' if huur else 'verkocht'} (transferlijst): {kop}"
     elif (not huur and knop_ja and sp and sp["naam"] in overtollig_namen(spelers) and waarde and bedrag
           and bedrag >= AFLOPEND_BOD * waarde):
         # benchmark 'overtollig', ook verhuurde spelers (Rijkhoff, 31 jul 2027: €850K van Groningen afgewezen)
         mod.klik_muis(knop_ja); g.setdefault("verkocht", {})[sp["naam"]] = str(datetime.date.today()); bewaar(g)
         uit = f"verkocht (overtollig): {kop} (waarde {waarde:.1f}M)"
-    elif huur and sp and naam not in kern(spelers) and huur_zonder_koop(bod_details(t)) and knop_ja:
+    elif (huur and sp and naam not in kern(spelers) and sp["naam"] not in {x[0] for x in TALENTEN_27}
+          and (huur_zonder_koop(bod_details(t)) or huur_zonder_koop27(vt)) and knop_ja):
         mod.klik_muis(knop_ja); g.setdefault("verhuren", {})[sp["naam"]] = str(datetime.date.today()); bewaar(g)
         uit = f"huurbod geaccepteerd ({kop})"
+    elif not huur and sp and bedrag and bedrag >= GROOT_BOD and sp.get("pa", 999) < GROOT_BOD_PA and knop_ja:
+        mod.klik_muis(knop_ja); g.setdefault("verkocht", {})[sp["naam"]] = str(datetime.date.today()); bewaar(g)
+        uit = f"verkocht (groot bod, PA {sp['pa']}): {kop}"
     elif not huur and sp and waarde and bedrag and (grens := verkoopgrens(sp, waarde, spelers, _speeldag(mod))) and bedrag >= grens and knop_ja:
         mod.klik_muis(knop_ja); g.setdefault("verkocht", {})[sp["naam"]] = str(datetime.date.today()); bewaar(g)
         uit = f"verkocht: {kop} (waarde {waarde:.1f}M, grens {grens:.1f}M)"
@@ -1142,6 +1160,13 @@ def huur_zonder_koop(details: list[dict]) -> bool:
     koop = ("buy", "option", "mandatory", "obligat", "future fee")
     return bool(details) and all(d["soort"] == "Loan" and not any(w in r.lower() for r in d["regels"] for w in koop)
                                  for d in details)
+
+
+def huur_zonder_koop27(vt: list[str]) -> bool:
+    """FM27: 'View Offer' opent het onderhandelscherm, geen lijst 'Status & Fees' (Ünüvar, 24 aug 2029: gewone huur
+    afgewezen). De voorwaarden staan in de berichttekst ('… plus a conditional future fee of €16.5M')."""
+    tekst = next((x for x in vt if "made an offer to loan" in x), "").lower()
+    return bool(tekst) and not any(w in tekst for w in ("buy", "option", "mandatory", "obligat", "future fee"))
 
 
 def kern(spelers: dict[str, dict]) -> set[str]:
@@ -1531,11 +1556,27 @@ def wizard(mod: Mod) -> bool:
 # Richard 2 nov 2026: Accorsini zo veel mogelijk ontwikkelen, in mindere mate Arena, Amaaouch en Megnan. Quick Pick zet
 # Accorsini (16, CA 94) er anders uit. Rust: de conditie is niet leesbaar (hartje), dus een maximum aan basisplaatsen per
 # 14 dagen. Vanaf poging TALENT_POGINGEN de beste elf, anders blijft een wedstrijd eindeloos overgespeeld worden.
-TALENTEN_27 = (("Orlando Accorsini", "O. Accorsini", "AM (L)", 0, 4), ("Aymen Amaaouch", "A. Amaaouch", "DM", 1, 5))
-SPITSEN_27 = (("Antonio Arena", "A. Arena"), ("Laciné Megnan", "L. Megnan"))
+# Richard 5 nov 2026: voorkeur voor spelers met een hoge PA. Volgorde = voorrang; per plek één talent (Leôncio op
+# links als Accorsini rust, anders op DM), hoogstens TALENTEN_MAX per wedstrijd en in topduels alleen wie 'top' heeft.
+# Richard 10 nov 2026: hoogste PA's zo veel mogelijk speeltijd; volgorde op PA en maximum 3 zodat iedereen aan bod komt.
+# (vol, kort, plekken [(positie, nde)], maximum per 14 dagen, ook in topduels)
+TALENTEN_27 = (("Orlando Accorsini", "O. Accorsini", (("AM (L)", 0),), 4, True),
+               ("Wagner Leôncio", "W. Leôncio", (("AM (L)", 0), ("DM", 0)), 5, True),
+               ("Franz Schütze", "F. Schütze", (("GK", 0),), 3, False),
+               ("Srđan Ožegović", "S. Ožegović", (("D (C)", 0), ("D (C)", 1)), 3, False),
+               ("Irdjoailly Felida", "I. Felida", (("DM", 1),), 3, False),
+               ("Malcom De Diego", "M. De Diego", (("DM", 1), ("DM", 0)), 3, True),
+               ("Sorandley Albertus", "S. Albertus", (("WB (R)", 0), ("D (R)", 0)), 3, False),
+               ("Leo Burić", "L. Burić", (("AM (R)", 0),), 3, False),
+               ("Aymen Amaaouch", "A. Amaaouch", (("DM", 1),), 3, False))
+TALENTEN_MAX = 5
+ORANJE_27 = (("Irdjoailly Felida", "I. Felida", (("DM", 1), ("DM", 0))),
+             ("Sorandley Albertus", "S. Albertus", (("WB (R)", 0), ("D (R)", 0))))
+SPITSEN_27 = (("Antonio Arena", "A. Arena"), ("Sebastián Obeso", "S. Obeso"), ("Laciné Megnan", "L. Megnan"))
 SPITS_MAX_14 = 5
 TALENT_POGINGEN = 3
-NATIONAAL = ("World Cup", "European Championship", "Nations League", "International")
+NATIONAAL = ("World Cup", "European Championship", "Nations League", "International",
+             "Euro/SAM")                  # Finalissima-achtig duel Nederland - Brazilië (22 mrt 2030)
 ONBESCHIKBAAR = {"Inj", "Sus", "Ine", "Unf", "Int", "Ban", "Unr"}
 SLOT = re.compile(r"^(GK|SW|DM|D \([RLC]\)|WB \([RL]\)|M \([RLC]\)|AM \([RLC]\)|ST \(C\))$")
 
@@ -1587,8 +1628,20 @@ def _zet_talent(mod: Mod, vol: str, kort: str, slot: str, nde: int) -> str:
 def talenten_opstellen(mod: Mod, dag, comp: str, poging: int, top: bool, log=print) -> str:
     """Na de rotatie de talenten in de elf; per wedstrijddag telt één basisplaats, ook bij overspelen."""
     d = dag if isinstance(dag, datetime.date) else datetime.date.fromisoformat(str(dag))
-    if poging >= TALENT_POGINGEN or any(n in comp for n in NATIONAAL) or "NATION" in mod.tekst()[:10]:
+    if poging >= TALENT_POGINGEN:
         return ""
+    if any(n in comp for n in NATIONAAL) or "NATION" in mod.tekst()[:10]:
+        # Richard 10 nov 2026: Ajax-Nederlanders met PA > 175 zo veel mogelijk in Oranje (als ze in de selectie zitten)
+        uit, bezet = [], set()
+        for vol, kort, plekken in ORANJE_27:
+            for plek in plekken:
+                if plek in bezet:
+                    continue
+                r = _zet_talent(mod, vol, kort, *plek)
+                if r in ("ok", "stond al"):
+                    bezet.add(plek); break
+            uit.append(f"{kort} {r}")
+        return "Oranje: " + ", ".join(uit)
     g = geheugen(); starts = g.setdefault("talent_starts", {})
 
     def gestart(naam: str) -> int:
@@ -1603,9 +1656,21 @@ def talenten_opstellen(mod: Mod, dag, comp: str, poging: int, top: bool, log=pri
             starts[vol] = rij[-12:]
         return f"{kort} {r}"
 
-    uit = []
-    for vol, kort, slot, nde, maximum in TALENTEN_27:
-        uit.append(zet(vol, kort, slot, nde) if gestart(vol) < maximum else f"{kort} rust")
+    uit, bezet, n = [], set(), 0
+    for vol, kort, plekken, maximum, ook_top in TALENTEN_27:
+        if gestart(vol) >= maximum or (top and not ook_top) or n >= TALENTEN_MAX:
+            uit.append(f"{kort} rust"); continue
+        redenen = []
+        for plek in plekken:
+            if plek in bezet:
+                redenen.append(f"{plek[0]} bezet"); continue
+            r = zet(vol, kort, *plek)
+            if r.endswith((" ok", " stond al")):
+                bezet.add(plek); n += 1; uit.append(r)
+                break
+            redenen.append(r[len(kort) + 1:])
+        else:
+            uit.append(f"{kort} geen plek ({'; '.join(redenen)})")
     # spits: Arena in topduels, anders wie de minste basisplaatsen had
     spitsen = sorted(SPITSEN_27, key=lambda x: (0 if top and x[0].startswith("Antonio") else 1, gestart(x[0])))
     vol, kort = next((x for x in spitsen if gestart(x[0]) < SPITS_MAX_14), spitsen[0])
@@ -1692,6 +1757,18 @@ def overtollig(save_pad: str, nu: datetime.date | None = None) -> list[dict]:
     return [s for s in sp if s["naam"] not in top and (s.get("leeftijd") or 0) >= 18 and not s.get("verhuurd")]
 
 
+LAGE_PA = 140
+
+
+def lage_pa(save_pad: str, nu: datetime.date | None = None) -> list[dict]:
+    """Richard 5 nov 2026: 'probeer de lage PA spelers te verkopen'. Spelers van 18+ met PA onder LAGE_PA die niet
+    bij de beste 11 op CA horen; verhuurde spelers niet (niet te verkopen)."""
+    sp = eigen_spelers(save_pad)
+    beste = top11(sp)
+    return [s for s in sp.values() if s["pa"] < LAGE_PA and (s.get("leeftijd") or 0) >= 18
+            and not s.get("verhuurd") and s["naam"] not in beste]
+
+
 def overtollig_namen(spelers: dict[str, dict]) -> set[str]:
     """Zelfde regel als overtollig(), op een al gelezen spelerslijst (eigen_spelers), verhuurde spelers inbegrepen."""
     sp = list(spelers.values())
@@ -1744,9 +1821,11 @@ def afstoten27(mod: Mod, save_pad: str, d: datetime.date, log=print, max_n: int 
     gedaan = []
     # ongewenst: spelers die het model in seizoen 1 zelf contracteerde (Lukaku, Ceara; komen per 1 juli binnen)
     ongewenst = [{"naam": n} for n in g.get("ongewenst", []) if n in eigen_spelers(save_pad)]
-    for s in ongewenst + overtollig(save_pad, d):
-        if s["naam"] in lijst and not str(lijst[s["naam"]]).startswith("mislukt"):
-            continue                                 # al op de lijst of vertrokken
+    gehad = set()
+    for s in ongewenst + overtollig(save_pad, d) + lage_pa(save_pad, d):
+        if s["naam"] in gehad or s["naam"] in lijst and not str(lijst[s["naam"]]).startswith("mislukt"):
+            continue                                 # al gedaan, al op de lijst of vertrokken
+        gehad.add(s["naam"])
         if len(gedaan) >= max_n:
             break
         ok = transferlijst_zetten(mod, s["naam"], s.get("volledig"))
