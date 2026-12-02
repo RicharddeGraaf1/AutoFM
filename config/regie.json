@@ -1,10 +1,10 @@
 {
- "save": "Claude - AjaxNL - 6b2",
+ "save": "Claude - AjaxNL - 7",
  "opnieuw": true,
  "opslaan": true,
  "afsluiten": true,
  "transferstop": false,
- "carriere": "FM27 Claude 6b2",
+ "carriere": "FM27 Claude 7",
  "telegram": false,
  "benchmark": false,
  "routines": [
@@ -17,7 +17,7 @@
   "shortlist",
   "jeugd",
   "talenten",
-  "training"
+  "kopen"
  ],
  "ook_gelijk": 5
 }

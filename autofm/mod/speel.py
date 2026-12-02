@@ -116,6 +116,7 @@ GAMES = pathlib.Path.home() / "Documents" / "Sports Interactive" / VENSTER / "ga
 
 SEIZOEN_START = 2026          # eerste seizoen 2026/27 = 1
 ORANJE_ZELF = datetime.date(2030, 4, 20)   # vanaf hier kiest Richard de Oranje-selectie zelf
+ORANJE_ZELF_TOT = datetime.date(2030, 7, 31)   # alleen het WK; daarna kiest de assistent weer (1 dec 2026)
 
 
 def seizoen_save(mod: Mod, save: str, d: datetime.date) -> str | None:
@@ -188,6 +189,7 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
     geschiedenis, zonder_effect, laatste = [], {}, None   # zonder_effect: scherm -> al geprobeerde knoppen
     stappen, stap_datum = 0, None                          # modelstappen sinds de laatste datumwissel
     ir_pogingen, hoek_dagen, selectie_dag, wacht_teller = 0, set(), None, 0
+    oranje_weg = {}                                # datum → keren dat de Oranje-selectie is weggeklikt
     bied_pogingen = {}                                     # dag → aantal keer biedingen afgehandeld
     bod_gezien = {}                                        # FM27: biedingsbericht → dag waarop afgehandeld
     koop_dag = None                                        # laatste koopronde
@@ -430,14 +432,20 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             # Scouting Finished: dezelfde speler opnieuw scouten (houdt zijn interesse in onze club warm)
             uitkomst = routines.opnieuw_scouten(mod, scout, d)
             log(soort="scouting", datum=d, speler=scout, uitkomst=uitkomst)
-        elif d and d >= ORANJE_ZELF and ("Ask Assistant to Pick" in knoppen or ("Use Suggested Squad" in vk
+        elif d and ORANJE_ZELF <= d <= ORANJE_ZELF_TOT and ("Ask Assistant to Pick" in knoppen or ("Use Suggested Squad" in vk
                                          and not any(x.startswith("Are you sure") for x in vt))):
-            # Richard 10 nov 2026: de WK-selectie kiest hij zelf → opslaan en stoppen, niets kiezen. In run 6 kwam die
-            # op 14 mei via het registratiescherm ('Ask Assistant to Pick'), niet via 'Use Suggested Squad'
-            meld(f"✋ {d}: Oranje-selectie in beeld; die kies jij. Ik sla op en stop.")
-            if opslaan:
-                meld("💾 Opgeslagen." if mod.opslaan() else "⚠️ Opslaan is NIET gelukt.")
-            return "klaar"
+            # Richard 10-11 nov 2026: de WK-selectie kiest hij zelf → niets kiezen. Run 6: selectie op 3 mei ('Use
+            # Suggested Squad'), registratie op 14 mei ('Ask Assistant to Pick'). Wegklikken en doorspelen; komt het
+            # scherm dezelfde dag steeds terug (doorspelen geblokkeerd), dan opslaan en stoppen
+            oranje_weg[d] = oranje_weg.get(d, 0) + 1
+            if oranje_weg[d] > 3:
+                meld(f"✋ {d}: de Oranje-selectie houdt het doorspelen tegen; die kies jij. Ik sla op en stop.")
+                if opslaan:
+                    meld("💾 Opgeslagen." if mod.opslaan() else "⚠️ Opslaan is NIET gelukt.")
+                return "klaar"
+            print(f"🇳🇱 {d}: Oranje-selectie in beeld; niets gekozen, terug naar de club")
+            routines.clubweergave(mod); mod.klik("PORTAL"); time.sleep(2)
+            vorige, stil = None, 0
         elif "Ask Assistant to Pick" in knoppen and selectie_dag != d:
             # selectie/registratie (bv. interlandselectie): de assistent kiest, dan indienen en bevestigen
             selectie_dag = d
@@ -705,6 +713,13 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             # Richard 31 okt 2026: shortlist blijven scouten, in de hoop dat ze in januari willen komen
             r = routines.shortlist_scouten(mod, d, log=meld)
             log(soort="scouting", datum=d, wat="shortlist", inhoud=r)
+            vorige, stil = None, 0
+        elif d and aan("kopen") and s.get("knop") in ("CanContinue", "Messages") and routines.maandelijks("kopen", d):
+            from autofm.mod import transfers as tr_
+            for naam in routines.KOPEN_27:
+                uit = tr_.bied27(mod, naam, delen=routines.KOPEN_DELEN)
+                print(f"💰 {d} bod op {naam}: {uit}"); log(soort="transfer", datum=d, speler=naam, uitkomst=uit)
+            routines.clubweergave(mod); mod.klik("PORTAL"); time.sleep(2)
             vorige, stil = None, 0
         elif d and aan("coaches") and s.get("knop") in ("CanContinue", "Messages") and routines.maandelijks("coaches", d):
             sterren = routines.coaches_verdelen(mod)

@@ -252,7 +252,7 @@ def bied(mod: Mod, naam: str, budget: float, log=print) -> str:
 
 
 def bied27(mod: Mod, naam: str, max_nu: float | None = None, max_totaal: float | None = None, log=print,
-           naar_max: bool = False) -> str:
+           naar_max: bool = False, delen: tuple[float, float] | None = None) -> str:
     """FM27 (verkend 1 nov 2026 op Arena): profiel → Actions → Make An Offer → 'Use <assistent>' Suggestion'
     (openingsbod van de assistent, deels in termijnen) → Make Offer → 'An offer has been made' → Exit Talks.
     Grenzen standaard als deel van het transferbudget op het biedscherm (MAX_BOD_DEEL/MAX_TOTAAL_DEEL)."""
@@ -299,8 +299,9 @@ def bied27(mod: Mod, naam: str, max_nu: float | None = None, max_totaal: float |
     nu_, tot = bedrag("Current Transfer Budget Cost"), bedrag("Future & Potential Total")
     budget = next((geld(vt[i + 2]) for i in range(len(vt) - 2)
                    if vt[i] == "Transfer" and vt[i + 1] == "Available" and geld(vt[i + 2])), None) or 0
-    max_nu = max_nu if max_nu is not None else MAX_BOD_DEEL * budget
-    max_totaal = max_totaal if max_totaal is not None else MAX_TOTAAL_DEEL * budget
+    deel_nu, deel_tot = delen or (MAX_BOD_DEEL, MAX_TOTAAL_DEEL)    # delen: eigen grenzen (bv. een gewenste speler)
+    max_nu = max_nu if max_nu is not None else deel_nu * budget
+    max_totaal = max_totaal if max_totaal is not None else deel_tot * budget
     if not nu_ or nu_ > max_nu or (tot or nu_) > max_totaal:
         if "Exit Talks" in vk:
             mod.klik_zeker("Exit Talks"); time.sleep(2)

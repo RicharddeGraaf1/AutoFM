@@ -1,93 +1,91 @@
 {
- "datum": "2030-05-03",
- "save": "Claude - AjaxNL - 6b2",
+ "datum": "2031-01-01",
+ "save": "Claude - AjaxNL - 7",
  "werving_posities": {
   "keeper": [
    "GK"
   ],
-  "rechtsback": [
-   "DR",
-   "WBR"
+  "rechtervleugel": [
+   "MR",
+   "AMR"
   ]
  },
  "versterking": {
-  "RB": {
+  "GK": {
    "codes": [
-    "DR",
-    "WBR"
+    "GK"
    ],
-   "naam": "Youri Regeer",
-   "ca": 140
+   "naam": "Franz Schütze",
+   "ca": 131
   },
   "RV": {
    "codes": [
     "AMR",
     "MR"
    ],
-   "naam": "Rayane Bounida",
+   "naam": "Sebastián Obeso",
    "ca": 142
   }
  },
- "opvolgers": {
-  "GK": "Franz Schütze"
- },
+ "opvolgers": {},
  "band_laag": [],
  "ongelukkig": [],
  "staf_zoek": {},
  "staf_verlengen": [],
  "kort_contract": [
-  "Josip Šutalo (CA 135, tot 2031-06-30)",
-  "Andrej Vasović (CA 132, tot 2031-06-30)",
-  "Paul Reverson (CA 131, tot 2030-06-30)",
-  "Mohamed Abdalla (CA 125, tot 2031-06-30)"
+  "Youri Regeer (CA 140, tot 2032-06-30)",
+  "Josip Šutalo (CA 134, tot 2031-06-30)",
+  "Andrej Vasović (CA 134, tot 2031-06-30)",
+  "Marcos Leonardo (CA 132, tot 2031-06-30)",
+  "Lucas Rosa (CA 130, tot 2031-06-30)"
  ],
  "niveau": {
   "per_metriek": {
-   "pogingen_pw": 100,
-   "ca_positie_gem": 39,
-   "ca_top15": 44,
-   "basis11": 0,
-   "diepte": 23,
-   "ca_top10_ned": 22,
-   "ca_contract": 37,
-   "pa_min_ca": 26,
+   "pogingen_pw": 86,
+   "ca_positie_gem": 44,
+   "ca_top15": 52,
+   "basis11": 8,
+   "diepte": 34,
+   "ca_top10_ned": 26,
+   "ca_contract": 52,
+   "pa_min_ca": 44,
    "karakter": 56,
    "model_citizens": 0,
-   "pa_top30": 58,
-   "pa_top20_ned": 24,
-   "overtollig": 17
+   "pa_top30": 61,
+   "pa_top20_ned": 18,
+   "overtollig": 31
   },
   "categorieen": {
-   "prestatie": 100,
-   "ontwikkeling": 27,
-   "toekomst": 41,
-   "management": 17
+   "prestatie": 86,
+   "ontwikkeling": 35,
+   "toekomst": 40,
+   "management": 31
   },
-  "totaal": 44,
+  "totaal": 46,
   "dekking": 70
  },
  "plan": [
   {
    "id": "werving",
-   "wat": "Wervingsronde elke maand (2 kandidaten via de zaakwaarnemer) + koopronde in de transferperiode; doel: aanwinsten met CA ≥ 134 of PA ≥ 166",
+   "wat": "Wervingsronde elke maand (2 kandidaten via de zaakwaarnemer) + koopronde in de transferperiode; doel: aanwinsten met CA ≥ 141 of PA ≥ 167",
    "routine": "transfers.werf_ronde / transfers.ronde",
    "waarom": "selectie moet sterker worden dan natuurlijke groei"
   },
   {
-   "id": "basis-RB",
-   "wat": "basis RB: speler kopen die natuurlijk is op DR/WBR met CA ≥ 143 en PA ≥ 175 (nu Youri Regeer, 140)",
+   "id": "basis-GK",
+   "wat": "basis GK: speler kopen die natuurlijk is op GK met CA ≥ 134 en PA ≥ 175 (nu Franz Schütze, 131)",
    "routine": "transfers.kandidaten (versterking uit acties.json)",
    "waarom": "zwakste plekken basis-11"
   },
   {
    "id": "basis-RV",
-   "wat": "basis RV: speler kopen die natuurlijk is op AMR/MR met CA ≥ 145 en PA ≥ 175 (nu Rayane Bounida, 142)",
+   "wat": "basis RV: speler kopen die natuurlijk is op AMR/MR met CA ≥ 145 en PA ≥ 175 (nu Sebastián Obeso, 142)",
    "routine": "transfers.kandidaten (versterking uit acties.json)",
    "waarom": "zwakste plekken basis-11"
   },
   {
    "id": "talent",
-   "wat": "Talenten ≤ 21 jaar met PA ≥ 166 halen of houden; youth intake: PA > 110 en Model Citizens tekenen",
+   "wat": "Talenten ≤ 21 jaar met PA ≥ 167 halen of houden; youth intake: PA > 110 en Model Citizens tekenen",
    "routine": "transfers.kandidaten / routines.youth_intake",
    "waarom": "PA van de selectie staat stil"
   },
@@ -99,7 +97,7 @@
   },
   {
    "id": "verlengen",
-   "wat": "Verlengronde: Josip Šutalo (CA 135, tot 2031-06-30), Andrej Vasović (CA 132, tot 2031-06-30), Paul Reverson (CA 131, tot 2030-06-30), Mohamed Abdalla (CA 125, tot 2031-06-30)",
+   "wat": "Verlengronde: Youri Regeer (CA 140, tot 2032-06-30), Josip Šutalo (CA 134, tot 2031-06-30), Andrej Vasović (CA 134, tot 2031-06-30), Marcos Leonardo (CA 132, tot 2031-06-30), Lucas Rosa (CA 130, tot 2031-06-30)",
    "routine": "contract.verleng_ronde",
    "waarom": "CA × contractjaren"
   },

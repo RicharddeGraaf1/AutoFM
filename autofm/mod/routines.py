@@ -689,6 +689,10 @@ def onbeschikbaren_eruit(mod: Mod, log=print) -> list[str]:
                 continue
             weg.append(naam)
             log(f"📋 selectie: {naam} (niet beschikbaar) eruit gehaald")
+    # 2 dec 2026: na de eerste speler verandert de melding ('A and B are …' → 'B is …'), dus de oude zin wordt niet
+    # meer gevonden en B bleef staan; opnieuw lezen zolang er voortgang is
+    if weg and any(NIET_BESCHIKBAAR.match(t) for t in mod.tekst()):
+        weg += onbeschikbaren_eruit(mod, log)
     return weg
 
 
@@ -1560,23 +1564,31 @@ def wizard(mod: Mod) -> bool:
 # links als Accorsini rust, anders op DM), hoogstens TALENTEN_MAX per wedstrijd en in topduels alleen wie 'top' heeft.
 # Richard 10 nov 2026: hoogste PA's zo veel mogelijk speeltijd; volgorde op PA en maximum 3 zodat iedereen aan bod komt.
 # (vol, kort, plekken [(positie, nde)], maximum per 14 dagen, ook in topduels)
-TALENTEN_27 = (("Orlando Accorsini", "O. Accorsini", (("AM (L)", 0),), 4, True),
-               ("Wagner Leôncio", "W. Leôncio", (("AM (L)", 0), ("DM", 0)), 5, True),
+# Richard 1 dec 2026 (run 7): huurling Nunes (PA 198) en de nieuwe Cornelis en Yeh erbij; Amaaouch (PA 160) eraf
+TALENTEN_27 = (("Wagner Leôncio", "W. Leôncio", (("AM (L)", 0), ("DM", 0)), 5, True),
+               ("Márcio Henrique Nunes", "M. Nunes", (("DM", 0), ("DM", 1), ("AM (C)", 0)), 5, True),
+               ("Orlando Accorsini", "O. Accorsini", (("AM (R)", 0), ("AM (L)", 0)), 4, True),
                ("Franz Schütze", "F. Schütze", (("GK", 0),), 3, False),
                ("Srđan Ožegović", "S. Ožegović", (("D (C)", 0), ("D (C)", 1)), 3, False),
+               ("Malcom De Diego", "M. De Diego", (("AM (C)", 0), ("DM", 1), ("DM", 0)), 3, True),
                ("Irdjoailly Felida", "I. Felida", (("DM", 1),), 3, False),
-               ("Malcom De Diego", "M. De Diego", (("DM", 1), ("DM", 0)), 3, True),
                ("Sorandley Albertus", "S. Albertus", (("WB (R)", 0), ("D (R)", 0)), 3, False),
                ("Leo Burić", "L. Burić", (("AM (R)", 0),), 3, False),
-               ("Aymen Amaaouch", "A. Amaaouch", (("DM", 1),), 3, False))
+               ("Jordan Cornelis", "J. Cornelis", (("DM", 1), ("DM", 0)), 3, False),
+               ("Carlos Enrique Yeh", "C. Yeh", (("D (C)", 1), ("D (C)", 0)), 3, False))
 TALENTEN_MAX = 5
+# Richard 1 dec 2026: huurling Nunes (PA 198, van AS Roma) wil hij kopen. Hij wilde in september niet ('net bij zijn
+# nieuwe club'); daarom maandelijks een bod, tot het hele beschikbare budget nu en anderhalf keer dat in totaal
+KOPEN_27 = ("Márcio Henrique Nunes",)
+KOPEN_DELEN = (1.0, 1.5)
 ORANJE_27 = (("Irdjoailly Felida", "I. Felida", (("DM", 1), ("DM", 0))),
              ("Sorandley Albertus", "S. Albertus", (("WB (R)", 0), ("D (R)", 0))))
 SPITSEN_27 = (("Antonio Arena", "A. Arena"), ("Sebastián Obeso", "S. Obeso"), ("Laciné Megnan", "L. Megnan"))
 SPITS_MAX_14 = 5
 TALENT_POGINGEN = 3
 NATIONAAL = ("World Cup", "European Championship", "Nations League", "International",
-             "Euro/SAM")                  # Finalissima-achtig duel Nederland - Brazilië (22 mrt 2030)
+             "Euro/SAM",                  # Finalissima-achtig duel Nederland - Brazilië (22 mrt 2030)
+             "European League")           # Nations League heet in FM27 'European League Div. A' (28 sep 2030)
 ONBESCHIKBAAR = {"Inj", "Sus", "Ine", "Unf", "Int", "Ban", "Unr"}
 SLOT = re.compile(r"^(GK|SW|DM|D \([RLC]\)|WB \([RL]\)|M \([RLC]\)|AM \([RLC]\)|ST \(C\))$")
 
@@ -1597,7 +1609,7 @@ def _rijen(mod: Mod) -> list[tuple[str, str]]:
 
 
 def _zet_talent(mod: Mod, vol: str, kort: str, slot: str, nde: int) -> str:
-    """Zet een speler via de keuzelijst op de spelerscel (x≈1205) in de elf. Geeft 'ok', 'stond al' of de reden terug."""
+    """Zet een speler via de keuzelijst op de spelerscel (naam + 140) in de elf. Geeft 'ok', 'stond al' of de reden terug."""
     rijen = _rijen(mod)
     if any(n == kort for _, n in rijen):
         return "stond al"
@@ -1607,10 +1619,15 @@ def _zet_talent(mod: Mod, vol: str, kort: str, slot: str, nde: int) -> str:
     w = mod._vraag("/waar", t=bezet[nde])
     if not w.get("ok"):
         return "rij niet gevonden"
-    mod.klik_xy(1205, w["y"]); time.sleep(1.5)
-    menu = _menu(mod)
-    if "Go to Player Selection" not in menu:
-        _esc(mod); return "geen keuzelijst"
+    # keuzepijl rechts in de spelerscel; /waar geeft het midden van de naam. 27.1.1: de pijl staat op x≈1232 (was 1205)
+    for x in (w["x"] + 152, 1232, w["x"] + 140, 1205):
+        mod.klik_xy(x, w["y"]); time.sleep(1.5)
+        menu = _menu(mod)
+        if "Go to Player Selection" in menu:
+            break
+        _esc(mod); time.sleep(0.5)
+    else:
+        return "geen keuzelijst"
     if vol not in menu:
         mod.klik_muis("All Players", haaks=True); time.sleep(1.3)
         menu = _menu(mod)

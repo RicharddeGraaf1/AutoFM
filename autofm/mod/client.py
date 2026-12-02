@@ -144,10 +144,14 @@ class Mod:
         # FM27: hoofdmenuknop heet 'LOAD GAME'
         knop = next((k for k in self.knoppen() if k.lower() == "load game"), "Load Game")
         self.klik(knop); time.sleep(3)
-        if not self.klik_muis(naam):
-            return False
-        time.sleep(1.5)
-        return bool(self.klik("Load").get("ok"))
+        # 1 dec 2026: de klik viel soms vóór de lijst klaar was ('Select a save to display information.' bleef staan)
+        for _ in range(4):
+            if self.klik_muis(naam):
+                time.sleep(1.5)
+                if not any("Select a save" in t for t in self.voorste_laag()[1]):
+                    return bool(self.klik("Load").get("ok"))
+            time.sleep(3)
+        return False
 
     def herlaad(self, naam: str, wacht: float = 300) -> bool:
         """In het spel: FM-menu → Load Game → save op naam → Load; wacht tot het spel weer klaar is."""
@@ -160,9 +164,15 @@ class Mod:
                 break
         oud = (self.staat() or {}).get("datum")
         # save kiezen via de lijst zelf (/kies); de muisklik op de naam selecteerde soms niets (21 okt)
-        if not self._vraag("/kies", post=True, t=naam).get("ok") and not self.klik_muis(naam):
+        # 2 dec 2026: de klik viel soms vóór de lijst klaar was → een paar keer proberen tot de save gekozen is
+        for _ in range(4):
+            if self._vraag("/kies", post=True, t=naam).get("ok") or self.klik_muis(naam):
+                time.sleep(1.5)
+                if not any("Select a save" in t for t in self.voorste_laag()[1]):
+                    break
+            time.sleep(3)
+        else:
             return False
-        time.sleep(1.5)
         self.klik_zeker("Load")
         t0 = time.time()
         time.sleep(5)
@@ -364,6 +374,7 @@ def fm_starten(mod: "Mod", save: str, wacht: float = 600) -> bool:
         if i % 10 == 0:
             voor()
         time.sleep(3)
+    voor(); time.sleep(1); fm_voor()                # 2 dec 2026: zonder focus weigert klik_muis de save in de lijst
     if not mod.laad_save(save):
         return False
     while time.time() - t0 < wacht:
