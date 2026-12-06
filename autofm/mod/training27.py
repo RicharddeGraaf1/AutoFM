@@ -280,3 +280,159 @@ def ronde(mod: Mod, d: datetime.date, wijzig: bool = True, log=print) -> dict:
         if not pauze.gepauzeerd():
             routines._esc(mod); time.sleep(0.6)
             mod.klik("PORTAL"); time.sleep(2)
+
+
+# ---- teamtrainingsschema's (Richard 6 dec 2026) ------------------------------------------------------------
+# Per week het ZaZ-schema dat bij de wedstrijden past: 0 wedstrijden → Free, 1 doordeweeks (ma-do) → Wed,
+# 1 in het weekend (vr-zo) → Sat, 2 of meer → Wed-Sat. Scherm: Portal › Calendar › Training (maandweergave,
+# vijf weken in beeld; de zesde week van een maand staat altijd ook in de weergave van de volgende maand).
+# Alleen weken die nog te wijzigen zijn (Copy/Paste/Clear) en waar een ander schema op staat. Weken met
+# 'Full Week of Rest' of een voorbereidingsschema blijven staan (kerst, zomer).
+SCHEMA = {"0": "ZaZ - Training 1.2 - Free", "wed": "ZaZ - Training 1.2 - Wed", "sat": "ZaZ - Training 1.2 - Sat",
+          "2": "ZaZ - Training 1.2 - Wed-Sat"}
+SCHEMA_LATEN = ("Full Week of Rest", "Pre-Season")
+SCHEMA_MAANDEN = 2                   # deze en de volgende maand; elke week opnieuw (bekerloting, CL-data)
+SCHEMA_DAGEN = 7
+SCHEMA_X, SCHEMA_Y0, SCHEMA_DY = 164, 268, 172      # keuzelijst van week 1..5 (1920×1080)
+DAGLABEL = re.compile(r"^(\d{1,2})(?: ([A-Z][a-z]{2}))?$")
+MAAND = {m: i for i, m in enumerate(("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), 1)}
+MAANDNAAM = re.compile(r"^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$")
+
+
+def schema_doel(wedstrijddagen: list[int]) -> str:
+    """wedstrijddagen = weekdagindex (0 = maandag) van de clubwedstrijden in die week."""
+    if not wedstrijddagen:
+        return SCHEMA["0"]
+    if len(wedstrijddagen) >= 2:
+        return SCHEMA["2"]
+    return SCHEMA["sat"] if wedstrijddagen[0] >= 4 else SCHEMA["wed"]
+
+
+def _weken(t: list[str]) -> tuple[datetime.date | None, list[dict]]:
+    """Maandweergave lezen → (eerste van de maand, [{'maandag', 'schema', 'wijzigbaar', 'wedstrijden'}])."""
+    kop = next((MAANDNAAM.match(x) for x in t if MAANDNAAM.match(x)), None)
+    if not kop or "Sunday" not in t:
+        return None, []
+    maand = datetime.date(int(kop.group(2)), datetime.datetime.strptime(kop.group(1), "%B").month, 1)
+    t = t[t.index("Sunday") + 1:]
+    weken, i = [], 0
+    while i < len(t):
+        if t[i] != "Schedule Focus":
+            i += 1; continue
+        w = {"schema": t[i + 1] if i + 1 < len(t) else "", "wijzigbaar": False, "dagen": []}
+        i += 2
+        while i < len(t) and t[i] != "Schedule Focus":
+            if t[i] == "Copy":
+                w["wijzigbaar"] = True
+            m = DAGLABEL.match(t[i])
+            if m and len(w["dagen"]) < 7:                      # sessies en wedstrijdcellen zijn nooit alleen een getal
+                w["dagen"].append({"dag": int(m.group(1)), "mnd": m.group(2), "label": t[i], "inhoud": []})
+            elif w["dagen"]:
+                w["dagen"][-1]["inhoud"].append(t[i])
+            i += 1
+        weken.append(w)
+    # datums: het eerste label van een week zonder maandnaam hoort bij de maand van het vorige label
+    vorige = None
+    for w in weken:
+        if not w["dagen"]:
+            continue
+        d0 = w["dagen"][0]
+        if d0["mnd"]:
+            mnd = MAAND[d0["mnd"]]
+            jaar = maand.year - (1 if mnd - maand.month > 6 else 0) + (1 if maand.month - mnd > 6 else 0)
+            start = datetime.date(jaar, mnd, d0["dag"])
+        elif vorige:
+            start = vorige + datetime.timedelta(days=7)
+        else:
+            start = datetime.date(maand.year, maand.month, d0["dag"])
+        w["maandag"] = start; vorige = start
+        w["wedstrijden"] = [k for k, dg in enumerate(w["dagen"]) if any(x in ("H", "A", "N") for x in dg["inhoud"])]
+    return maand, [w for w in weken if "maandag" in w]
+
+
+def _naar_kalender(mod: Mod) -> bool:
+    routines.clubweergave(mod)
+    mod.klik("PORTAL"); time.sleep(2)
+    if not mod.klik_muis("Calendar"):
+        return False
+    time.sleep(1.5)
+    if "Training" not in routines._menu(mod):
+        routines._esc(mod); return False
+    mod.klik_muis("Training", haaks=True); time.sleep(2.5)
+    return "Schedule Focus" in mod.voorste_laag()[1]
+
+
+def _rij_y0(mod: Mod, weken: list[dict]) -> int | None:
+    """y van de keuzelijst van week 1. De maand van vandaag scrolt FM vanzelf naar deze week (15 feb 2031: alles
+    54 px omhoog, de klik viel naast de lijst); daarom meten aan een zichtbaar daglabel dat maar één keer voorkomt
+    (eerst labels met een maandnaam). Keuzelijst = label + 33; weken 172 px uit elkaar."""
+    labels = [(r, dg["label"]) for r, w in enumerate(weken) for dg in w["dagen"]]
+    tel = {}
+    for _, lb in labels:
+        tel[lb] = tel.get(lb, 0) + 1
+    for r, lb in sorted(labels, key=lambda x: " " not in x[1]):
+        if tel[lb] != 1:
+            continue
+        w = mod._vraag("/waar", t=lb)
+        if w.get("ok") and 200 < w["y"] < 1030:
+            return w["y"] + (SCHEMA_Y0 - 235) - SCHEMA_DY * r
+    return None
+
+
+def _kies_schema(mod: Mod, y: int, doel: str) -> bool:
+    if not 225 < y < 1015:                               # buiten beeld: komt in een andere maandweergave aan bod
+        return False
+    mod.klik_xy(SCHEMA_X, y); time.sleep(1.5)
+    if "Custom Schedules" not in routines._menu(mod):
+        routines._esc(mod); return False
+    mod.klik_muis("Custom Schedules", haaks=True); time.sleep(1.3)
+    if doel not in routines._menu(mod):
+        routines._esc(mod); return False
+    mod.klik_muis(doel, haaks=True); time.sleep(2)
+    routines._esc(mod)
+    return True
+
+
+def schema_nodig(d: datetime.date) -> bool:
+    g = routines.geheugen()
+    if not d or g.get("schema_poging") == d.isoformat():
+        return False
+    laatst = g.get("schema_ronde")
+    return not laatst or (d - datetime.date.fromisoformat(laatst)).days >= SCHEMA_DAGEN
+
+
+def schema_ronde(mod: Mod, d: datetime.date, maanden: int = SCHEMA_MAANDEN, log=print) -> list[str]:
+    """Teamtrainingsschema's van het eerste elftal voor deze en de volgende maand(en) zetten."""
+    g = routines.geheugen(); g["schema_poging"] = d.isoformat(); routines.bewaar(g)
+    gezet, fout, gezien = [], [], set()
+    try:
+        if not _naar_kalender(mod):
+            log(f"🗓️ {d} schema's: kalender niet gevonden"); return []
+        for stap in range(maanden):
+            if stap:
+                mod.klik_xy(572, 134); time.sleep(2.5)          # volgende maand
+            maand, weken = _weken(mod.voorste_laag()[1])
+            if not weken:
+                fout.append(f"maand {stap + 1} niet gelezen"); break
+            y0 = _rij_y0(mod, weken)
+            for rij, w in enumerate(weken):
+                if w["maandag"] in gezien or not w["wijzigbaar"]:
+                    continue
+                doel = schema_doel(w["wedstrijden"])
+                if w["schema"] == doel or any(w["schema"].startswith(x) for x in SCHEMA_LATEN):
+                    gezien.add(w["maandag"]); continue
+                if y0 is None or not 225 < y0 + SCHEMA_DY * rij < 1015:
+                    continue                                  # niet in beeld; volgende maandweergave of volgende week
+                gezien.add(w["maandag"])
+                ok = _kies_schema(mod, y0 + SCHEMA_DY * rij, doel)
+                nu = _weken(mod.voorste_laag()[1])[1]
+                ok = ok and any(x["maandag"] == w["maandag"] and x["schema"] == doel for x in nu)
+                (gezet if ok else fout).append(f"{w['maandag']:%d-%m} {len(w['wedstrijden'])}w: {w['schema']} → {doel}")
+        log(f"🗓️ {d} schema's: {len(gezet)} gezet" + (f" ({'; '.join(gezet)})" if gezet else "")
+            + (f", MISLUKT: {'; '.join(fout)}" if fout else ""))
+        if not fout:
+            g = routines.geheugen(); g["schema_ronde"] = d.isoformat(); routines.bewaar(g)
+        return gezet
+    finally:
+        routines._esc(mod); time.sleep(0.6)
+        mod.klik("PORTAL"); time.sleep(2)

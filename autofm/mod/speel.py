@@ -548,7 +548,17 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
             vorige, stil = None, 0
         elif "Yes" in vk and any(x.startswith("Are you sure you wish to use")
                                  and ("suggested team" in x or "suggested squad" in x) for x in vt):
+            squad = any(x.startswith("Are you sure you wish to use") and "suggested squad" in x for x in vt)
             mod.klik_zeker("Yes"); log(soort="vangnet", datum=d, wat="voorgestelde elf bevestigd")
+            if squad and d and aan("oranje") and scum:
+                # Richard 2 dec 2026: de vijf Nederlanders met de hoogste PA altijd in de Oranje-selectie
+                time.sleep(2)
+                try:
+                    uit = routines.oranje_aanvullen(mod, str(GAMES / f"{scum['save']}.fm"), d)
+                    log(soort="selectie", datum=d, wat="Oranje: vaste kern", uitkomst=uit)
+                except Exception as e:                    # nooit de speellus breken op een ongeteste routine
+                    print(f"⚠️ {d} Oranje-kern: {e!r}")
+                routines.clubweergave(mod); mod.klik("PORTAL"); time.sleep(2)
             vorige, stil = None, 0
         elif "Yes" in vk and any(x.startswith("Are you sure you want to delegate") and "press" in x.lower() for x in vt):
             mod.klik_zeker("Yes"); log(soort="vangnet", datum=d, wat="delegeren bevestigd")
@@ -744,6 +754,11 @@ def speel(mod: Mod, tot: datetime.date, model: str, opslaan: bool, pauze: float 
         elif d and aan("training") and s.get("knop") in ("CanContinue", "Messages") and training27.training_nodig(d):
             # focus Quickness/Agility en IP-rol op de wedstrijdpositie (Richard, 3 nov 2026)
             training27.ronde(mod, d)
+            vorige, stil = None, 0
+        elif d and aan("schema") and s.get("knop") in ("CanContinue", "Messages") and training27.schema_nodig(d):
+            # ZaZ-weekschema naar het aantal wedstrijden in die week (Richard, 6 dec 2026); wekelijks, want
+            # bekerrondes en Europese data komen er later bij
+            training27.schema_ronde(mod, d)
             vorige, stil = None, 0
         else:
             mod.hoekknop()

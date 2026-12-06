@@ -696,6 +696,144 @@ def onbeschikbaren_eruit(mod: Mod, log=print) -> list[str]:
     return weg
 
 
+# ---- 3b. Oranje-selectie: vaste kern op PA ---------------------------------------------------------
+# Richard 2 dec 2026: de selectie van Oranje doen we zelf; de vijf Nederlanders met de hoogste PA gaan altijd mee,
+# de rest komt uit het voorstel van de assistent. Nog niet in FM getest: de labels in het Actions-menu zijn een
+# gok (OPROEP/UIT_SELECTIE); lukt het niet, dan staat het hele menu in de log en speelt de bot gewoon door.
+ORANJE_VAST = 5
+ORANJE_LEEFTIJD = (16, 37)
+_NIET_NATIONAAL = r"planner|shortlist|development|reserve|first team|senior|u1\d|u2\d|loan|transfer"
+OPROEP = re.compile(rf"^(?!.*(?:{_NIET_NATIONAAL}))(?=.*(?:squad|netherlands))(?:call|add|select|include|pick)",
+                    re.IGNORECASE)
+UIT_SELECTIE = re.compile(rf"^(?!.*(?:{_NIET_NATIONAAL}))(?=.*(?:squad|netherlands))(?:remove|drop|withdraw|release)",
+                          re.IGNORECASE)
+
+
+def oranje_top(save_pad: str, n: int = ORANJE_VAST, nu: datetime.date | None = None) -> list[dict]:
+    """De n Nederlanders met de hoogste PA in de hele save (gelijke PA: hogere CA eerst). Alleen de eerste
+    nationaliteit telt: wie Nederlander is via een tweede paspoort valt erbuiten (Cornelis, Fernandez: 131)."""
+    import bisect
+    import sys
+    sys.path.insert(0, r"D:\FootballManager\tools")
+    import fm_extract as fx
+    from autofm.mod import club as _club
+    from autofm.mod.kern import speeldatum
+    nu = nu or speeldatum(save_pad)
+    db = fx.read_game_db(save_pad)
+    persons, players, _ = fx.extract(db)
+    starts = [r[3] for r in persons]
+    gekozen = {}                                   # persoonsindex → spelersrecord (zoals clubmodel.uit_save)
+    for p, ca, pa, _r in players:
+        k = bisect.bisect_left(starts, p)
+        if k < len(persons) and (k not in gekozen or (db[p + 6] == 0xff, p) > (db[gekozen[k][0] + 6] == 0xff, gekozen[k][0])):
+            gekozen[k] = (p, ca, pa)
+    uit = []
+    for k, (p, ca, pa) in gekozen.items():
+        vn, an, _a, _o, e, _b, roep = persons[k]
+        if db[e + 13 + _club.PERS_SCHUIF] != NEDERLAND:
+            continue
+        geb = fx.dob_of(db, e)
+        if not geb or not ORANJE_LEEFTIJD[0] <= nu.year - geb.year <= ORANJE_LEEFTIJD[1]:
+            continue
+        uit.append({"naam": roep or f"{vn} {an}", "volledig": f"{vn} {an}", "pa": pa, "ca": ca,
+                    "geboren": geb.isoformat()})
+    uit.sort(key=lambda s: (-s["pa"], -s["ca"]))
+    return uit[:n]
+
+
+def oranje_kern(save_pad: str, d: datetime.date) -> list[dict]:
+    """oranje_top, één keer per maand uit de save gelezen (±1,5 minuut) en daarna uit het geheugen. Bewaart ook de
+    CA van alle Nederlanders vanaf CA 120 (om bij een volle selectie de zwakste eruit te halen)."""
+    g = geheugen()
+    oud = g.get("oranje_kern", {})
+    if oud.get("maand") == d.strftime("%Y-%m") and oud.get("spelers") and oud.get("ca"):
+        return oud["spelers"]
+    alle = oranje_top(save_pad, n=100000, nu=d)
+    g["oranje_kern"] = {"maand": d.strftime("%Y-%m"), "spelers": alle[:ORANJE_VAST],
+                        "ca": {s["naam"]: s["ca"] for s in alle if s["ca"] >= 120}}
+    bewaar(g)
+    return alle[:ORANJE_VAST]
+
+
+def _oranje_menu(mod: Mod, naam: str, volledig: str | None = None) -> list[str]:
+    """Profiel › Actions › National Team (submenu; 17 mrt 2031: 'Call Up To Netherlands Squad' / 'Remove From
+    Netherlands Squad' staan daar, in club- én nationale weergave). [] = profiel niet gevonden."""
+    from autofm.mod import transfers as tr
+    if not tr.profiel_openen(mod, naam, volledig) or not mod.klik_muis("Actions"):
+        return []
+    time.sleep(1.5)
+    menu = _menu(mod)
+    if not any(OPROEP.match(m) or UIT_SELECTIE.match(m) for m in menu):
+        sub = next((m for m in menu if m == "National Team"), None) or             next((m for m in menu if "netherlands" in m.lower() or "national team" in m.lower()), None)
+        if sub:
+            mod.klik_muis(sub, haaks=True); time.sleep(1.2)
+            menu = _menu(mod) or menu
+    return menu
+
+
+def _ja(mod: Mod):
+    """Bevestiging ('Do you want to remove … from the Netherlands squad?' → Yes)."""
+    vk = mod.voorste_laag()[0]
+    if "Yes" in vk:
+        mod.klik_zeker("Yes"); time.sleep(2)
+    elif "OK" in vk:
+        mod.klik_zeker("OK"); time.sleep(1.5)
+
+
+def _oranje_plaats(mod: Mod, kern: set[str], ca: dict[str, int], log=print) -> str | None:
+    """Volle selectie (26/26: dan biedt FM 'Call Up' niet aan). De speler met de laagste CA die niet in de vaste kern
+    zit en geen keeper is eruit halen. Kandidaten: de namen in de tabel van Squad (nationale weergave), CA uit de save."""
+    if "NATION" not in mod.tekst()[:10]:
+        mod.klik_xy(180, 25); time.sleep(3)              # wissel naar het nationale team (zie clubweergave)
+    mod.klik("SQUAD"); time.sleep(3)
+    t = mod.voorste_laag()[1]
+    kand = sorted({(ca[x], x) for k, x in enumerate(t[:-1]) if x in ca and x not in kern and t[k + 1] != "GK"})
+    clubweergave(mod)
+    for _, naam in kand[:5]:
+        menu = _oranje_menu(mod, naam)
+        weg = next((m for m in menu if UIT_SELECTIE.match(m)), None)
+        if not weg:
+            _esc(mod); continue
+        mod.klik_muis(weg, haaks=True); time.sleep(2); _ja(mod); _esc(mod)
+        log(f"🇳🇱 plaats gemaakt: {naam} (CA {ca[naam]}) uit de selectie")
+        return naam
+    return None
+
+
+def oranje_aanvullen(mod: Mod, save_pad: str, d: datetime.date, log=print) -> list[str]:
+    """Na 'Use Suggested Squad': elk lid van de vaste kern dat nog niet in de selectie zit oproepen (profiel ›
+    Actions › National Team › Call Up To Netherlands Squad). Zit hij er al in, dan staat er 'Remove From …'.
+    Bij een volle selectie eerst de zwakste niet-kernspeler eruit (_oranje_plaats)."""
+    uit = []
+    spelers = oranje_kern(save_pad, d)
+    kern = {s["naam"] for s in spelers}
+    ca = geheugen().get("oranje_kern", {}).get("ca", {})
+    for s in spelers:
+        r = ""
+        for poging in range(2):
+            menu = _oranje_menu(mod, s["naam"], s["volledig"])
+            if not menu:
+                r = "profiel niet gevonden"; break
+            if any(UIT_SELECTIE.match(m) for m in menu):
+                r = "zat er al in" if not r else r; _esc(mod); break
+            oproep = next((m for m in menu if OPROEP.match(m)), None)
+            if not oproep:
+                _esc(mod)
+                weg = _oranje_plaats(mod, kern, ca, log) if poging == 0 else None
+                if not weg:
+                    r = f"geen oproepoptie en geen plaats gemaakt (menu: {' | '.join(menu[:16])})"; break
+                r = f"plaats gemaakt ({weg} eruit)"
+                continue
+            mod.klik_muis(oproep, haaks=True); time.sleep(2.5); _ja(mod)
+            menu = _oranje_menu(mod, s["naam"], s["volledig"]); _esc(mod)
+            r = (f"opgeroepen" + (f", {r}" if r else "")) if any(UIT_SELECTIE.match(m) for m in menu) else                 f"'{oproep}' geklikt, niet bevestigd ({' | '.join(menu[:12])})"
+            break
+        uit.append(f"{s['naam']} (PA {s['pa']}): {r}")
+        log(f"🇳🇱 {d} vaste kern: {s['naam']} (PA {s['pa']}): {r}")
+    clubweergave(mod)
+    return uit
+
+
 # ---- 4. wedstrijdinfo voor het archief ---------------------------------------------------------
 
 FIXTURE_DAG = re.compile(r"^[A-Z][a-z]{2} (\d{1,2})-(\d{1,2})$")      # 'Sat 12-13' = 13 december
@@ -833,6 +971,25 @@ def _kandidaten27(vt: list[str]) -> list[tuple[str, str]]:
     return uit
 
 
+def _kandidaat27_in_beeld(mod: Mod, naam: str) -> dict | None:
+    """Rij van naam in Youth Candidates; lager in de lijst (Good Prospects) eerst naar beneden scrollen
+    (28 mrt 2031: Cleonise, PA 134, stond onder de vouw en kreeg zo geen contract). Het muiswiel doet hier niets
+    in FM27; de schuifbalk (x≈1873) slepen wel: van y 500 naar 1000 = helemaal naar beneden (lijst ~1,5 scherm)."""
+    import pyautogui
+    for i in range(2):
+        w = mod._vraag("/waar", t=naam)
+        if w.get("ok") and 320 < w["y"] < w["hoog"] - 60:
+            return w
+        if i == 0:
+            if not mod.klik_xy(1873, 500, alleen_bewegen=True):     # FM niet vooraan: niet slepen
+                return None
+            x, y = pyautogui.position()
+            pyautogui.mouseDown(); time.sleep(0.2)
+            pyautogui.moveTo(x, y + 500, duration=0.6); time.sleep(0.2)
+            pyautogui.mouseUp(); time.sleep(1)
+    return None
+
+
 def youth_intake27(mod: Mod, save_pad: str, d: datetime.date, log=print, info: dict | None = None) -> list[tuple[str, str]]:
     """FM27 (verkend 2 apr 2028 in 2RF): Squad › Youth Setup › Youth Candidates; per rij 'Offer Contract' (x≈1780) →
     beloftenscherm (beloften27) → Negotiate Contract → onderhandel27. Contract vanaf JEUGD_PA_27 (verborgen PA uit de
@@ -849,8 +1006,8 @@ def youth_intake27(mod: Mod, save_pad: str, d: datetime.date, log=print, info: d
     uit = []
     for naam, sectie in kies:
         _naar_kandidaten27(mod)
-        w = mod._vraag("/waar", t=naam)
-        if not w.get("ok"):
+        w = _kandidaat27_in_beeld(mod, naam)
+        if not w:
             uit.append((naam, "niet in beeld")); continue
         mod.klik_xy(1780, w["y"] + 8); time.sleep(3.5)
         vk = mod.voorste_laag()[0]
@@ -1574,6 +1731,7 @@ TALENTEN_27 = (("Wagner Leôncio", "W. Leôncio", (("AM (L)", 0), ("DM", 0)), 5,
                ("Irdjoailly Felida", "I. Felida", (("DM", 1),), 3, False),
                ("Sorandley Albertus", "S. Albertus", (("WB (R)", 0), ("D (R)", 0)), 3, False),
                ("Leo Burić", "L. Burić", (("AM (R)", 0),), 3, False),
+               ("Marty Bogers", "M. Bogers", (("ST (C)", 0), ("AM (C)", 0)), 3, False),   # gekocht jan 2031 (Richard)
                ("Jordan Cornelis", "J. Cornelis", (("DM", 1), ("DM", 0)), 3, False),
                ("Carlos Enrique Yeh", "C. Yeh", (("D (C)", 1), ("D (C)", 0)), 3, False))
 TALENTEN_MAX = 5
