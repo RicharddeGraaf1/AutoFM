@@ -460,9 +460,15 @@ class Regie:
             if self.stop.is_set():
                 meld("⏹ Gestopt op jouw verzoek.")
             elif ins["afsluiten"] and reden in ("klaar", "transfer"):
-                self.fase = "FM afsluiten"
-                ok = self.mod.afsluiten()
-                meld("💤 Opgeslagen en FM afgesloten." if ok else "⚠️ FM reageerde niet op afsluiten; hard gestopt (wel eerst opgeslagen).")
+                # eind van een run: de laatste uitslag is al gecontroleerd; eerst bevestigd opslaan, dan pas
+                # afsluiten (dat zelf nooit opslaat). Zonder bevestigde save blijft FM open.
+                self.fase = "FM opslaan"
+                if not self.mod.opslaan():
+                    meld("✋ Opslaan niet bevestigd; FM blijft open.")
+                else:
+                    self.fase = "FM afsluiten"
+                    ok = self.mod.afsluiten()
+                    meld("💤 Opgeslagen en FM afgesloten." if ok else "⚠️ FM reageerde niet op afsluiten; hard gestopt (wel eerst opgeslagen).")
         finally:
             self.fase = ""
 

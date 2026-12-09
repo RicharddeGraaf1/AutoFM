@@ -237,13 +237,16 @@ class Mod:
         return False
 
     def afsluiten(self, wacht: float = 180) -> bool:
-        """FM-menu → Quit Game and Exit → 'Save Before You Quit?' → Yes (opslaan + afsluiten).
-        Wacht tot fm.exe weg is; lukt dat niet binnen 'wacht' seconden, dan wordt FM hard gestopt
-        (alleen als er net is opgeslagen)."""
+        """FM-menu → Quit Game and Exit → 'Save Before You Quit?' → No: afsluiten slaat NOOIT op.
+        Opslaan is een aparte stap (opslaan()) die alleen na een gecontroleerde uitslag gebeurt; zo kan een
+        nederlaag nooit via het afsluiten in een save komen (Richard, 9 dec 2026). Wacht tot fm.exe weg is,
+        anders hard stoppen (kan geen kwaad: er wordt toch niets opgeslagen)."""
         import subprocess, time
         self.fm_menu("Quit Game and Exit"); time.sleep(2)
-        if "Yes" in self.voorste_laag()[0]:
-            self.klik_zeker("Yes")
+        vk = self.voorste_laag()[0]
+        nee = next((k for k in ("No", "Don't Save", "Do Not Save", "Quit Without Saving") if k in vk), None)
+        if nee:
+            self.klik_zeker(nee)
         t0 = time.time()
         while time.time() - t0 < wacht:
             time.sleep(3)
