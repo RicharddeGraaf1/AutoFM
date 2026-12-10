@@ -19,7 +19,7 @@ from autofm.mod.client import Mod
 
 STAPPEN = 2          # zoveel keer "-" op het salaris in ons eerste bod
 RONDES = 3
-MIN_CLAUSULE = re.compile(r"^Minimum Fee Release Clause")
+MIN_CLAUSULE = re.compile(r"^(Minimum Fee Release Clause|Yearly Wage Rise)")   # FM26-route; wage rise sinds 9 dec 2026
 
 
 def in_onderhandeling(mod: Mod) -> bool:
@@ -30,16 +30,26 @@ def in_onderhandeling(mod: Mod) -> bool:
     return "Current Offer" in t and "Contract Length" in t and any(k in t for k in ("Suggest Terms", "Finalise Deal"))
 
 
+# Richard 9 dec 2026: nooit een Yearly Wage Rise, in geen enkel contract (verlenging, intake, aankoop, clubloos);
+# release clauses ook nooit. Liever geen akkoord.
+VERBODEN = ("Release Clause", "Yearly Wage Rise")
+
+
+def verboden_regels(teksten: list[str]) -> list[str]:
+    return [t for t in teksten if any(c in t for c in VERBODEN)]
+
+
 def onderhandel27(mod: Mod, log=print, min_jaren: int | None = None, verlenging: bool = False) -> str:
-    """FM27-onderhandelscherm (geijkt 1 nov 2026, Ouazane): alle vrijgaveclausules weg (prullenbak rechts op de regel,
-    x≈1453), 'Suggest Terms', en akkoord ('Finalise Deal') zodra er geen vrijgaveclausule meer in staat. Richard 1 nov 2026:
-    'Suggest' blijven doen tot ze akkoord zijn → max 10 rondes (was 3). Bij een verlenging ook nooit een jaarlijkse
-    loonstijging (Richard 3 nov 2026); blijft die erin staan, dan geen akkoord."""
+    """FM27-onderhandelscherm (geijkt 1 nov 2026, Ouazane): alle vrijgaveclausules en jaarlijkse loonstijgingen weg
+    (prullenbak rechts op de regel, x≈1453), 'Suggest Terms', en akkoord ('Finalise Deal') zodra er geen van beide meer
+    in staat. Richard 1 nov 2026: 'Suggest' blijven doen tot ze akkoord zijn → max 10 rondes. Tot 9 dec 2026 ging de
+    Wage Rise alleen bij een verlenging weg (verlenging=True); nu altijd — de parameter doet niets meer.
+    Na 'Finalise Deal' wordt het scherm nog eens gelezen: staat er dan toch een verboden regel, dan een ✋-regel in het
+    log (de bewaker stopt daarop)."""
     import time
-    weg = ("Release Clause", "Yearly Wage Rise") if verlenging else ("Release Clause",)
     for ronde in range(1, 11):
         for _ in range(4):
-            w = next((mod._vraag("/waar", t=k) for k in mod.tekst() if any(c in k for c in weg)), None)
+            w = next((mod._vraag("/waar", t=k) for k in verboden_regels(mod.tekst())), None)
             if not w or not w.get("ok"):
                 break
             mod.klik_xy(1453, w["y"] + 10); time.sleep(1.2)
@@ -51,10 +61,15 @@ def onderhandel27(mod: Mod, log=print, min_jaren: int | None = None, verlenging:
         if "Suggest Terms" in vk:
             mod.klik_zeker("Suggest Terms"); time.sleep(3)
             continue
-        if "Finalise Deal" in vk and not any(c in x for x in mod.tekst() for c in weg):
+        if "Finalise Deal" in vk and not verboden_regels(mod.tekst()):
             mod.klik_zeker("Finalise Deal"); time.sleep(3)
-            return f"akkoord (ronde {ronde})"
-    return "geen akkoord zonder vrijgaveclausule" + (" en loonstijging" if verlenging else "")
+            na = verboden_regels(mod.voorste_laag()[1])
+            if na:
+                wie = mod.voorste_laag()[1][:1]
+                print(f"✋ contract {wie}: na Finalise Deal staat er nog {na} — controleren en zo nodig opnieuw vanaf de save")
+                return f"akkoord (ronde {ronde}) MET VERBODEN REGEL {na}"
+            return f"akkoord (ronde {ronde}), geen wage rise/clausule"
+    return "geen akkoord zonder vrijgaveclausule en loonstijging"
 
 
 def beloften27(mod: Mod) -> list[str]:
@@ -200,6 +215,9 @@ def verleng(mod, naam: str, log=print, max_jaren: int | None = None, min_jaren_:
             return f"zaakwaarnemer: geen gespreksopties ({vk[:4]})"
         mod.klik_zeker(keen); time.sleep(2.5)
         vk = mod.voorste_laag()[0]
+        eis = [x for x in mod.voorste_laag()[1] if "wage rise" in x.lower()]
+        if eis:                                           # wordt in de onderhandeling weggehaald; hier alleen vastleggen
+            log(f"   zaakwaarnemer noemt een loonstijging: {eis[:2]}")
         geen_belofte = next((k for k in vk if "not interested in offering any promises" in k), None)
         if geen_belofte:                                  # FM27: beloften afwijzen voor een hoger basisloon
             mod.klik_zeker(geen_belofte); time.sleep(2.5)

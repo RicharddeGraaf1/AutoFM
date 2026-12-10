@@ -37,7 +37,7 @@ okt–dec 2026. Nieuwe regel of wijziging → hier bijwerken met datum. Bij twij
 
 | Regel | Sinds |
 |---|---|
-| Nooit een Yearly Wage Rise bij verlenging; liever geen akkoord. Ook geen release clauses. | 3 nov 2026 |
+| Nooit een Yearly Wage Rise, in geen enkel contract (verlenging, jeugdintake, aankoop, clubloos); liever geen akkoord. Ook geen release clauses. | 3 nov / 9 dec 2026 |
 | Spelers met hoge CA/PA minstens 3 seizoenen vast; jonge spelers met hoge PA 5 jaar. Verlengen via de zaakwaarnemer. | okt 2026 |
 | Eigen aankopen: doorverkoopclausules op "Remove & Exclude"; liever €1–2M meer betalen. | 22 okt 2026 |
 
